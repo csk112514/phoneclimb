@@ -208,7 +208,8 @@ const animHero=(dt,sp,ground,vyy)=>HERO.update(dt,sp,ground,vyy);
 const heroLight=new THREE.PointLight(0xfff1e0,14,11,1.6);scene.add(heroLight);
 
 // (비는 뺐다)
-function setQ(v,silent){hq=v;renderer.shadowMap.enabled=v;moon.castShadow=v;resize();
+// 그림자 맵은 쓰지 않는다 (요청): 캐릭터는 발밑 원형 그림자만, 다른 물체는 그림자 없음. 렉에도 도움.
+function setQ(v,silent){hq=v;renderer.shadowMap.enabled=false;moon.castShadow=false;resize();
   scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});
   if(!silent)try{localStorage.setItem('smombie-q2',v?'high':'low')}catch(e){}
   const qb=$('qbtn');if(qb)qb.textContent='Quality: '+(v?'High':'Low');if(!silent)toast(v?'High quality':'Low quality (faster)')}
@@ -609,7 +610,7 @@ if(PERF){PERF.el=document.createElement('pre');PERF.el.style.cssText='position:f
   const gl=renderer.getContext(),ex=gl.getExtension('WEBGL_debug_renderer_info');PERF.gpu=ex?gl.getParameter(ex.UNMASKED_RENDERER_WEBGL):'?';
   const city=scene.children.filter(o=>o.isMesh&&!o.matrixAutoUpdate);
   addEventListener('keydown',e=>{const k=e.key,o=PERF.off;if(!'12345'.includes(k)||k==='')return;o[k]=!o[k];
-    if(k==='1'){renderer.shadowMap.enabled=!o[1];moon.castShadow=!o[1];scene.traverse(m=>{if(m.material)[].concat(m.material).forEach(x=>x.needsUpdate=true)})}
+
     if(k==='3')city.forEach(m=>m.visible=!o[3]);
     if(k==='5'){renderer.setPixelRatio(o[5]?.6:Math.min(devicePixelRatio,hq?2:1.25));renderer.setSize(renderer.domElement.clientWidth,renderer.domElement.clientHeight,false)}})}
 function perfTick(dt,js){if(!PERF)return;PERF.ft.push(dt*1000);PERF.js.push(js);if(PERF.ft.reduce((a,b)=>a+b,0)<1000)return;
@@ -618,7 +619,7 @@ function perfTick(dt,js){if(!PERF)return;PERF.ft.push(dt*1000);PERF.js.push(js);
 js+render ${j.toFixed(1)} ms   draws ${i.calls}  tris ${(i.triangles/1000).toFixed(0)}k
 canvas ${c.width}x${c.height}  quality ${hq?'High':'Low'}
 ${PERF.gpu}
-[1] shadows ${o[1]?'OFF':'on'}  [3] far city ${o[3]?'OFF':'on'}
+[3] far city ${o[3]?'OFF':'on'}
 [4] phone screen ${o[4]?'OFF':'on'}  [5] low res ${o[5]?'ON':'off'}`;PERF.ft.length=0;PERF.js.length=0}
 function loop(t){requestAnimationFrame(loop);const t0=performance.now();const real=Math.min(.25,(t-last)/1000);last=t;
   // 매 프레임 실제로 흐른 시간만큼 진행한다 (1/60 이하 조각으로 나눠서).
