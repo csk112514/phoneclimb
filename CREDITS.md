@@ -10,7 +10,6 @@ Credit is not required under CC0, but it is given here with thanks. The platform
 | Player | `assets/models/arena/character-soldier.glb` | Mini Arena (Kenney, Tony Schär), [Starter Kit Basic Scene](https://github.com/KenneyNL/Starter-Kit-Basic-Scene) |
 | Platforms | `assets/models/platformer/platform*.glb` | Platformer Kit, [Starter Kit 3D Platformer](https://github.com/KenneyNL/Starter-Kit-3D-Platformer) |
 | Street buildings | `assets/models/city/*.glb` | City Kit, [Starter Kit City Builder](https://github.com/KenneyNL/Starter-Kit-City-Builder) |
-| Cars | `assets/models/racing/*.glb` | Racing Kit, [Starter Kit Racing](https://github.com/KenneyNL/Starter-Kit-Racing) |
 | Skyline | `assets/models/skyline/skyscraper-*.glb` | City Kit (Commercial), via [Poly Pizza](https://poly.pizza/u/Kenney) (links in `assets/models/skyline/License.txt`) |
 
 At runtime the soldier is recolored into a hoodie, jeans and sneakers and its helmet crest is removed (`dressHero` in `js/assets.js`). Platform tops are repainted lighter and tinted per section. The skyscrapers get night colors and glowing windows at runtime, and are merged per material so the whole skyline draws in a few calls.
