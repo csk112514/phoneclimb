@@ -10,10 +10,10 @@ const $=id=>document.getElementById(id);
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=rng(20261208),RV=rng(777);
 const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
-const SET={snd:true,vol:.7,bgm:true,fp:false,sens:1,shake:true,rain:true};
+const SET={snd:true,vol:.7,bgm:true,fp:false,sens:1,shake:true};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('smombie-set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('smombie-set',JSON.stringify(SET))}catch(e){}};
-const ADS=false; // 광고 코드를 붙일 때 true로 바꾸면 PC 넓은 화면에서 양옆 광고 자리가 생김
+const ADS=true; // PC 넓은 화면(가로 1280 이상)에서 양옆 광고 자리를 비우고 게임 화면을 가운데로 좁힘
 
 // ---------- 렌더러 / 씬 / 화질 ----------
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -200,15 +200,8 @@ const animHero=(dt,sp,ground,vyy)=>HERO.update(dt,sp,ground,vyy);
 // 플레이어 주변 조명: 캐릭터와 가까운 발판을 배경보다 밝게
 const heroLight=new THREE.PointLight(0xfff1e0,14,11,1.6);scene.add(heroLight);
 
-// ---------- 비 ----------
-const RN=1400,rp=new Float32Array(RN*6),re=new Float32Array(RN*2);
-for(let i=0;i<RN;i++){const x=Math.random(),y=Math.random(),z=Math.random();rp.set([x,y,z,x,y,z],i*6);re[i*2]=0;re[i*2+1]=1}
-const rgeo=new THREE.BufferGeometry();rgeo.setAttribute('position',new THREE.BufferAttribute(rp,3));rgeo.setAttribute('e',new THREE.BufferAttribute(re,1));
-const rain=new THREE.LineSegments(rgeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},c:{value:new THREE.Vector3()}},
-  vertexShader:`attribute float e;uniform float t;uniform vec3 c;void main(){vec3 b=fract(position-vec3(t*.03,t*.9,t*.015)-c/vec3(44.,30.,44.));vec3 p=(b-.5)*vec3(44.,30.,44.)+c;
-  p.y-=e*.7;p.x-=e*.025;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`void main(){gl_FragColor=vec4(.7,.8,1.,.12);}`}));rain.frustumCulled=false;scene.add(rain);
-function setQ(v,silent){hq=v;renderer.shadowMap.enabled=v;moon.castShadow=v;rain.visible=v&&SET.rain;resize();
+// (비는 뺐다)
+function setQ(v,silent){hq=v;renderer.shadowMap.enabled=v;moon.castShadow=v;resize();
   scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});
   if(!silent)try{localStorage.setItem('smombie-q2',v?'high':'low')}catch(e){}
   const qb=$('qbtn');if(qb)qb.textContent='Quality: '+(v?'High':'Low');if(!silent)toast(v?'High quality':'Low quality (faster)')}
@@ -402,11 +395,11 @@ function settings(back){
     <span>Volume</span><input type="range" id="s_vol" min="0" max="1" step=".05" value="${SET.vol}" aria-label="Volume">
     ${row('Music','s_bgm',onoff(SET.bgm))}${row('View','s_fp',fp?'1st person':'3rd person')}
     <span>Camera speed</span><input type="range" id="s_sens" min=".4" max="2" step=".1" value="${SET.sens}" aria-label="Camera speed">
-    ${row('Screen shake','s_sh',onoff(SET.shake))}${row('Rain','s_rain',onoff(SET.rain))}</div><div class="btns"><button id="s_back">Back</button></div>`;
+    ${row('Screen shake','s_sh',onoff(SET.shake))}</div><div class="btns"><button id="s_back">Back</button></div>`;
     $('s_q').onclick=()=>{setQ(!hq,true);try{localStorage.setItem('smombie-q2',hq?'high':'low')}catch(e){}draw()};$('s_snd').onclick=()=>{SET.snd=!SET.snd;saveSet();applyVol();draw()};
     $('s_vol').oninput=e=>{SET.vol=+e.target.value;saveSet();applyVol()};$('s_bgm').onclick=()=>{SET.bgm=!SET.bgm;saveSet();draw()};
     $('s_fp').onclick=()=>{setView(!fp);draw()};$('s_sens').oninput=e=>{SET.sens=+e.target.value;saveSet()};
-    $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};$('s_rain').onclick=()=>{SET.rain=!SET.rain;saveSet();rain.visible=hq&&SET.rain;draw()};
+    $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};
     $('s_back').onclick=back;$('s_back').focus()};
   ov.hidden=false;draw()}
 function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down</b> · an original web game<br>
@@ -549,9 +542,9 @@ function updateCam(dt,snap){
 let last=performance.now(),autoQ=false,fpsN=0,fpsT=0;const STEP=1/60;
 setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bindMenu();resize();
 // 렉 방지: 플레이 중 자동 화질 낮춤은 해상도와 비만 줄임. 그림자를 끄면 모든 셰이더를 다시 컴파일해서 한동안 멈추기 때문
-function lowerResolution(){hq=false;resK=1;rain.visible=false;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
+function lowerResolution(){hq=false;resK=1;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
 // 렉 방지: 물·거품·물방울처럼 게임 중에 처음 나타나는 것들의 셰이더를 로딩 중에 미리 컴파일
-{const warm=[water,foam,rain],was=warm.map(o=>o.visible),bub=new THREE.Mesh(bubG,bubM);scene.add(bub);warm.forEach(o=>o.visible=true);
+{const warm=[water,foam],was=warm.map(o=>o.visible),bub=new THREE.Mesh(bubG,bubM);scene.add(bub);warm.forEach(o=>o.visible=true);
   renderer.compile(scene,cam);warm.forEach((o,i)=>o.visible=was[i]);scene.remove(bub)}
 function step(dt){pollPad();
   if(state==='menu'){clock+=dt;yaw+=dt*.15;updateWorld(dt)}
@@ -566,7 +559,6 @@ if(PERF){PERF.el=document.createElement('pre');PERF.el.style.cssText='position:f
   const city=scene.children.filter(o=>o.isMesh&&!o.matrixAutoUpdate);
   addEventListener('keydown',e=>{const k=e.key,o=PERF.off;if(!'12345'.includes(k)||k==='')return;o[k]=!o[k];
     if(k==='1'){renderer.shadowMap.enabled=!o[1];moon.castShadow=!o[1];scene.traverse(m=>{if(m.material)[].concat(m.material).forEach(x=>x.needsUpdate=true)})}
-    if(k==='2')rain.visible=!o[2]&&hq&&SET.rain;
     if(k==='3')city.forEach(m=>m.visible=!o[3]);
     if(k==='5'){renderer.setPixelRatio(o[5]?.6:Math.min(devicePixelRatio,hq?2:1.25));renderer.setSize(renderer.domElement.clientWidth,renderer.domElement.clientHeight,false)}})}
 function perfTick(dt,js){if(!PERF)return;PERF.ft.push(dt*1000);PERF.js.push(js);if(PERF.ft.reduce((a,b)=>a+b,0)<1000)return;
@@ -575,7 +567,7 @@ function perfTick(dt,js){if(!PERF)return;PERF.ft.push(dt*1000);PERF.js.push(js);
 js+render ${j.toFixed(1)} ms   draws ${i.calls}  tris ${(i.triangles/1000).toFixed(0)}k
 canvas ${c.width}x${c.height}  quality ${hq?'High':'Low'}
 ${PERF.gpu}
-[1] shadows ${o[1]?'OFF':'on'}  [2] rain ${o[2]?'OFF':'on'}  [3] far city ${o[3]?'OFF':'on'}
+[1] shadows ${o[1]?'OFF':'on'}  [3] far city ${o[3]?'OFF':'on'}
 [4] phone screen ${o[4]?'OFF':'on'}  [5] low res ${o[5]?'ON':'off'}`;PERF.ft.length=0;PERF.js.length=0}
 function loop(t){requestAnimationFrame(loop);const t0=performance.now();const real=Math.min(.25,(t-last)/1000);last=t;
   // 매 프레임 실제로 흐른 시간만큼 진행한다 (1/60 이하 조각으로 나눠서).
@@ -585,7 +577,7 @@ function loop(t){requestAnimationFrame(loop);const t0=performance.now();const re
   hero.position.copy(P);heroLight.position.set(P.x+(cam.position.x-P.x)*.35,P.y+3.2,P.z+(cam.position.z-P.z)*.35);blob.position.set(P.x,shadowY()+.02,P.z);blob.material.opacity=Math.max(.1,.45-(P.y-blob.position.y)*.03);
   if(!(PERF&&PERF.off[4]))screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
-  if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);rain.material.uniforms.t.value=t/1000;rain.material.uniforms.c.value.copy(cam.position)}
+  if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);}
   // 플레이 중 2초마다 fps를 보고, 50 아래면 해상도를 15%씩 낮춘다. 더 낮출 수 없으면 저화질로.
   if(state==='play'&&!autoQ){fpsN++;fpsT+=real;if(fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
     if(fps<50){if(resK>.6){resK*=.85;resize()}else if(hq){lowerResolution();toast('Low quality on for smoother play')}else autoQ=true}}}
