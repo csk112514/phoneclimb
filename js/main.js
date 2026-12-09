@@ -412,12 +412,12 @@ function start(fromCp){bgmI=0;
   waterReset();resetCrumble();$('boom').textContent='';$('warn').style.opacity=0;
   phoneReset();ov.hidden=true;state='count';cd=3;tutShow()}
 function pause(){state='pause';ov.hidden=false;
-  card.innerHTML=`<h2>일시정지</h2><p class="sub">잠깐 폰 내려놓기.</p><div class="btns" style="flex-direction:column;align-items:center"><button id="b1">계속하기</button>${cpIdx>=0?'<button class="alt" id="b5">체크포인트에서 다시</button>':''}<button class="alt" id="b2">처음부터</button><button class="alt" id="b6">설정</button><button class="alt" id="b3">메뉴로</button></div>`;
+  card.innerHTML=`<h2>일시정지</h2><div class="btns" style="flex-direction:column;align-items:center"><button id="b1">계속하기</button>${cpIdx>=0?'<button class="alt" id="b5">체크포인트부터</button>':''}<button class="alt" id="b2">처음부터</button><button class="alt" id="b6">설정</button><button class="alt" id="b3">메뉴로</button></div>`;
   $('b1').onclick=resume;if($('b5'))$('b5').onclick=()=>start(true);$('b2').onclick=()=>start(false);$('b6').onclick=()=>settings(pause);$('b3').onclick=menu;$('b1').focus()}
 function resume(){ov.hidden=true;state='count';cd=1.5}
 function settings(back){
   const row=(l,id,v)=>`<span>${l}</span><button class="alt" id="${id}">${v}</button>`,onoff=v=>v?'켜짐':'꺼짐';
-  const draw=()=>{card.innerHTML=`<h2>설정</h2><div class="set">${row('화질','s_q',hq?'높음':'낮음 (빠름)')}${row('소리','s_snd',onoff(SET.snd))}
+  const draw=()=>{card.innerHTML=`<h2>설정</h2><div class="set">${row('화질','s_q',hq?'높음':'낮음')}${row('소리','s_snd',onoff(SET.snd))}
     <span>음량</span><input type="range" id="s_vol" min="0" max="1" step=".05" value="${SET.vol}" aria-label="음량">
     ${row('배경음악','s_bgm',onoff(SET.bgm))}${row('시점','s_fp',fp?'1인칭':'3인칭')}
     <span>카메라 감도</span><input type="range" id="s_sens" min=".4" max="2" step=".1" value="${SET.sens}" aria-label="카메라 감도">
@@ -436,10 +436,9 @@ function result(won,why){
   const h=won?Math.round(topY):Math.max(0,Math.round(P.y)),r=rec[diff];let nb=false;
   if(h>r.h){r.h=h;nb=true}if(won&&(!r.t||runT<r.t)){r.t=runT;nb=true}saveRec();
   const share=`스몸비 클라임 (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
-  ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'완충!':'게임 오버'}</h2>${nb?'<span class="newrec">최고 기록!</span>':''}<p class="sub">${why}</p>
-  <div class="big"><div><b>${h}<i>m</i></b><span>올라간 높이 (목표 ${Math.round(topY)}m)</span></div><div><b>${fmt(runT)}</b><span>${won?'클리어 시간':'버틴 시간'}</span></div></div>
-  <div class="btns">${!won&&cpIdx>=0?'<button id="b1">체크포인트에서 다시</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">처음부터</button><button class="alt" id="b4">결과 복사</button><button class="alt" id="b3">메뉴</button></div>
-  <p class="note">${isTouch?'':'R 키로 바로 다시 시작'}</p>`;
+  ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'완충!':'게임 오버'}</h2>${nb?'<span class="newrec">최고 기록!</span>':''}
+  <div class="big"><div><b>${h}<i>m</i></b><span>높이</span></div><div><b>${fmt(runT)}</b><span>시간</span></div></div>
+  <div class="btns">${!won&&cpIdx>=0?'<button id="b1">체크포인트부터</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">처음부터</button><button class="alt" id="b4">결과 복사</button><button class="alt" id="b3">메뉴</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
   $('b4').onclick=()=>{navigator.clipboard?.writeText(share).then(()=>toast('결과를 복사했어요'),()=>toast('복사하지 못했어요'))}}
