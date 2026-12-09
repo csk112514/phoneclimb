@@ -1,6 +1,6 @@
 # Heads Down
 
-폰만 보고 걷는 스몸비가 물이 차오르는 밤의 빌딩을 올라가는 3D 브라우저 게임이에요.
+폰만 보고 걷는 스몸비가 물이 차오르는 밤의 빌딩을 올라가는 3D 브라우저 게임이에요. 게임 화면은 영어예요.
 3D 등반 점프와 화면 속 폰 미니게임을 동시에 해야 해요.
 
 - 플레이: https://csk112514.github.io/phoneclimb/
@@ -15,7 +15,7 @@ css/fonts.css         글꼴 등록
 js/main.js            게임 본체 (렌더링, 물리, 폰 미니게임, 오디오)
 js/assets.js          3D 모델(glTF) 불러오기, 재채색 도구
 js/hero.js            주인공 모델과 애니메이션
-fonts/                직접 호스팅하는 글꼴 (한글 2,350자 서브셋)
+fonts/                직접 호스팅하는 글꼴 (영문 서브셋)
 vendor/three/         three.js r160 와 GLTFLoader (직접 호스팅)
 assets/models/        CC0 3D 모델 (Kenney: 캐릭터, 발판, 건물, 차)
 CREDITS.md            사용한 에셋과 라이선스
