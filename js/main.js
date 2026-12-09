@@ -300,7 +300,7 @@ const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 let rec=[{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r)&&r.length===2)rec=r;const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
 const saveRec=()=>{try{localStorage.setItem('smombie-rec',JSON.stringify(rec))}catch(e){}};
-const MODE=['산책','스몸비'];
+const MODE=['쉬움','보통'];
 function showBest(){const t=rec.map((r,i)=>r.h?`${MODE[i]} 최고 ${r.h}m${r.t?` · 클리어 ${fmt(r.t)}`:''}`:'').filter(Boolean);$('best').textContent=t.length?t.join('  |  '):'첫 도전을 시작해 보세요.'}
 const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','걷기 (카메라 기준)'],['<kbd>Space</kbd>','점프'],['<kbd>↑</kbd> <kbd>J</kbd>','폰 속 꼬마 점프 (폰 클릭도 OK)'],['<kbd>←</kbd><kbd>→</kbd>','카메라 회전 (마우스 드래그도 OK)'],['<kbd>V</kbd> <kbd>M</kbd>','시점 전환 · 소리 켜고 끄기'],['<kbd>패드</kbd>','게임패드: 왼쪽 스틱 이동, A 점프, B·RB 폰 점프']];
 const CTL_T=[['왼쪽 원','끌어서 걷기'],['점프 버튼','점프'],['폰 점프 버튼','폰 속 꼬마 점프 (폰 화면 탭도 가능)'],['빈 화면','끌어서 카메라 회전']];
@@ -349,7 +349,7 @@ function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>Heads Dow
 function result(won,why){
   const h=won?Math.round(topY):Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
   if(h>r.h){r.h=h;nb=true}if(won&&(!r.t||runT<r.t)){r.t=runT;nb=true}saveRec();
-  const share=`Heads Down (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
+  const share=`Heads Down (${MODE[diff]}) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
   ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'완충!':'게임 오버'}</h2>${nb?'<span class="newrec">최고 기록!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
   <div class="btns">${!won&&cpIdx>=0?'<button id="b1">체크포인트부터</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">처음부터</button><button class="alt" id="b4">결과 복사</button><button class="alt" id="b3">메뉴</button></div>`;
