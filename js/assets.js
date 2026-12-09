@@ -65,9 +65,9 @@ export function tint(obj, color, extra = {}) {
 export function dressHero(root) {
   const lum = c => c.r * .3 + c.g * .59 + c.b * .11;
   const C = {
-    hood: new THREE.Color(0xff8a3d), hoodD: new THREE.Color(0xd9692a),
-    pants: new THREE.Color(0x34406a), shoe: new THREE.Color(0xf6f3ff),
-    hair: new THREE.Color(0x2a1d3a),
+    hood: new THREE.Color(0xffa24d), hoodD: new THREE.Color(0xf08a3a),
+    pants: new THREE.Color(0x4f66b0), shoe: new THREE.Color(0xffffff),
+    hair: new THREE.Color(0x7a5238),
   };
   let tex = null;
   root.traverse(o => { if (o.isSkinnedMesh && o.material.map) tex = o.material.map; });
@@ -76,7 +76,7 @@ export function dressHero(root) {
   cv.width = img.width; cv.height = img.height;
   const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
   const px = g.getImageData(0, 0, cv.width, cv.height).data;
-  const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .8});
+  const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .7, emissive: 0x3a2a1c});
   root.traverse(o => {
     if (!o.isSkinnedMesh) return;
     const geo = o.geometry, uv = geo.attributes.uv, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight,
@@ -91,7 +91,7 @@ export function dressHero(root) {
       c.setRGB(px[j] / 255, px[j + 1] / 255, px[j + 2] / 255, THREE.SRGBColorSpace);
       const bone = bones[bi], y = pos.getY(i), ux = uv.getX(i);
       const skin = ux < .2 || ux > .8, armor = ux > .55 && ux < .65, red = ux > .68 && ux < .76, dark = ux > .18 && ux < .26;
-      const shade = k => t.copy(k).multiplyScalar(Math.min(1.15, .55 + lum(c) * .6));
+      const shade = k => t.copy(k).multiplyScalar(Math.min(1.2, .85 + lum(c) * .35));
       if (bone === 'head') {
         if (red || (armor && y > .68)) drop[i] = 1; // 투구 장식 제거
         else if (ux > .8 && ux < .9 && y > .49 && y < .52) c.copy(C.hair); // 눈썹
