@@ -261,51 +261,95 @@ setInterval(()=>{if(!ac||!SET.bgm||!(state==='play'||state==='count')){bgmNext=0
   if(bgmNext<ac.currentTime)bgmNext=ac.currentTime+.06;while(bgmNext<ac.currentTime+.15){bgmStep(bgmI,bgmNext);bgmI++;bgmNext+=S16}},25);
 
 // ---------- 폰 미니게임: 장애물 뛰어넘기 ----------
-const pc=$('pc'),pg=pc.getContext('2d'),W=200,H=360,BX=48,TOPB=22,GY=268;
+// 폰 화면: 고해상도 화면에선 2배로 그려 선명하게. 3D 손에 든 폰 텍스처는 예전 크기(200×360) 사본을 써서 GPU 업로드량은 그대로.
+const pc=$('pc'),pg=pc.getContext('2d'),W=200,H=360,BX=48,GY=268,PS=devicePixelRatio>1.2?2:1;
+pc.width=W*PS;pc.height=H*PS;
+const tcg=PS>1?Object.assign(document.createElement('canvas'),{width:W,height:H}).getContext('2d'):null;
+if(tcg){screenTex.image=tcg.canvas;screenTex.needsUpdate=true}
+const INK='#2b2050';
+// 배경(하늘·해·먼 빌딩)은 한 번만 그려 두고 매 프레임 복사만 한다
+const mkLayer=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w*PS;c.height=h*PS;const x=c.getContext('2d');x.scale(PS,PS);fn(x);return c};
+const SKY=mkLayer(W,GY,x=>{const gr=x.createLinearGradient(0,0,0,GY);gr.addColorStop(0,'#6cc4ff');gr.addColorStop(1,'#d4f0ff');x.fillStyle=gr;x.fillRect(0,0,W,GY);
+  x.fillStyle='#fff6c9';x.beginPath();x.arc(150,92,22,0,7);x.fill();x.fillStyle='#ffe27a';x.beginPath();x.arc(150,92,16,0,7);x.fill()});
+const SKYL=mkLayer(240,90,x=>{let px=0;const hs=[46,70,38,58,84,50,64,40,76,54];
+  for(let i=0;px<240;i++){const w=[22,28,18,26][i%4],h=hs[i%hs.length];x.fillStyle=i%2?'#a6c8f2':'#b5d3f6';x.beginPath();x.roundRect(px,90-h,w,h+4,[4,4,0,0]);x.fill();
+    x.fillStyle='#d6e8fb';for(let wy=90-h+8;wy<84;wy+=10)for(let wx=px+5;wx<px+w-5;wx+=7)x.fillRect(wx,wy,3,4);px+=w+2}});
+const CLOUDS=[[30,84,1],[120,150,.8],[190,120,.65]];
+function cloud(g,x,y,k){g.beginPath();g.arc(x,y,9*k,0,7);g.arc(x+11*k,y-5*k,12*k,0,7);g.arc(x+24*k,y,9*k,0,7);g.roundRect(x-9*k,y-2*k,42*k,11*k,6*k);g.fill()}
 const OBS=[{w:14,h:22,c:'#ff7a2f',k:'cone'},{w:18,h:26,c:'#5b6b8c',k:'bin'},{w:30,h:20,c:'#ff7a2f',k:'cones'}];
 let run,obs,pscore,jb=0,pcrash=null,dieT=0;
-function phoneReset(){run={y:GY,vy:0,g:true,t:0};obs=[{x:W+140,...OBS[0]}];pscore=0;jb=0;pcrash=null;$('phone').classList.remove('crashed');clearTimeout(dieT)}
+function phoneReset(){run={y:GY,vy:0,g:true,t:0,d:0,land:0};obs=[{x:W+140,...OBS[0]}];pscore=0;jb=0;pcrash=null;$('phone').classList.remove('crashed');clearTimeout(dieT)}
 // 폰 게임 충돌: 화면을 멈추고 부딪힌 장애물과 화면을 빨갛게 강조한 뒤 결과 화면을 띄운다 (물에 빠진 죽음과 구분되게)
 function phoneCrash(o){pcrash={at:performance.now(),o};$('phone').classList.add('crashed')}
 function crashSfx(){beep(260,.09,'square',.09);setTimeout(()=>beep(120,.45,'sawtooth',.08),70)}
 function flap(){if(state==='play'){jb=.22;if(tut&&tut.step===2)tutNext()}}
 function phoneUpdate(dt){const D=DIFF[diff];
   jb-=dt;if(jb>0&&run.g){run.vy=-400;run.g=false;jb=0;beep(700,.07,'triangle',.04)}
-  run.vy+=1150*dt;run.y+=run.vy*dt;if(run.y>=GY){run.y=GY;run.vy=0;run.g=true}run.t+=dt;
+  run.vy+=1150*dt;run.y+=run.vy*dt;if(run.y>=GY){if(!run.g)run.land=.14;run.y=GY;run.vy=0;run.g=true}run.land=Math.max(0,run.land-dt);run.t+=dt;
   if(tut&&tut.step<2)return;
   const sp=Math.min(D.cap,D.sp+Math.min(pscore*D.acc,D.max)+Math.min(Math.max(0,P.y),topY)/topY*15+(cleared?Math.min(D.end,endT*D.endRate):0));
-  for(const o of obs)o.x-=sp*dt;
+  for(const o of obs)o.x-=sp*dt;run.d+=sp*dt;
   const lastO=obs[obs.length-1];
   if(!lastO||lastO.x<W-Math.max(D.gap+Math.random()*D.var,phoneGap(sp)+Math.random()*40)){const t=OBS[Math.random()<(diff?.45:.3)?(diff&&Math.random()<.4?2:1):0];obs.push({x:W+20+Math.random()*30,...t})}
   if(obs.length&&obs[0].x<-40)obs.shift();
   for(const o of obs){
     if(!o.pass&&o.x+o.w<BX-7){o.pass=true;pscore++;beep(1320,.06,'sine',.04)}
     if(BX+5>o.x+5&&BX-5<o.x+o.w-5&&run.y>GY-o.h+8){phoneCrash(o);return die('The kid in your phone tripped over an obstacle.',crashSfx,900)}}}
-function drawObs(g,o){const b=GY;
-  if(o.k==='bin'){g.fillStyle=o.c;g.beginPath();g.roundRect(o.x,b-o.h,o.w,o.h,3);g.fill();g.fillStyle='#8fa0c4';g.fillRect(o.x-2,b-o.h,o.w+4,5);return}
+function drawObs(g,o){const b=GY;g.lineWidth=2;g.strokeStyle=INK;g.lineJoin='round';
+  if(o.k==='bin'){const x=o.x,t=b-o.h;g.fillStyle='#6c7cf0';g.beginPath();g.roundRect(x,t+4,o.w,o.h-4,[2,2,5,5]);g.fill();g.stroke();
+    g.fillStyle='#9aa6ff';g.beginPath();g.roundRect(x-2,t,o.w+4,6,3);g.fill();g.stroke();
+    g.strokeStyle='#4b58c9';g.lineWidth=1.5;g.beginPath();g.moveTo(x+o.w*.35,t+10);g.lineTo(x+o.w*.35,b-4);g.moveTo(x+o.w*.65,t+10);g.lineTo(x+o.w*.65,b-4);g.stroke();return}
   const n=o.k==='cones'?2:1,cw=o.w/n;
-  for(let i=0;i<n;i++){const x=o.x+i*cw;g.fillStyle=o.c;g.beginPath();g.moveTo(x+cw/2,b-o.h);g.lineTo(x+cw-1,b);g.lineTo(x+1,b);g.closePath();g.fill();
-    g.fillStyle='#fff';g.fillRect(x+cw*.3,b-o.h*.55,cw*.4,3);g.fillStyle='#2b2050';g.fillRect(x-1,b-3,cw+2,3)}}
+  for(let i=0;i<n;i++){const x=o.x+i*cw,m=x+cw/2;
+    g.fillStyle='#ff8a3d';g.beginPath();g.moveTo(m-2,b-o.h);g.lineTo(m+2,b-o.h);g.lineTo(x+cw-2,b-3);g.lineTo(x+2,b-3);g.closePath();g.fill();g.stroke();
+    g.fillStyle='#fff';const sy=b-o.h*.55;g.fillRect(m-cw*.26,sy,cw*.52,3.5);
+    g.fillStyle='#ff6b2b';g.beginPath();g.roundRect(x,b-4,cw,4,2);g.fill();g.stroke()}}
+// 폰 게임 오버: 글자·상자 없이 화면 전체를 강한 빨강으로 (예전 그대로)
 function drawCrash(g,t){const pul=.5+.5*Math.sin(t*16);
   g.fillStyle=`rgba(255,10,30,${.5+.15*pul})`;g.fillRect(0,0,W,H);
   const v=g.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.62);v.addColorStop(0,'rgba(200,0,20,0)');v.addColorStop(1,`rgba(170,0,15,${.75+.2*pul})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
-function phoneDraw(){const g=pg;
-  g.fillStyle='#8fd3ff';g.fillRect(0,0,W,GY);
-  g.fillStyle='#5cc96b';g.fillRect(0,GY,W,H-GY);g.fillStyle='#43a853';for(let x=-(clock*DIFF[diff].sp%40);x<W;x+=40)g.fillRect(x,GY+24,20,3);
+function drawKid(g,y){const air=!run.g,sq=run.land>0?run.land/.14:0,bob=pcrash?0:run.g?Math.abs(Math.sin(run.t*14))*1.5:0;
+  const sx=1+sq*.14-(air?.06:0),sy=1-sq*.12+(air?.06:0);
+  g.fillStyle='rgba(43,32,80,.22)';g.beginPath();g.ellipse(BX,GY+1,9*Math.max(.35,1-(GY-y)/120),2.5,0,0,7);g.fill();
+  g.save();g.translate(BX,y);g.scale(sx,sy);g.lineWidth=2;g.strokeStyle=INK;g.lineJoin='round';g.lineCap='round';
+  // 다리
+  const lp=run.g&&!pcrash?Math.sin(run.t*14)*3:air?2:0;g.strokeStyle=INK;g.lineWidth=3.5;g.beginPath();g.moveTo(-3,-7);g.lineTo(-3+lp,-1);g.moveTo(3,-7);g.lineTo(3-lp,-1);g.stroke();
+  g.lineWidth=2;const by=-bob;
+  // 가방
+  g.fillStyle='#4fb0ff';g.beginPath();g.roundRect(-12,by-20,7,11,3);g.fill();g.stroke();
+  // 몸(후디)
+  g.fillStyle='#ff8a3d';g.beginPath();g.roundRect(-8,by-21,16,15,6);g.fill();g.stroke();
+  // 폰 든 팔 + 빛나는 폰
+  g.fillStyle='#ff8a3d';g.beginPath();g.roundRect(2,by-16,9,5,2.5);g.fill();g.stroke();
+  g.fillStyle='#22263b';g.beginPath();g.roundRect(9,by-21,5,8,1.5);g.fill();g.fillStyle='#7ff3ff';g.fillRect(10,by-20,3,5);
+  // 머리
+  g.fillStyle='#ffd9b8';g.beginPath();g.arc(1,by-29,9,0,7);g.fill();g.stroke();
+  g.fillStyle='#3a2a5c';g.beginPath();g.arc(1,by-30,9.2,Math.PI*1.02,Math.PI*1.98);g.closePath();g.fill();g.stroke();
+  g.beginPath();g.roundRect(-2,by-33,12,4,2);g.fill();
+  // 아래를 보는 눈 + 볼터치
+  g.fillStyle=INK;g.beginPath();g.arc(6,by-26,1.4,0,7);g.fill();
+  g.fillStyle='#ff9ab8';g.beginPath();g.ellipse(3,by-23,2.2,1.4,0,0,7);g.fill();
+  g.restore()}
+function phoneDraw(){const g=pg;g.setTransform(PS,0,0,PS,0,0);const d=run.d;
+  g.drawImage(SKY,0,0,W,GY);
+  g.fillStyle='#fff';for(const [cx,cy,k] of CLOUDS){const x=((cx-d*.06*k)%(W+60)+W+60)%(W+60)-40;cloud(g,x,cy,k)}
+  const sxo=-((d*.25)%240);g.drawImage(SKYL,sxo,GY-90,240,90);g.drawImage(SKYL,sxo+240,GY-90,240,90);
+  // 땅: 밝은 잔디 띠 + 보도블록
+  g.fillStyle='#5fd068';g.fillRect(0,GY,W,H-GY);g.fillStyle='#8af08f';g.fillRect(0,GY,W,4);g.fillStyle=INK;g.fillRect(0,GY+4,W,1.5);
+  g.fillStyle='#4cbb58';const go=-(d%32);for(let x=go;x<W;x+=32){g.beginPath();g.roundRect(x,GY+18,18,4,2);g.fill();g.beginPath();g.roundRect(x+14,GY+40,12,4,2);g.fill()}
   for(const o of obs)drawObs(g,o);
-  // 꼬마
-  const y=run.y,bob=pcrash?0:run.g?Math.abs(Math.sin(run.t*14))*2:0;
-  g.fillStyle='rgba(20,10,40,.35)';g.beginPath();g.ellipse(BX,GY+1,8*(1-(GY-y)/120),2.5,0,0,7);g.fill();
-  g.fillStyle='#2b2050';const lp=run.g?Math.sin(run.t*14)*3:2;g.fillRect(BX-5+lp,y-6,3,6);g.fillRect(BX+2-lp,y-6,3,6);
-  g.fillStyle='#ff8a3d';g.beginPath();g.roundRect(BX-8,y-22-bob,16,17,6);g.fill();g.fillStyle='#2b3a6b';g.beginPath();g.roundRect(BX-12,y-21-bob,6,12,2);g.fill();g.fillStyle='#d9692a';g.fillRect(BX-5,y-13-bob,10,3);
-  g.fillStyle='#ffd0a8';g.beginPath();g.arc(BX+1,y-28-bob,7,0,7);g.fill();
-  g.fillStyle='#22182e';g.beginPath();g.arc(BX+1,y-30-bob,7.3,Math.PI*1.05,Math.PI*1.95);g.fill();
-  g.fillStyle='#111';g.fillRect(BX+4,y-28-bob,2,2);
-  g.fillStyle='#2b2f4a';g.fillRect(BX+6,y-19-bob,4,6);
+  drawKid(g,run.y);
+  // 상단 상태 표시줄: 점수 + 배터리(= 올라간 높이)
+  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.roundRect(W/2-24,30,48,24,12);g.fill();
+  g.fillStyle=INK;g.font='400 16px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(pscore,W/2,43);
+  const bt=Math.min(1,Math.max(0,P.y)/topY);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.roundRect(W-38,9,22,11,3);g.stroke();g.fillStyle=INK;g.fillRect(W-15.5,12.5,2,4);
+  g.fillStyle=bt>.25?'#2bd48b':'#ff4f6d';g.beginPath();g.roundRect(W-36,11,Math.max(2,18*bt),7,1.5);g.fill();
+  g.fillStyle=INK;for(let i=0;i<3;i++)g.fillRect(16+i*5,17-i*3,3,3+i*3);
+  // 홈 인디케이터
+  g.fillStyle='rgba(43,32,80,.55)';g.beginPath();g.roundRect(W/2-34,H-9,68,4,2);g.fill();
   if(pcrash)drawCrash(g,(performance.now()-pcrash.at)/1000);
-  g.fillStyle='#101018';g.fillRect(0,0,W,TOPB);g.fillStyle='#fff';g.font='700 11px "Noto Sans KR",sans-serif';
-  const bt=Math.min(1,P.y/topY);g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(W-34,6,22,10);g.fillStyle=bt>.25?'#7dffb0':'#ff4f6d';g.fillRect(W-32,8,Math.max(2,18*bt),6);
-  g.textAlign='left'}
+  g.textAlign='left';g.textBaseline='alphabetic';
+  if(tcg)tcg.drawImage(pc,0,0,W,H)}
 
 // ---------- 입력 ----------
 addEventListener('keydown',e=>{keys[e.code]=true;
