@@ -172,8 +172,11 @@ function setQ(v,silent){hq=v;renderer.shadowMap.enabled=v;moon.castShadow=v;rain
 
 // ---------- 상태 ----------
 const PR=.3,PH=1.6,G=24,JV=9.2,SPD=6.5,FALL=9;
+// 조작감: 발판 끝에서 늦게 눌러도 되는 시간(코요테), 착지 직전 입력을 기억하는 시간(버퍼),
+// 점프 버튼을 누르고 있으면 정점 근처에서 중력을 줄여 살짝 더 오래 떠 있게(짧게 눌러도 높이는 그대로)
+const COYOTE=.12,JBUF=.15,HANG_V=3,HANG_G=.55;
 const P=new THREE.Vector3(),hv=new THREE.Vector2(),kn=new THREE.Vector2();
-let vy=0,onG=false,gr=null,airTop=0,coyote=0,jbuf=0,face=0,walk=0,knockCd=0;
+let tHeld=false,vy=0,onG=false,gr=null,airTop=0,coyote=0,jbuf=0,face=0,walk=0,knockCd=0;
 let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0;
 const keys={},joy={x:0,y:0},gp={x:0,y:0,cx:0,a:false,b:false,st:false};let tut=null,tutDone=false,crumbleSeen=false;
 try{tutDone=localStorage.getItem('smombie-tut')==='1'}catch(e){}
@@ -261,7 +264,7 @@ function phoneDraw(){const g=pg;
 addEventListener('keydown',e=>{keys[e.code]=true;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&state!=='menu')e.preventDefault();
   if((e.code==='ArrowUp'||e.code==='KeyJ')&&!e.repeat)flap();
-  if(e.code==='Space'&&!e.repeat&&state==='play')jbuf=.13;
+  if(e.code==='Space'&&!e.repeat&&state==='play')jbuf=JBUF;
   if(e.code==='KeyV'&&!e.repeat)setView(!fp);
   if(e.code==='KeyG'&&!e.repeat)setQ(!hq);
   if(e.code==='KeyM'&&!e.repeat){SET.snd=!SET.snd;saveSet();applyVol();toast(SET.snd?'Sound on':'Sound off')}
@@ -282,7 +285,8 @@ function moveJoy(e){const r=stick.getBoundingClientRect();let dx=(e.clientX-r.le
 stick.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;stick.setPointerCapture(e.pointerId);moveJoy(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.y=0;knob.style.transform=''};stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
-$('tjump').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')jbuf=.13});
+$('tjump').addEventListener('pointerdown',e=>{e.preventDefault();tHeld=true;if(state==='play')jbuf=JBUF});
+for(const ev of['pointerup','pointercancel','pointerleave'])$('tjump').addEventListener(ev,()=>tHeld=false);
 $('tphone').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flap()});
 $('tpause').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'||state==='count')pause()});
 document.body.classList.toggle('touch',isTouch);
@@ -290,7 +294,7 @@ document.body.classList.toggle('touch',isTouch);
 function pollPad(){const list=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const p=list[0];if(!p){gp.x=gp.y=gp.cx=0;return}
   const dz=v=>Math.abs(v||0)<.18?0:v;gp.x=dz(p.axes[0]);gp.y=dz(p.axes[1]);gp.cx=dz(p.axes[2]);
   const a=!!p.buttons[0]?.pressed,b=!!(p.buttons[1]?.pressed||p.buttons[5]?.pressed||p.buttons[7]?.pressed),st=!!p.buttons[9]?.pressed;
-  if(a&&!gp.a){if(state==='play')jbuf=.13;else if(!ov.hidden&&document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.click()}
+  if(a&&!gp.a){if(state==='play')jbuf=JBUF;else if(!ov.hidden&&document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.click()}
   if(b&&!gp.b)flap();if(st&&!gp.st){if(state==='play')pause();else if(state==='pause')resume()}
   gp.a=a;gp.b=b;gp.st=st}
 
@@ -421,11 +425,11 @@ function updatePlayer(dt){
   const mag=Math.min(1,Math.hypot(ix,iz));let mx=fx*iz-fz*ix,mz=fz*iz+fx*ix;const ml=Math.hypot(mx,mz);if(ml>.05){mx/=ml;mz/=ml;face=Math.atan2(mx,mz)}else{mx=mz=0}
   const k=Math.min(1,(onG?16:6)*dt);hv.x+=(mx*SPD*mag-hv.x)*k;hv.y+=(mz*SPD*mag-hv.y)*k;
   kn.multiplyScalar(Math.max(0,1-2.5*dt));knockCd-=dt;
-  coyote=onG?.1:coyote-dt;jbuf-=dt;
+  coyote=onG?COYOTE:coyote-dt;jbuf-=dt;
   if(jbuf>0&&coyote>0){vy=JV;onG=false;coyote=0;jbuf=0;gr=null;beep(520,.08,'square',.03);if(tut&&tut.step===1)tutNext()}
-  const wasG=onG;const S=4,h=dt/S;
+  const wasG=onG;const S=4,h=dt/S,held=keys.Space||tHeld||gp.a;
   for(let s=0;s<S;s++){
-    const prevY=P.y;vy=Math.max(vy-G*h,-40);
+    const prevY=P.y;vy=Math.max(vy-G*(held&&Math.abs(vy)<HANG_V?HANG_G:1)*h,-40);
     P.x+=(hv.x+kn.x)*h;P.z+=(hv.y+kn.y)*h;P.y+=vy*h;onG=false;
     if(P.y<=0){P.y=0;vy=0;onG=true;gr=null}
     for(const b of plats)if(Math.abs(b.c.y-P.y)<3)boxHit(b,prevY);
