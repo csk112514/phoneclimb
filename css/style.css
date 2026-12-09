@@ -66,3 +66,5 @@ body.touch #keys{display:none}
 .card .set button{width:160px;height:44px}.set input[type=range]{width:160px!important}
 .newrec{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:99px;background:#ffd23f;color:#1a1440;font-weight:900;font-size:14px}
 .cred{text-align:left;font-size:14px;line-height:1.7;margin:12px 0 20px}.cred a{color:var(--cyan)}
+/* 폰 게임 충돌: 폰 테두리를 빨갛게 */
+#phone.crashed{box-shadow:0 0 0 3px #ff2a3f inset,0 18px 50px #000a,0 0 70px #ff2a3fa0}
