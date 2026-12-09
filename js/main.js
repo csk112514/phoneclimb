@@ -606,7 +606,7 @@ function lowerResolution(){hq=false;resK=1;resize();const qb=$('qbtn');if(qb)qb.
   renderer.compile(scene,cam);warm.forEach((o,i)=>o.visible=was[i]);scene.remove(bub)}
 function step(dt){pollPad();
   if(state==='menu'){clock+=dt;yaw+=dt*.15;updateWorld(dt)}
-  if(state==='count'){cd-=dt;if(cd<=0)state='play'}
+  if(state==='count'){cd-=dt*2.5;if(cd<=0)state='play'} // 3-2-1을 2.5배 빠르게 (숫자 하나에 0.4초)
   if(state==='play'){clock+=dt;runT+=dt;if(P.y>topY-20){ensureTower(P.y+90);ensurePlats(P.y+35)}updateWorld(dt);updatePlayer(dt);if(state==='play')maxH=Math.max(maxH,P.y);if(state==='play'){phoneUpdate(dt);tutTick(dt)}}
   updateWater(dt);animHero(dt,Math.hypot(hv.x,hv.y),onG||state!=='play',vy);updateCam(dt,state==='count'&&cd>2.9)}
 // 성능 확인용 표시: 주소 뒤에 ?perf 를 붙이면 왼쪽 아래에 fps·프레임 시간·그리기 횟수가 나온다.
