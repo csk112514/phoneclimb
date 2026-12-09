@@ -306,9 +306,20 @@ function moveJoy(e){const r=stick.getBoundingClientRect();let dx=(e.clientX-r.le
 stick.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;stick.setPointerCapture(e.pointerId);moveJoy(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.y=0;knob.style.transform=''};stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
-$('tjump').addEventListener('pointerdown',e=>{e.preventDefault();tHeld=true;if(state==='play')jbuf=JBUF});
-for(const ev of['pointerup','pointercancel','pointerleave'])$('tjump').addEventListener(ev,()=>tHeld=false);
-$('tphone').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flap()});
+// 점프 버튼 두 개: 누른 채 다른 점프 버튼으로 슬라이드하면 그 버튼도 발동.
+// 오발동 방지: 목표 버튼 중심부(반지름 60%)까지 들어가야 하고, 출발 버튼 원 밖으로 완전히 나간 뒤여야 하며, 한 번 들어갈 때 한 번만.
+const JBTN={jump:$('tjump'),phone:$('tphone')},jPtr=new Map();
+function jFire(k){JBTN[k].classList.add('on');if(k==='jump'){tHeld=true;if(state==='play')jbuf=JBUF}else flap()}
+function jOff(k){JBTN[k].classList.remove('on');if(k==='jump')tHeld=[...jPtr.values()].some(p=>p.on==='jump')}
+function jDist(k,x,y){const r=JBTN[k].getBoundingClientRect();return Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)/(r.width/2)}
+for(const k in JBTN){const b=JBTN[k];
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}jPtr.set(e.pointerId,{on:k,armed:false});jFire(k)});
+  b.addEventListener('pointermove',e=>{const p=jPtr.get(e.pointerId);if(!p)return;
+    if(p.on&&jDist(p.on,e.clientX,e.clientY)>1.05){const was=p.on;p.on=null;p.armed=was;jOff(was)}
+    if(!p.on&&p.armed){for(const o in JBTN)if(o!==p.armed&&jDist(o,e.clientX,e.clientY)<.6){p.on=o;p.armed=false;jFire(o);break}
+      if(p.armed&&jDist(p.armed,e.clientX,e.clientY)<.6){p.on=p.armed;p.armed=false;JBTN[p.on].classList.add('on');if(p.on==='jump')tHeld=true}}});
+  const end=e=>{const p=jPtr.get(e.pointerId);if(!p)return;jPtr.delete(e.pointerId);if(p.on)jOff(p.on)};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}
 $('tpause').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'||state==='count')pause()});
 document.body.classList.toggle('touch',isTouch);
 // 게임패드
