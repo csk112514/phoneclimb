@@ -1,0 +1,9 @@
+Hoodie Character (hoodie-character.glb)
+From the "Ultimate Modular Men" pack by Quaternius (https://quaternius.com)
+Downloaded from Poly Pizza: https://poly.pizza/m/gKLBoRsyKe
+
+License: Creative Commons Zero (CC0 1.0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: unused animations removed (kept Idle, Walk, Run) and vertex data quantized
+with glTF-Transform to make the file smaller. Clothing colors are changed at runtime.
