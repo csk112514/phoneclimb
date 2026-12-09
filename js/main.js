@@ -1,5 +1,10 @@
 // 스몸비 클라임 - 게임 본체
 import * as THREE from 'three';
+import {loadModels,cloneStatic,tint} from './assets.js';
+import {makeHero} from './hero.js';
+let MD;
+try{MD=await loadModels(k=>{const m=document.getElementById('lmsg');if(m)m.textContent='불러오는 중... '+Math.round(k*100)+'%'})}
+catch(e){document.getElementById('lmsg').textContent='게임 파일을 불러오지 못했어요. 새로고침해 주세요.';throw e}
 const $=id=>document.getElementById(id);
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=rng(20261208),RV=rng(777);
@@ -66,47 +71,32 @@ function neonTex(txt,col,w=256,h=96){const[c,g]=cv(w,h);g.fillStyle='#120a22';g.
   g.shadowBlur=0;g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,w,h);return CT(c)}
 const NEONC=['#ff4fd8','#4fe3ff','#ffd23f','#7dffb0','#ff6a4f','#b88cff'];
 const blinkM=M(0xff2030,{emissive:0xff2030,emissiveIntensity:1});
-for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=34+R()*110,h=10+R()*70,w=6+R()*10,t=winTex(i+1);t.repeat.set(w/8,h/14);
+for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=46+R()*100,h=10+R()*70,w=6+R()*10,t=winTex(i+1);t.repeat.set(w/8,h/14);
   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),M(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.5,roughness:.6}));b.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);b.rotation.y=R()*3;scene.add(b);
   if(RV()<.45){const bl=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),blinkM);bl.position.y=h/2+.4;b.add(bl)}
   if(RV()<.4&&r<90){const s=SIGNS[i%SIGNS.length],col=NEONC[i%NEONC.length],sm=M(0xffffff,{map:neonTex(s,col),emissive:0xffffff,emissiveMap:neonTex(s,col),emissiveIntensity:.7});
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(w*.8,w*.3),sm);sg.position.set(0,h*(.2+RV()*.25),w/2+.05);b.add(sg)}}
+// 도로변 상가 (Kenney City Kit)
+{const kinds=[MD.bA,MD.bB,MD.bC,MD.bD,MD.bG],mats=new Map();
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+.07,r=28+(i%2)*1.5,src=kinds[(i*7+3)%kinds.length],b=cloneStatic(src),s=6.2;
+    b.traverse(m=>{if(!m.isMesh)return;if(!mats.has(m.material)){const c=m.material.clone();c.emissive=new THREE.Color(0xffffff);c.emissiveMap=c.map;c.emissiveIntensity=.22;mats.set(m.material,c)}m.material=mats.get(m.material)});
+    b.scale.setScalar(s);b.position.set(Math.cos(a)*r,0,Math.sin(a)*r);b.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));scene.add(b)}}
 
-// ---------- 발판 텍스처 ----------
-function tAC(){const[c,g]=cv(256,64);g.fillStyle='#c9ced6';g.fillRect(0,0,256,64);g.fillStyle='#aeb4bf';for(let y=6;y<58;y+=6)g.fillRect(8,y,150,3);
-  g.fillStyle='#596070';g.beginPath();g.arc(206,32,26,0,7);g.fill();g.strokeStyle='#c9ced6';g.lineWidth=3;for(let k=0;k<6;k++){g.beginPath();g.moveTo(206,32);g.lineTo(206+Math.cos(k)*24,32+Math.sin(k)*24);g.stroke()}
-  g.strokeStyle='#8a909c';g.lineWidth=4;g.strokeRect(2,2,252,60);return CT(c)}
+// ---------- 옥상 바닥 텍스처 ----------
 function tPlate(base,line){const[c,g]=cv(128,128);g.fillStyle=base;g.fillRect(0,0,128,128);g.fillStyle=line;
   for(let y=0;y<128;y+=16)for(let x=(y/16%2)*8;x<128;x+=16){g.save();g.translate(x+4,y+4);g.rotate(.7);g.fillRect(-4,-1.2,8,2.4);g.restore()}return CT(c,1)}
-function tHaz(){const[c,g]=cv(256,64);g.fillStyle='#f2b705';g.fillRect(0,0,256,64);g.fillStyle='#1d1d24';for(let x=-64;x<256;x+=32){g.beginPath();g.moveTo(x,64);g.lineTo(x+16,64);g.lineTo(x+80,0);g.lineTo(x+64,0);g.fill()}return CT(c)}
-function tWood(){const[c,g]=cv(128,128);for(let y=0;y<128;y+=16){g.fillStyle=y%32?'#8a5a34':'#7a4e2c';g.fillRect(0,y,128,15);g.fillStyle='#3a2414';g.fillRect(0,y+15,128,1)}return CT(c,1)}
-function tGlass(){const[c,g]=cv(256,64);const gr=g.createLinearGradient(0,0,256,64);gr.addColorStop(0,'#1a2c44');gr.addColorStop(1,'#2e4a6e');g.fillStyle=gr;g.fillRect(0,0,256,64);
-  g.strokeStyle='#7dffb0';g.lineWidth=2;for(let x=0;x<256;x+=42)g.strokeRect(x+3,4,36,56);return CT(c)}
-function tMove(){const[c,g]=cv(256,64);g.fillStyle='#0f4c63';g.fillRect(0,0,256,64);g.fillStyle='#5cf7ff';g.font='900 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('◀  ◀   ▶  ▶',128,34);return CT(c)}
-function tSave(){const[c,g]=cv(256,64);g.fillStyle='#1d9c66';g.fillRect(0,0,256,64);g.fillStyle='#eafff4';g.font='900 34px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('체크포인트',128,34);return CT(c)}
-function tCrack(){const[c,g]=cv(128,128);g.strokeStyle='rgba(255,140,40,.9)';g.lineWidth=3;g.lineCap='round';
-  for(const pts of[[[64,64],[30,40],[10,44]],[[64,64],[90,30],[100,6]],[[64,64],[96,88],[124,96]],[[64,64],[50,100],[56,124]]]){g.beginPath();g.moveTo(...pts[0]);for(const q of pts.slice(1))g.lineTo(...q);g.stroke()}return CT(c)}
-const TX={crack:tCrack(),ac:tAC(),acTop:tPlate('#9aa1ad','#b8bec9'),haz:tHaz(),wood:tWood(),glass:tGlass(),steel:tPlate('#3b4658','#55627a'),move:tMove(),save:tSave(),moveTop:tPlate('#14637f','#1e86a8'),saveTop:tPlate('#22b377','#3ed492'),dark:tPlate('#24203a','#332d52')};
-const signCache={};
-function platMats(o){const band=Math.min(3,o.i/14|0),bot=M(0x1a1a24);let side,top;
-  if(o.cp){side=M(0xffffff,{map:TX.save,emissive:0xffffff,emissiveMap:TX.save,emissiveIntensity:.5});top=M(0xffffff,{map:TX.saveTop})}
-  else if(o.kind==='move'){side=M(0xffffff,{map:TX.move,emissive:0xffffff,emissiveMap:TX.move,emissiveIntensity:.45});top=M(0xffffff,{map:TX.moveTop,emissive:0x0a3a4a})}
-  else if(band===0){side=M(0xffffff,{map:TX.ac,roughness:.5,metalness:.3});top=M(0xffffff,{map:TX.acTop,roughness:.5,metalness:.3})}
-  else if(band===1){const s=SIGNS[o.i%SIGNS.length],col=NEONC[o.i%NEONC.length],k=s+col;const t=signCache[k]||(signCache[k]=neonTex(s,col,256,64));
-    side=M(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.7});top=M(0xffffff,{map:TX.dark})}
-  else if(band===2){side=M(0xffffff,{map:TX.haz});top=M(0xffffff,{map:TX.wood})}
-  else{side=M(0xffffff,{map:TX.glass,emissive:0xffffff,emissiveMap:TX.glass,emissiveIntensity:.5,roughness:.2,metalness:.4});top=M(0xffffff,{map:TX.steel,metalness:.5,roughness:.4})}
-  return[side,side,top,bot,side,side]}
-
+const TX={steel:tPlate('#3b4658','#55627a')};
 // ---------- 플랫폼 생성 ----------
-const BANDS=[[0xcfd6de,0x7fe3ff],[0x3a2d5c,0xff4fd8],[0xf2b705,0xfff3a0],[0x2f3b48,0x7dffb0]];
+const BANDS=[[0xcfd6de,0x7fe3ff,0xffffff],[0x3a2d5c,0xff4fd8,0xffc4e6],[0xf2b705,0xfff3a0,0xfff0b0],[0x2f3b48,0x7dffb0,0xc8f0ff]];
 const plats=[],N=56;
 let ang=0,y=.6;
 function addPlat(o){
-  const g=new THREE.BoxGeometry(o.hx*2,o.hy*2,o.hz*2),m=new THREE.Mesh(g,platMats(o));m.castShadow=m.receiveShadow=true;
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:new THREE.Color(o.edge).multiplyScalar(.8)})));
+  // 발판 모델 (Kenney Platformer Kit): 상자 크기에 맞춰 늘리고 구간별로 색을 입힘
+  const src=o.kind==='crumble'?MD.platF:(o.cp||o.kind==='sweep'?MD.platM:MD.plat),inner=cloneStatic(src),m=new THREE.Group();
+  const bb=new THREE.Box3().setFromObject(inner),sz=bb.getSize(new THREE.Vector3());
+  inner.scale.set(o.hx*2/sz.x,o.hy*2/sz.y,o.hz*2/sz.z);inner.position.y=-o.hy-bb.min.y*o.hy*2/sz.y;
+  tint(inner,o.tint);m.add(inner);
   m.position.copy(o.c);m.rotation.y=o.rot;scene.add(m);o.mesh=m;o.base=o.c.clone();o.cs=Math.cos(o.rot);o.sn=Math.sin(o.rot);o.d=new THREE.Vector3();o.ct=0;o.gone=false;o.fy=0;
-  if(o.kind==='crumble'){const cr=new THREE.Mesh(new THREE.PlaneGeometry(o.hx*1.6,o.hz*1.6),new THREE.MeshBasicMaterial({map:TX.crack,transparent:true,depthWrite:false}));cr.rotation.x=-Math.PI/2;cr.position.y=o.hy+.01;m.add(cr)}
   if(o.kind==='sweep'){o.bar=new THREE.Group();const bm=new THREE.Mesh(new THREE.BoxGeometry(o.L*2,.24,.24),M(0xff3b3b,{emissive:0xff1010,emissiveIntensity:.6}));bm.castShadow=true;
     for(let k=-2;k<=2;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(.3,.26,.26),M(0xffffff,{emissive:0x666666}));s.position.x=k*o.L/2.5;bm.add(s)}
     for(const e of[-1,1]){const tl=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),M(0xffb020,{emissive:0xffa000,emissiveIntensity:1}));tl.position.set(e*o.L,.15,0);bm.add(tl)}
@@ -124,7 +114,7 @@ for(let i=0;i<N;i++){
   const big=cp||kind==='sweep',band=BANDS[Math.min(3,i/14|0)];
   const c=new THREE.Vector3(Math.cos(ang)*r,y,-Math.sin(ang)*r),tx=-Math.sin(ang),tz=-Math.cos(ang);
   addPlat({i,c,kind,cp,rot:Math.atan2(-tz,tx),tx,tz,hx:big?1.7:1.15+R()*.35,hy:.25,hz:big?1.6:1+R()*.3,L:1.55,
-    col:cp?0x2bd48b:kind==='move'?0x1f6f8b:band[0],edge:cp?0x7dffb0:kind==='move'?0x5cf7ff:kind==='crumble'?0xff8a2a:band[1],amp:1.3,spd:1+R()*.5,ph:R()*6})}
+    tint:cp?0x9af5c4:kind==='move'?0x8fe9ff:kind==='crumble'?0xffffff:band[2],col:cp?0x2bd48b:kind==='move'?0x1f6f8b:band[0],edge:cp?0x7dffb0:kind==='move'?0x5cf7ff:kind==='crumble'?0xff8a2a:band[1],amp:1.3,spd:1+R()*.5,ph:R()*6})}
 const TR=6,topY=plats[N-1].c.y+1;
 const towerTex=winTex(99);towerTex.repeat.set(5,topY/14);
 const tower=new THREE.Mesh(new THREE.CylinderGeometry(TR,TR,topY,48,1),M(0xffffff,{map:towerTex,emissive:0xffffff,emissiveMap:towerTex,emissiveIntensity:.55,roughness:.45,metalness:.2}));tower.position.y=topY/2;tower.receiveShadow=true;scene.add(tower);
@@ -146,100 +136,18 @@ const padLight=new THREE.PointLight(0x7dffb0,12,12);padLight.position.set(0,topY
 $('goal').textContent=Math.round(topY);
 
 // ---------- 자동차 ----------
-const cars=[];const tireG=new THREE.CylinderGeometry(.36,.36,.28,14),tireM=M(0x111114,{roughness:.9}),glassM=M(0x1a2238,{roughness:.1,metalness:.6}),tailM=M(0xff2030,{emissive:0xff1020,emissiveIntensity:1});
-for(let i=0;i<4;i++){const g=new THREE.Group(),col=[0xff4f6d,0x4fe3ff,0xffd23f,0xf4f1ff][i];
-  const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,3.9),M(col,{roughness:.3,metalness:.4}));body.position.y=.62;
-  const top=new THREE.Mesh(new THREE.BoxGeometry(1.56,.55,2),glassM);top.position.set(0,1.22,-.2);
-  const hl=new THREE.Mesh(new THREE.BoxGeometry(1.5,.16,.05),M(0xffffcc,{emissive:0xffffaa,emissiveIntensity:1.2}));hl.position.set(0,.72,1.96);
-  const tl=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.05),tailM);tl.position.set(0,.74,-1.96);
-  g.add(body,top,hl,tl);for(const[x,z]of[[-.9,1.2],[.9,1.2],[-.9,-1.2],[.9,-1.2]]){const t=new THREE.Mesh(tireG,tireM);t.rotation.z=Math.PI/2;t.position.set(x,.36,z);g.add(t)}
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);cars.push({g,a:i*Math.PI/2+.8,r:i%2?17.2:19.3,s:(i%2?.27:-.22)})}
+const cars=[],tailM=M(0xff2030,{emissive:0xff1020,emissiveIntensity:1}),headM=M(0xffffcc,{emissive:0xffffaa,emissiveIntensity:1.2});
+for(let i=0;i<4;i++){const g=new THREE.Group(),t=cloneStatic([MD.truckR,MD.truckG,MD.truckP,MD.truckY][i],{receive:false});t.scale.setScalar(1.35);g.add(t);
+  const hl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.14,.05),headM);hl.position.set(0,.75,1.92);const tl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.05),tailM);tl.position.set(0,.8,-1.92);g.add(hl,tl);
+  scene.add(g);cars.push({g,a:i*Math.PI/2+.8,r:i%2?17.2:19.3,s:(i%2?.27:-.22)})}
 
 // ---------- 캐릭터 ----------
-const hero=new THREE.Group();scene.add(hero);
-const hoodM=M(0xff8a3d,{roughness:.85}),hoodD=M(0xe0702c,{roughness:.85}),pants=M(0x34406a,{roughness:.85}),pantsD=M(0x27304f,{roughness:.85}),skin=M(0xffd3ad,{roughness:.6}),hairM=M(0x2a1d3a,{roughness:.55}),shoeM=M(0xf6f3ff,{roughness:.5}),soleM=M(0x4fe3ff,{roughness:.5}),bagM=M(0x2f4580,{roughness:.7}),bagD=M(0x23335f,{roughness:.7}),whiteM=M(0xffffff,{roughness:.3}),eyeM=M(0x1a1426,{roughness:.2});
-const olM=new THREE.MeshBasicMaterial({color:0x1b1035,side:THREE.BackSide}),outlines=[];
-function mk(geo,mat,par,x=0,y=0,z=0,ol=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);m.castShadow=true;
-  if(ol){const o=new THREE.Mesh(geo,olM);o.scale.setScalar(1+ol);m.add(o);outlines.push(o)}return m}
-const lathe=(pts,seg=18)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg);
-const body=new THREE.Group();hero.add(body);
-const hips=new THREE.Group();hips.position.y=.86;body.add(hips);
-const chest=new THREE.Group();chest.position.y=.86;body.add(chest);
-// 후드티 몸통
-const torso=mk(lathe([[.001,-.1],[.17,-.1],[.2,-.04],[.215,.12],[.23,.3],[.22,.42],[.17,.5],[.08,.55],[.001,.56]]),hoodM,chest,0,0,0,.05);torso.scale.set(1.2,1,.82);
-const hem=mk(new THREE.TorusGeometry(.19,.035,8,20),hoodD,chest,0,-.07,0);hem.rotation.x=Math.PI/2;hem.scale.set(1.22,.84,1);
-const pocket=mk(new THREE.CylinderGeometry(.13,.15,.13,14,1,false,-1.1,2.2),hoodD,chest,0,.07,0);pocket.scale.set(1.25,1,.88);
-const hood=mk(new THREE.TorusGeometry(.13,.06,8,16,Math.PI*1.25),hoodD,chest,0,.5,-.02,.06);hood.rotation.set(Math.PI/2+.35,0,-Math.PI*.125+Math.PI);
-const hoodBack=mk(new THREE.SphereGeometry(.15,14,10),hoodD,chest,0,.44,-.15,.06);hoodBack.scale.set(1.1,.8,.6);
-for(const x of[-.05,.05]){const s=mk(new THREE.CylinderGeometry(.01,.01,.16,5),whiteM,chest,x,.38,.17);s.rotation.x=-.15;mk(new THREE.CylinderGeometry(.016,.016,.03,6),whiteM,chest,x,.3,.18)}
-// 가방
-const bag=mk(new THREE.CapsuleGeometry(.15,.16,4,10),bagM,chest,0,.26,-.25,.05);bag.scale.set(1.25,1,.55);
-mk(new THREE.CapsuleGeometry(.08,.08,4,8),bagD,chest,0,.15,-.33).scale.set(1.5,1,.4);
-for(const x of[-.14,.14]){const st=mk(new THREE.BoxGeometry(.045,.42,.02),bagD,chest,x,.3,.155);st.rotation.x=-.1}
-// 목·머리
-mk(new THREE.CylinderGeometry(.065,.075,.12,10),skin,chest,0,.56,0);
-const headP=new THREE.Group();headP.position.set(0,.6,.01);headP.rotation.x=.5;chest.add(headP);
-const head=mk(new THREE.SphereGeometry(.2,24,18),skin,headP,0,.17,0,.04);head.scale.set(1,1.04,.98);
-const hairCap=mk(new THREE.SphereGeometry(.215,24,16,0,Math.PI*2,0,Math.PI*.56),hairM,headP,0,.19,-.01,.04);hairCap.rotation.x=-.3;
-for(const[x,y,z,s]of[[-.1,.3,.15,.075],[0,.32,.16,.08],[.1,.3,.15,.075],[-.17,.22,.07,.07],[.17,.22,.07,.07],[0,.36,-.04,.09],[-.12,.3,-.12,.08],[.12,.3,-.12,.08]]){const t=mk(new THREE.SphereGeometry(s,10,8),hairM,headP,x,y,z);t.scale.set(1,.75,1)}
-const ahoge=mk(new THREE.TorusGeometry(.05,.012,5,10,Math.PI*1.2),hairM,headP,.02,.42,.02);ahoge.rotation.set(0,Math.PI/2,.6);
-for(const x of[-.2,.2]){mk(new THREE.SphereGeometry(.045,8,6),skin,headP,x,.15,0).scale.set(.6,1,1);mk(new THREE.SphereGeometry(.032,8,6),whiteM,headP,x*1.1,.14,.025)}
-const eyes=[];for(const x of[-.075,.075]){const e=mk(new THREE.SphereGeometry(.03,10,8),eyeM,headP,x,.15,.175);e.scale.set(.85,1.15,.5);eyes.push(e);mk(new THREE.SphereGeometry(.009,6,4),whiteM,headP,x+.01,.165,.19)}
-for(const x of[-.075,.075]){const b=mk(new THREE.BoxGeometry(.06,.012,.01),hairM,headP,x,.205,.18);b.rotation.z=x>0?-.15:.15}
-const blushM=new THREE.MeshBasicMaterial({color:0xff8f8f,transparent:true,opacity:.45});for(const x of[-.115,.115]){const b=new THREE.Mesh(new THREE.CircleGeometry(.03,12),blushM);b.position.set(x,.1,.183);headP.add(b)}
-const mouth=mk(new THREE.TorusGeometry(.022,.006,4,10,Math.PI),eyeM,headP,0,.085,.19);mouth.rotation.z=Math.PI;
-// 다리
-const legs=[];
-for(const x of[-.1,.1]){const p=new THREE.Group();p.position.set(x,0,0);hips.add(p);
-  mk(new THREE.CapsuleGeometry(.09,.24,4,10),pants,p,0,-.18,0,.06);
-  const knee=new THREE.Group();knee.position.y=-.38;p.add(knee);
-  mk(new THREE.CapsuleGeometry(.078,.22,4,10),pants,knee,0,-.16,0,.06);
-  const cuff=mk(new THREE.TorusGeometry(.078,.022,6,12),pantsD,knee,0,-.3,0);cuff.rotation.x=Math.PI/2;
-  const ank=new THREE.Group();ank.position.y=-.36;knee.add(ank);
-  const shoe=mk(new THREE.CapsuleGeometry(.078,.15,4,10),shoeM,ank,0,-.03,.05,.07);shoe.rotation.x=Math.PI/2;shoe.scale.set(1.15,1,.85);
-  const sole=mk(new THREE.BoxGeometry(.18,.035,.32),soleM,ank,0,-.095,.05);
-  p.userData={knee,ank};legs.push(p)}
-// 팔 (양손으로 폰을 든 자세)
-const arms=[];
-for(const sx of[-1,1]){const p=new THREE.Group();p.position.set(.25*sx,.47,-.01);p.rotation.set(-.2,0,-.55*sx);chest.add(p);
-  mk(new THREE.SphereGeometry(.085,10,8),hoodM,p,0,0,0);
-  mk(new THREE.CapsuleGeometry(.07,.17,4,8),hoodM,p,0,-.13,0,.06);
-  const el=new THREE.Group();el.position.y=-.27;el.rotation.set(-1.3,.3*sx,0);p.add(el);
-  mk(new THREE.CapsuleGeometry(.062,.15,4,8),hoodM,el,0,-.1,0,.06);
-  const cf=mk(new THREE.TorusGeometry(.06,.02,6,10),hoodD,el,0,-.2,0);cf.rotation.x=Math.PI/2;
-  mk(new THREE.SphereGeometry(.058,10,8),skin,el,0,-.27,0,.06).scale.set(.9,1.1,.8);
-  p.userData={el};arms.push(p)}
-// 손에 든 폰
+// Kenney 캐릭터 + 손에 든 폰 (js/hero.js)
 const screenTex=new THREE.CanvasTexture($('pc'));screenTex.colorSpace=THREE.SRGBColorSpace;
 const phoneMats=[0,1,2,3,4,5].map(k=>k===4?new THREE.MeshStandardMaterial({color:0x000000,emissive:0xffffff,emissiveMap:screenTex,emissiveIntensity:.45}):M(0xff5fa2,{metalness:.2,roughness:.4}));
-const phone3=new THREE.Mesh(new THREE.BoxGeometry(.15,.26,.025),phoneMats);phone3.position.set(0,.24,.31);phone3.rotation.x=-2.07;phone3.castShadow=true;
-const glow=new THREE.PointLight(0x9fe6ff,.25,1.2);glow.position.set(0,.5,.2);
-chest.add(phone3,glow);
+const HERO=makeHero(MD.hero,phoneMats),hero=HERO.root;scene.add(hero);
 const blob=new THREE.Mesh(new THREE.CircleGeometry(.42,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.45,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
-// 애니메이션: 목표 자세로 부드럽게 보간
-let animT=0,wasG=true,squash=0,blinkT=2,olHq=null;
-const lp=(a,b,k)=>a+(b-a)*k;
-function animHero(dt,sp,ground,vyy){animT+=dt;const k=Math.min(1,sp/6.5),f=1-Math.exp(-14*dt);
-  if(olHq!==hq){olHq=hq;outlines.forEach(o=>o.visible=hq)}
-  if(ground&&!wasG&&vyy<-4)squash=Math.min(1,-vyy/16);wasG=ground;squash=Math.max(0,squash-dt*5);
-  const ph=walk;
-  legs.forEach((l,i)=>{const o=i?Math.PI:0,u=l.userData;let hx,kx,ax;
-    if(ground){const s=Math.sin(ph+o),c=Math.cos(ph+o);hx=s*.8*k-squash*.5;kx=Math.max(0,-c)*1.2*k+.05+squash*.9;ax=-Math.max(0,c)*.3*k-squash*.4}
-    else if(vyy>0){hx=i?-1.1:.25;kx=i?1.5:.35;ax=i?.3:-.2}
-    else{hx=i?-.45:.15;kx=i?.6:.25;ax=-.1}
-    l.rotation.x=lp(l.rotation.x,hx,f);u.knee.rotation.x=lp(u.knee.rotation.x,kx,f);u.ank.rotation.x=lp(u.ank.rotation.x,ax,f)});
-  const bob=ground?Math.abs(Math.cos(ph))*.055*k+Math.sin(animT*2.2)*.006*(1-k):0;
-  body.position.y=lp(body.position.y,bob-squash*.1,f*1.5);
-  body.scale.set(1+squash*.07,1-squash*.1,1+squash*.07);
-  hips.rotation.y=ground?Math.sin(ph)*.12*k:0;
-  chest.rotation.y=lp(chest.rotation.y,ground?-Math.sin(ph)*.08*k:0,f);
-  chest.rotation.x=lp(chest.rotation.x,ground?.1*k+squash*.2:Math.max(-.18,Math.min(.2,-vyy*.02)),f);
-  chest.rotation.z=lp(chest.rotation.z,ground?Math.cos(ph)*.03*k:0,f);
-  chest.scale.y=1+Math.sin(animT*2.4)*.012*(1-k);
-  arms.forEach((a,i)=>{const sx=i?1:-1;a.rotation.x=lp(a.rotation.x,ground?-.2+Math.sin(ph*2)*.03*k:-.35,f);a.rotation.z=-.55*sx+(ground?0:.12*sx)});
-  phone3.position.y=.24+(ground?0:-.02);
-  headP.rotation.x=.5+Math.sin(animT*1.7)*.03+(ground?Math.cos(ph*2)*.03*k:0);headP.rotation.y=Math.sin(animT*.6)*.06*(1-k);
-  blinkT-=dt;const bl=blinkT<.12;eyes.forEach(e=>e.scale.y=bl?.15:1.15);if(blinkT<0)blinkT=2+Math.random()*3}
+const animHero=(dt,sp,ground,vyy)=>HERO.update(dt,sp,ground,vyy);
 
 // ---------- 비 ----------
 const RN=1400,rp=new Float32Array(RN*6),re=new Float32Array(RN*2);
@@ -428,6 +336,7 @@ function settings(back){
 function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>스몸비 클라임</b> · 오리지널 웹게임<br>
   게임 엔진: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
   글꼴: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1, Google Fonts 제공)<br>
+  3D 모델: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena (CC0)<br>
   기록과 설정은 이 기기의 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</div><div class="btns"><button id="b9">돌아가기</button></div>`;$('b9').onclick=menu;$('b9').focus()}
 function result(won,why){
   const h=won?Math.round(topY):Math.max(0,Math.round(P.y)),r=rec[diff];let nb=false;
