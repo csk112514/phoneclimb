@@ -267,9 +267,9 @@ function drawObs(g,o){const b=GY;
   const n=o.k==='cones'?2:1,cw=o.w/n;
   for(let i=0;i<n;i++){const x=o.x+i*cw;g.fillStyle=o.c;g.beginPath();g.moveTo(x+cw/2,b-o.h);g.lineTo(x+cw-1,b);g.lineTo(x+1,b);g.closePath();g.fill();
     g.fillStyle='#fff';g.fillRect(x+cw*.3,b-o.h*.55,cw*.4,3);g.fillStyle='#2b2050';g.fillRect(x-1,b-3,cw+2,3)}}
-function drawCrash(g,t){const{o}=pcrash,b=GY,pul=.5+.5*Math.sin(t*14);
-  g.fillStyle=`rgba(255,20,40,${.3+.12*pul})`;g.fillRect(0,0,W,H);
-  g.lineWidth=3;g.strokeStyle='#ff2a3f';g.beginPath();g.roundRect(o.x-5,b-o.h-5,o.w+10,o.h+8,4);g.stroke()}
+function drawCrash(g,t){const pul=.5+.5*Math.sin(t*16);
+  g.fillStyle=`rgba(255,10,30,${.5+.15*pul})`;g.fillRect(0,0,W,H);
+  const v=g.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.62);v.addColorStop(0,'rgba(200,0,20,0)');v.addColorStop(1,`rgba(170,0,15,${.75+.2*pul})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
 function phoneDraw(){const g=pg;
   g.fillStyle='#8fd3ff';g.fillRect(0,0,W,GY);
   g.fillStyle='#5cc96b';g.fillRect(0,GY,W,H-GY);g.fillStyle='#43a853';for(let x=-(clock*DIFF[diff].sp%40);x<W;x+=40)g.fillRect(x,GY+24,20,3);
