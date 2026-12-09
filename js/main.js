@@ -545,7 +545,7 @@ function updateCam(dt,snap){
   cam.position.copy(camPos);if(shake)cam.position.add(new THREE.Vector3((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake));look.set(P.x,P.y+1.2,P.z);cam.lookAt(look)}
 
 // ---------- 루프 ----------
-let last=performance.now(),autoQ=false,fpsN=0,fpsT=0,acc=0;const STEP=1/60;
+let last=performance.now(),autoQ=false,fpsN=0,fpsT=0;const STEP=1/60;
 setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bindMenu();resize();
 // 렉 방지: 플레이 중 자동 화질 낮춤은 해상도와 비만 줄임. 그림자를 끄면 모든 셰이더를 다시 컴파일해서 한동안 멈추기 때문
 function lowerResolution(){hq=false;rain.visible=false;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
@@ -557,14 +557,16 @@ function step(dt){pollPad();
   if(state==='count'){cd-=dt;if(cd<=0)state='play'}
   if(state==='play'){clock+=dt;runT+=dt;if(P.y>topY-20){ensureTower(P.y+90);ensurePlats(P.y+35)}updateWorld(dt);updatePlayer(dt);if(state==='play')maxH=Math.max(maxH,P.y);if(state==='play'){phoneUpdate(dt);tutTick(dt)}}
   updateWater(dt);animHero(dt,Math.hypot(hv.x,hv.y),onG||state!=='play',vy);updateCam(dt,state==='count'&&cd>2.9)}
-function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/1000);last=t;acc+=real;let n=0;
-  while(acc>=STEP&&n<8){step(STEP);acc-=STEP;n++}if(n>=8)acc=0;
+function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/1000);last=t;
+  // 매 프레임 실제로 흐른 시간만큼 진행한다 (1/60 이하 조각으로 나눠서).
+  // 예전처럼 1/60초 고정 스텝만 쓰면 120·144Hz 모니터에서 움직이지 않는 프레임이 끼어 끊겨 보였다.
+  const n=Math.max(1,Math.ceil(real/STEP-1e-6)),sdt=real/n;for(let i=0;i<n;i++)step(sdt);
   $('count').textContent=state==='count'?Math.ceil(cd):'';
   hero.position.copy(P);heroLight.position.set(P.x+(cam.position.x-P.x)*.35,P.y+3.2,P.z+(cam.position.z-P.z)*.35);blob.position.set(P.x,shadowY()+.02,P.z);blob.material.opacity=Math.max(.1,.45-(P.y-blob.position.y)*.03);
   screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
   if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);rain.material.uniforms.t.value=t/1000;rain.material.uniforms.c.value.copy(cam.position)}
-  if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<30){autoQ=true;lowerResolution();toast('Low quality on for smoother play')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
+  if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<45){autoQ=true;lowerResolution();toast('Low quality on for smoother play')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
