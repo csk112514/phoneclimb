@@ -12,8 +12,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#0b0a2
 .meter i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--cyan),var(--pink));height:0}
 .meter u{position:absolute;left:0;right:0;bottom:0;background:#1fb6ffcc;height:0}
 .meter b{position:absolute;left:-2px;right:-2px;height:2px;background:#2bd48b}
-.stat{font-weight:900;font-size:30px;line-height:1.05;text-shadow:0 2px 0 #0008}
-.stat small{display:block;font-size:13px;font-weight:700;opacity:.75;text-shadow:none}
+.stat{font-weight:900;font-size:30px;line-height:1.1;padding:8px 14px;background:rgba(10,8,30,.78);border-radius:14px;}
+.stat small{display:block;font-size:13px;font-weight:700;opacity:.8;margin-top:2px}
 #keys{position:fixed;left:16px;bottom:14px;font-size:13px;opacity:.8;pointer-events:none;line-height:1.7}
 kbd{display:inline-block;min-width:22px;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-bottom-width:3px;text-align:center;font:700 12px/18px "Noto Sans KR",sans-serif;color:#fff}
 #phone{position:fixed;right:clamp(12px,3vw,36px);bottom:clamp(12px,3vh,32px);width:226px;padding:34px 13px 30px;border-radius:34px;background:linear-gradient(145deg,#3b3f4e,#15161d);box-shadow:0 0 0 2px #575c6e inset,0 18px 50px #000a,0 0 60px #4fe3ff40;transform:rotate(-3deg);cursor:pointer}
@@ -21,23 +21,25 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;border-radius:5px;backgrou
 #phone:after{content:"";position:absolute;bottom:11px;left:50%;width:70px;height:5px;margin-left:-35px;border-radius:3px;background:#5b6070}
 #pc{display:block;width:200px;height:360px;border-radius:10px;background:#000}
 #warn{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px 40px #ff2040;opacity:0;transition:opacity .15s}
-#boom{position:fixed;bottom:22%;left:0;right:0;text-align:center;font:400 30px "Black Han Sans",sans-serif;color:#7fe3ff;text-shadow:0 3px 0 #0009;pointer-events:none}
-#toast{position:fixed;top:18%;left:0;right:0;text-align:center;font:400 34px "Black Han Sans",sans-serif;color:#7dffb0;text-shadow:0 3px 0 #0009;opacity:0;transition:opacity .4s;pointer-events:none}
-#count{position:fixed;inset:0;display:grid;place-items:center;font:400 140px "Black Han Sans",sans-serif;color:#fff;text-shadow:0 6px 0 var(--pink);pointer-events:none}
+#boom{position:fixed;bottom:22%;left:0;right:0;text-align:center;font:400 30px "Black Han Sans",sans-serif;color:#7fe3ff;pointer-events:none}
+#toast{position:fixed;top:18%;left:0;right:0;text-align:center;font:400 34px "Black Han Sans",sans-serif;color:#7dffb0;width:max-content;max-width:90vw;margin:0 auto;padding:10px 24px;background:rgba(10,8,30,.78);border-radius:14px;opacity:0;transition:opacity .4s;pointer-events:none}
+#count{position:fixed;inset:0;display:grid;place-items:center;font:400 140px "Black Han Sans",sans-serif;color:#fff;pointer-events:none}
 #ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,8,30,.62);backdrop-filter:blur(3px);padding:16px}
 #ov[hidden]{display:none}
 .card{max-width:520px;width:100%;background:linear-gradient(160deg,#2a2160,#160f3a);border:2px solid #ffffff22;border-radius:22px;padding:clamp(32px,5vw,48px) clamp(24px,5vw,48px);box-shadow:0 20px 60px #000b;text-align:center}
-h1{font:400 clamp(44px,9vw,72px)/1.0 "Black Han Sans",sans-serif;margin:0;color:#fff;text-shadow:4px 4px 0 var(--pink),8px 8px 0 #0006;letter-spacing:.02em;margin-bottom:32px}
+h1{font:400 clamp(44px,9vw,72px)/1.0 "Black Han Sans",sans-serif;margin:0;color:#fff;letter-spacing:.02em;margin-bottom:32px}
 h2{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0 0 16px;color:var(--pink)}
 .sub{margin:16px 0 24px;line-height:1.7;opacity:.85}
 .ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font-size:14px;margin:0 auto 20px;max-width:360px}
 .btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-button{font:700 16px "Noto Sans KR",sans-serif;min-height:54px;padding:0 28px;border-radius:14px;letter-spacing:.02em;border:0;cursor:pointer;background:var(--pink);color:#fff;box-shadow:0 4px 0 #a0205e}
-button.alt{background:#4fe3ff;color:#0c1838;box-shadow:0 4px 0 #1f8ca8}
+button{font:700 16px "Noto Sans KR",sans-serif;min-height:54px;padding:0 28px;border-radius:14px;letter-spacing:.02em;line-height:1.3;border:0;cursor:pointer;background:var(--pink);color:#fff;}
+.card button{width:220px;height:56px;min-height:0;padding:0 12px;font-size:16px}
+.card .btns{flex-direction:row}
+button.alt{background:#4fe3ff;color:#0c1838}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-button:active{transform:translateY(2px);box-shadow:0 2px 0 #0006}
+button:active{transform:translateY(2px);filter:brightness(.92)}
 .res{font-size:15px;opacity:.9;margin:6px 0 18px}
-.big{display:flex;justify-content:center;gap:clamp(20px,6vw,48px);margin:6px 0 22px}.big b{display:block;font:400 clamp(44px,9vw,60px)/1 "Black Han Sans",sans-serif;color:#fff}.big i{font-style:normal;font-size:.5em;margin-left:2px}.big span{font-size:14px;opacity:.75}
+.big{display:flex;justify-content:center;gap:clamp(28px,8vw,64px);margin:20px 0 32px}.big b{display:block;font:400 clamp(44px,9vw,60px)/1 "Black Han Sans",sans-serif;color:#fff}.big i{font-style:normal;font-size:.5em;margin-left:2px}.big span{display:block;margin-top:8px;font-size:16px;opacity:.85}
 .note{font-size:13px;opacity:.6;margin-top:20px}
 @media(max-width:700px){#phone{transform:scale(.72) rotate(-3deg);transform-origin:bottom right}#keys{display:none}.meter{height:120px}}
 :root{--side:0px}
@@ -58,8 +60,9 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #0006}
 body.touch #phone{bottom:auto;top:10px;transform:scale(.55) rotate(-3deg);transform-origin:top right;right:calc(var(--side) + 64px)}
 body.touch #keys{display:none}
 .set{display:grid;grid-template-columns:1fr auto;gap:14px 20px;align-items:center;text-align:left;margin:20px 0 28px}
-.set button{min-height:44px;font-size:14px;padding:0 18px;min-width:116px}
+
 .set input[type=range]{width:140px;accent-color:var(--pink)}
-.small{min-height:38px;font-size:14px;padding:0 14px}
+.small{}
+.card .set button{width:160px;height:44px}.set input[type=range]{width:160px!important}
 .newrec{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:99px;background:#ffd23f;color:#1a1440;font-weight:900;font-size:14px}
 .cred{text-align:left;font-size:14px;line-height:1.7;margin:12px 0 20px}.cred a{color:var(--cyan)}
