@@ -369,8 +369,10 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.Shader
   uniforms:{t:{value:0},camP:{value:new THREE.Vector3()}},
   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform float t;uniform vec3 camP;varying vec3 vW;
-  float h(vec2 p){return sin(p.x*.35+t*1.3)*.5+sin(p.y*.42-t*1.1)*.5+sin((p.x+p.y)*.9+t*2.1)*.25+sin((p.x-p.y)*1.7-t*2.7)*.12+sin(p.x*3.1+p.y*2.3+t*3.3)*.05;}
-  void main(){vec2 p=vW.xz;float e=.06;vec3 n=normalize(vec3(h(p-vec2(e,0.))-h(p+vec2(e,0.)),.22,h(p-vec2(0.,e))-h(p+vec2(0.,e))));
+  // 물결 높이 h(p)의 기울기를 미분식으로 바로 계산 (예전: h를 4번 계산해 차분 → sin 20번, 지금: cos 5번)
+  vec2 dh(vec2 p){float c1=cos(p.x*.35+t*1.3)*.175,c2=cos(p.y*.42-t*1.1)*.21,c3=cos((p.x+p.y)*.9+t*2.1)*.225,c4=cos((p.x-p.y)*1.7-t*2.7)*.204,c5=cos(p.x*3.1+p.y*2.3+t*3.3)*.05;
+    return vec2(c1+c3+c4+c5*3.1,c2+c3-c4+c5*2.3);}
+  void main(){vec2 p=vW.xz;vec2 g=dh(p)*.12;vec3 n=normalize(vec3(-g.x,.22,-g.y));
   vec3 v=normalize(camP-vW);float fr=pow(1.-max(dot(n,v),0.),3.);
   vec3 c=mix(vec3(.01,.06,.16),vec3(.03,.3,.55),.45+.3*n.x)+vec3(.45,.28,.75)*fr*.45;
   float sp=pow(max(dot(reflect(-v,n),normalize(vec3(-.55,.42,-.7))),0.),80.);c+=vec3(1.,.95,.85)*sp*.6;
@@ -474,6 +476,11 @@ function updateCam(dt,snap){
 // ---------- 루프 ----------
 let last=performance.now(),autoQ=false,fpsN=0,fpsT=0,acc=0;const STEP=1/60;
 setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bindMenu();resize();
+// 렉 방지: 플레이 중 자동 화질 낮춤은 해상도와 비만 줄임. 그림자를 끄면 모든 셰이더를 다시 컴파일해서 한동안 멈추기 때문
+function lowerResolution(){hq=false;rain.visible=false;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
+// 렉 방지: 물·거품·물방울처럼 게임 중에 처음 나타나는 것들의 셰이더를 로딩 중에 미리 컴파일
+{const warm=[water,foam,rain],was=warm.map(o=>o.visible),bub=new THREE.Mesh(bubG,bubM);scene.add(bub);warm.forEach(o=>o.visible=true);
+  renderer.compile(scene,cam);warm.forEach((o,i)=>o.visible=was[i]);scene.remove(bub)}
 function step(dt){pollPad();
   if(state==='menu'){clock+=dt;yaw+=dt*.15;updateWorld(dt)}
   if(state==='count'){cd-=dt;if(cd<=0)state='play'}
@@ -486,7 +493,7 @@ function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/10
   screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
   if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);rain.material.uniforms.t.value=t/1000;rain.material.uniforms.c.value.copy(cam.position)}
-  if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<30){autoQ=true;setQ(false,true);toast('Low quality on for smoother play')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
+  if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<30){autoQ=true;lowerResolution();toast('Low quality on for smoother play')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
