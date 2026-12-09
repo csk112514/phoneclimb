@@ -25,9 +25,12 @@ const scene=new THREE.Scene();
 const FOGC=new THREE.Color(0x2c1f58);scene.fog=new THREE.FogExp2(FOGC,.006);
 const cam=new THREE.PerspectiveCamera(62,1,.1,600);
 let hq=!isTouch;try{const q=localStorage.getItem('smombie-q2');if(q)hq=q!=='low'}catch(e){}
+// 렌더 해상도 상한: 큰 화면에서 픽셀 수가 렉의 주원인이었다 (내장 그래픽).
+// 고화질은 약 100만, 저화질은 약 60만 픽셀까지만 그리고, 플레이 중 느리면 resK로 더 낮춘다.
+let resK=1;
 function resize(){const side=ADS&&innerWidth>=1280?Math.min(300,(innerWidth-960)/2|0):0;
   document.documentElement.style.setProperty('--side',side+'px');for(const id of['adL','adR'])$(id).classList.toggle('on',side>0);
-  const w=innerWidth-side*2,h=innerHeight,pr=hq?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.25);
+  const w=innerWidth-side*2,h=innerHeight,pr=Math.max(.5,Math.min(devicePixelRatio,hq?2:1.25,Math.sqrt((hq?1e6:6e5)/(w*h)))*resK);
   renderer.setPixelRatio(pr);renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const o=$('orient');if(o&&state==='menu')o.hidden=!(isTouch&&innerHeight>innerWidth)}
 addEventListener('resize',resize);
 scene.add(new THREE.HemisphereLight(0x8f9cff,0x2a1530,.7));
@@ -546,7 +549,7 @@ function updateCam(dt,snap){
 let last=performance.now(),autoQ=false,fpsN=0,fpsT=0;const STEP=1/60;
 setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bindMenu();resize();
 // 렉 방지: 플레이 중 자동 화질 낮춤은 해상도와 비만 줄임. 그림자를 끄면 모든 셰이더를 다시 컴파일해서 한동안 멈추기 때문
-function lowerResolution(){hq=false;rain.visible=false;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
+function lowerResolution(){hq=false;resK=1;rain.visible=false;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
 // 렉 방지: 물·거품·물방울처럼 게임 중에 처음 나타나는 것들의 셰이더를 로딩 중에 미리 컴파일
 {const warm=[water,foam,rain],was=warm.map(o=>o.visible),bub=new THREE.Mesh(bubG,bubM);scene.add(bub);warm.forEach(o=>o.visible=true);
   renderer.compile(scene,cam);warm.forEach((o,i)=>o.visible=was[i]);scene.remove(bub)}
@@ -583,7 +586,9 @@ function loop(t){requestAnimationFrame(loop);const t0=performance.now();const re
   if(!(PERF&&PERF.off[4]))screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
   if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);rain.material.uniforms.t.value=t/1000;rain.material.uniforms.c.value.copy(cam.position)}
-  if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<45){autoQ=true;lowerResolution();toast('Low quality on for smoother play')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
+  // 플레이 중 2초마다 fps를 보고, 50 아래면 해상도를 15%씩 낮춘다. 더 낮출 수 없으면 저화질로.
+  if(state==='play'&&!autoQ){fpsN++;fpsT+=real;if(fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
+    if(fps<50){if(resK>.6){resK*=.85;resize()}else if(hq){lowerResolution();toast('Low quality on for smoother play')}else autoQ=true}}}
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
