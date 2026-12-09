@@ -17,7 +17,7 @@ js/assets.js          3D 모델(glTF) 불러오기, 재채색 도구
 js/hero.js            주인공 모델과 애니메이션
 fonts/                직접 호스팅하는 글꼴 (영문 서브셋)
 vendor/three/         three.js r160 와 GLTFLoader (직접 호스팅)
-assets/models/        CC0 3D 모델 (Kenney: 캐릭터, 발판, 건물, 차)
+assets/models/        CC0 3D 모델 (Quaternius: 캐릭터·실외기, Kenney: 발판, 건물, 고층빌딩, 차)
 CREDITS.md            사용한 에셋과 라이선스
 ```
 

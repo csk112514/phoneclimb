@@ -1,0 +1,15 @@
+Skyscrapers (skyscraper-a.glb ... skyscraper-g.glb)
+By Kenney (https://kenney.nl), City Kit (Commercial)
+Downloaded from Poly Pizza:
+  skyscraper-a  https://poly.pizza/m/XST1j6kYsL
+  skyscraper-b  https://poly.pizza/m/obYD8hWLTZ
+  skyscraper-c  https://poly.pizza/m/PsPe0MzK0E
+  skyscraper-d  https://poly.pizza/m/JTsKOSB23Y
+  skyscraper-e  https://poly.pizza/m/BwEXdOoUSO
+  skyscraper-f  https://poly.pizza/m/jIRx0AhYOR
+  skyscraper-g  https://poly.pizza/m/3IhrYZp6tP  ("Large Building")
+
+License: Creative Commons Zero (CC0 1.0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+The files are unchanged. Colors and glowing windows are set at runtime.
