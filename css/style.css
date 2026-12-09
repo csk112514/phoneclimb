@@ -68,4 +68,5 @@ body.touch #keys{display:none}
 .newrec{display:inline-block;margin:0 0 10px;padding:2px 10px;border-radius:99px;background:#ffd23f;color:#1a1440;font-weight:900;font-size:14px}
 .cred{text-align:left;font-size:14px;line-height:1.7;margin:12px 0 20px}.cred a{color:var(--cyan)}
 /* 폰 게임 충돌: 폰 테두리를 빨갛게 */
-#phone.crashed{box-shadow:0 0 0 3px #ff2a3f inset,0 18px 50px #000a,0 0 70px #ff2a3fa0}
+#phone.crashed{background:linear-gradient(145deg,#6a1420,#2a070c);box-shadow:0 0 0 5px #ff2a3f inset,0 18px 50px #000a,0 0 90px 10px #ff2a3fcc;animation:pred .35s ease-in-out infinite alternate}
+@keyframes pred{to{box-shadow:0 0 0 5px #ff6070 inset,0 18px 50px #000a,0 0 130px 24px #ff2a3fee}}
