@@ -184,10 +184,8 @@ const padLight=new THREE.PointLight(0x7dffb0,12,12);padLight.position.set(PADP.x
 $('goal').textContent=Math.round(topY);
 
 // ---------- 자동차 ----------
-const cars=[],tailM=M(0xff2030,{emissive:0xff1020,emissiveIntensity:1}),headM=M(0xffffcc,{emissive:0xffffaa,emissiveIntensity:1.2});
-for(let i=0;i<4;i++){const g=new THREE.Group(),t=cloneStatic([MD.truckR,MD.truckG,MD.truckP,MD.truckY][i],{receive:false});t.scale.setScalar(1.35);g.add(t);
-  const hl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.14,.05),headM);hl.position.set(0,.75,1.92);const tl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.05),tailM);tl.position.set(0,.8,-1.92);g.add(hl,tl);
-  scene.add(g);cars.push({g,a:i*Math.PI/2+.8,r:i%2?17.2:19.3,s:(i%2?.27:-.22)})}
+// 도로의 차는 뺐다 (요청). 배열만 남겨 두면 아래 이동·충돌 코드는 그대로 돈다.
+const cars=[];
 
 // ---------- 캐릭터 ----------
 // Kenney 캐릭터 + 손에 든 폰 (js/hero.js)
@@ -411,7 +409,7 @@ function settings(back){
 function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down</b> · an original web game<br>
   Engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
   Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
-  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Air Conditioner (CC0)<br>
+  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Mini Arena, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Air Conditioner (CC0)<br>
   Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=menu;$('b9').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
@@ -557,13 +555,32 @@ function step(dt){pollPad();
   if(state==='count'){cd-=dt;if(cd<=0)state='play'}
   if(state==='play'){clock+=dt;runT+=dt;if(P.y>topY-20){ensureTower(P.y+90);ensurePlats(P.y+35)}updateWorld(dt);updatePlayer(dt);if(state==='play')maxH=Math.max(maxH,P.y);if(state==='play'){phoneUpdate(dt);tutTick(dt)}}
   updateWater(dt);animHero(dt,Math.hypot(hv.x,hv.y),onG||state!=='play',vy);updateCam(dt,state==='count'&&cd>2.9)}
-function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/1000);last=t;
+// 성능 확인용 표시: 주소 뒤에 ?perf 를 붙이면 왼쪽 아래에 fps·프레임 시간·그리기 횟수가 나온다.
+// 숫자 키 1~5로 그림자/비/먼 도시/폰 화면 갱신/해상도를 켜고 끄며 원인을 좁힐 수 있다.
+const PERF=/[?&]perf/.test(location.search)?{ft:[],js:[],el:null,off:{}}:null;
+if(PERF){PERF.el=document.createElement('pre');PERF.el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:8px 10px;background:#000c;color:#7dffb0;font:12px/1.35 monospace;pointer-events:none;white-space:pre';document.body.appendChild(PERF.el);
+  const gl=renderer.getContext(),ex=gl.getExtension('WEBGL_debug_renderer_info');PERF.gpu=ex?gl.getParameter(ex.UNMASKED_RENDERER_WEBGL):'?';
+  const city=scene.children.filter(o=>o.isMesh&&!o.matrixAutoUpdate);
+  addEventListener('keydown',e=>{const k=e.key,o=PERF.off;if(!'12345'.includes(k)||k==='')return;o[k]=!o[k];
+    if(k==='1'){renderer.shadowMap.enabled=!o[1];moon.castShadow=!o[1];scene.traverse(m=>{if(m.material)[].concat(m.material).forEach(x=>x.needsUpdate=true)})}
+    if(k==='2')rain.visible=!o[2]&&hq&&SET.rain;
+    if(k==='3')city.forEach(m=>m.visible=!o[3]);
+    if(k==='5'){renderer.setPixelRatio(o[5]?.6:Math.min(devicePixelRatio,hq?2:1.25));renderer.setSize(renderer.domElement.clientWidth,renderer.domElement.clientHeight,false)}})}
+function perfTick(dt,js){if(!PERF)return;PERF.ft.push(dt*1000);PERF.js.push(js);if(PERF.ft.reduce((a,b)=>a+b,0)<1000)return;
+  const f=[...PERF.ft].sort((a,b)=>a-b),avg=f.reduce((a,b)=>a+b)/f.length,j=PERF.js.reduce((a,b)=>a+b)/PERF.js.length,i=renderer.info.render,c=renderer.domElement,o=PERF.off;
+  PERF.el.textContent=`fps ${(1000/avg).toFixed(0)}  frame p50 ${f[f.length>>1].toFixed(1)} / worst ${f[f.length-1].toFixed(1)} ms
+js+render ${j.toFixed(1)} ms   draws ${i.calls}  tris ${(i.triangles/1000).toFixed(0)}k
+canvas ${c.width}x${c.height}  quality ${hq?'High':'Low'}
+${PERF.gpu}
+[1] shadows ${o[1]?'OFF':'on'}  [2] rain ${o[2]?'OFF':'on'}  [3] far city ${o[3]?'OFF':'on'}
+[4] phone screen ${o[4]?'OFF':'on'}  [5] low res ${o[5]?'ON':'off'}`;PERF.ft.length=0;PERF.js.length=0}
+function loop(t){requestAnimationFrame(loop);const t0=performance.now();const real=Math.min(.25,(t-last)/1000);last=t;
   // 매 프레임 실제로 흐른 시간만큼 진행한다 (1/60 이하 조각으로 나눠서).
   // 예전처럼 1/60초 고정 스텝만 쓰면 120·144Hz 모니터에서 움직이지 않는 프레임이 끼어 끊겨 보였다.
   const n=Math.max(1,Math.ceil(real/STEP-1e-6)),sdt=real/n;for(let i=0;i<n;i++)step(sdt);
   $('count').textContent=state==='count'?Math.ceil(cd):'';
   hero.position.copy(P);heroLight.position.set(P.x+(cam.position.x-P.x)*.35,P.y+3.2,P.z+(cam.position.z-P.z)*.35);blob.position.set(P.x,shadowY()+.02,P.z);blob.material.opacity=Math.max(.1,.45-(P.y-blob.position.y)*.03);
-  screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
+  if(!(PERF&&PERF.off[4]))screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
   if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);rain.material.uniforms.t.value=t/1000;rain.material.uniforms.c.value.copy(cam.position)}
   if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<45){autoQ=true;lowerResolution();toast('Low quality on for smoother play')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
@@ -573,6 +590,6 @@ function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/10
   const MS=cleared?Math.max(topY,P.y+25):topY;$('goal').parentElement.style.visibility=cleared?'hidden':'';
   $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
   if(cpIdx>=0){$('mcp').hidden=false;$('mcp').style.bottom=Math.min(100,plats[cpIdx].c.y/MS*100)+'%'}else $('mcp').hidden=true;
-  renderer.render(scene,cam)}
+  renderer.render(scene,cam);perfTick(real,performance.now()-t0)}
 window.__ready=true;$('load').remove();
 requestAnimationFrame(loop);
