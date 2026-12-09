@@ -1,4 +1,4 @@
-// 스몸비 클라임 - 게임 본체
+// Heads Down - 게임 본체
 import * as THREE from 'three';
 import {loadModels,cloneStatic,tint,repaintSwatch} from './assets.js';
 import {makeHero} from './hero.js';
@@ -341,7 +341,7 @@ function settings(back){
     $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};$('s_rain').onclick=()=>{SET.rain=!SET.rain;saveSet();rain.visible=hq&&SET.rain;draw()};
     $('s_back').onclick=back;$('s_back').focus()};
   ov.hidden=false;draw()}
-function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>스몸비 클라임</b> · 오리지널 웹게임<br>
+function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>Heads Down</b> · 오리지널 웹게임<br>
   게임 엔진: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
   글꼴: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1, Google Fonts 제공)<br>
   3D 모델: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena (CC0)<br>
@@ -349,7 +349,7 @@ function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>스몸비
 function result(won,why){
   const h=won?Math.round(topY):Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
   if(h>r.h){r.h=h;nb=true}if(won&&(!r.t||runT<r.t)){r.t=runT;nb=true}saveRec();
-  const share=`스몸비 클라임 (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
+  const share=`Heads Down (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
   ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'완충!':'게임 오버'}</h2>${nb?'<span class="newrec">최고 기록!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
   <div class="btns">${!won&&cpIdx>=0?'<button id="b1">체크포인트부터</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">처음부터</button><button class="alt" id="b4">결과 복사</button><button class="alt" id="b3">메뉴</button></div>`;
