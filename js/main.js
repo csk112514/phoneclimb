@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {loadModels,cloneStatic,tint,repaintSwatch} from './assets.js';
 import {makeHero} from './hero.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 let MD;
 try{MD=await loadModels(k=>{const m=document.getElementById('lmsg');if(m)m.textContent='Loading... '+Math.round(k*100)+'%'})}
 catch(e){document.getElementById('lmsg').textContent='Could not load the game files. Please refresh.';throw e}
@@ -50,11 +51,6 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(500,32,16),new THREE.ShaderMat
   }`}));
 scene.add(sky);
 
-function winTex(seed){const r=rng(seed),[c,g]=cv(128,256);
-  g.fillStyle='#22253b';g.fillRect(0,0,128,256);g.fillStyle='#2c3050';for(let y=0;y<16;y++)g.fillRect(0,y*16,128,2);
-  for(let y=0;y<16;y++)for(let x=0;x<8;x++){const q=r();g.fillStyle=q<.26?'#ffcf73':q<.38?'#9fd8ff':q<.41?'#ff7ac8':'#11131f';g.fillRect(x*16+3,y*16+4,10,9);
-    if(q<.41){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x*16+3,y*16+4,10,2)}}
-  return CT(c,1)}
 
 // 타워 벽: 플레이어 바로 뒤라서 창문을 적고 어둡게 (발판이 잘 보이도록)
 function calmWinTex(seed){const r=rng(seed),[c,g]=cv(128,256);
@@ -77,11 +73,32 @@ function neonTex(txt,col,w=256,h=96){const[c,g]=cv(w,h);g.fillStyle='#120a22';g.
   g.shadowBlur=0;g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,w,h);return CT(c)}
 const NEONC=['#ff4fd8','#4fe3ff','#ffd23f','#7dffb0','#ff6a4f','#b88cff'];
 const blinkM=M(0xff2030,{emissive:0xff2030,emissiveIntensity:1});
-for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=46+R()*100,h=10+R()*70,w=6+R()*10,t=winTex(i+1);t.repeat.set(w/8,h/14);
-  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),M(0xffffff,{map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.14,roughness:.6}));b.position.set(Math.cos(a)*r,h/2,Math.sin(a)*r);b.rotation.y=R()*3;scene.add(b);
-  if(RV()<.45){const bl=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),blinkM);bl.position.y=h/2+.4;b.add(bl)}
-  if(RV()<.4&&r<90){const s=SIGNS[i%SIGNS.length],col=NEONC[i%NEONC.length],sm=M(0xffffff,{map:neonTex(s,col),emissive:0xffffff,emissiveMap:neonTex(s,col),emissiveIntensity:.35});
-    const sg=new THREE.Mesh(new THREE.PlaneGeometry(w*.8,w*.3),sm);sg.position.set(0,h*(.2+RV()*.25),w/2+.05);b.add(sg)}}
+// 정적인 모델 여러 개를 재질별로 한 덩어리로 합쳐서 드로우콜을 줄이는 도구
+function batcher(){const parts=new Map(),mt=new THREE.Matrix4();
+  return{add(root,holder,keyOf,makeMat){root.updateMatrixWorld(true);holder.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh)return;const key=keyOf(o.material.name);
+      const g=o.geometry.clone();for(const at of Object.keys(g.attributes))if(at!=='position'&&at!=='normal')g.deleteAttribute(at);
+      if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()]);
+      g.applyMatrix4(mt.multiplyMatrices(holder.matrixWorld,o.matrixWorld));
+      if(!parts.has(key))parts.set(key,{mat:makeMat(o.material),geos:[]});parts.get(key).geos.push(g)})},
+    flush(cast=false){for(const{mat,geos}of parts.values()){const m=new THREE.Mesh(mergeGeometries(geos),mat);m.matrixAutoUpdate=false;m.castShadow=cast;m.receiveShadow=cast;scene.add(m);geos.forEach(g=>g.dispose())}parts.clear()}}}
+// 먼 도시: Kenney City Kit (Commercial) 고층빌딩. 같은 재질끼리 한 덩어리로 합쳐서 드로우콜을 10개 안쪽으로 줄인다.
+{const kinds=[MD.sA,MD.sB,MD.sC,MD.sD,MD.sE,MD.sF,MD.sG].map(g=>{g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene),sz=bb.getSize(new THREE.Vector3());let tri=0;g.scene.traverse(o=>{if(o.isMesh)tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return{g,bb,sz,tri,asp:sz.y/Math.max(sz.x,sz.z)}});
+  const WIN=[[0xffcf73,.95],[0x9fd8ff,.8],[0x2a2f48,.25]];
+  const PAL={_defaultMat:[0x3b4160,0x0b0d18,0],border:[0x23263a,0,0],door:[0x161824,0x080a14,0],roof:[0x2b5e52,0x061410,0],trim:[0x7d5cff,0x5a3cff,.9]};
+  const B=batcher();
+  for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=46+R()*100,h=10+R()*70,w=6+R()*10,ry=R()*3;
+    // 멀리 있는 빌딩은 삼각형이 적은 모델만 (모바일 부담 줄이기)
+    const pool=r>90?kinds.filter(c=>c.tri<800):kinds;let k=pool[0];for(const c of pool)if(Math.abs(c.asp-h/w)<Math.abs(k.asp-h/w))k=c;
+    const s=w/Math.max(k.sz.x,k.sz.z),sy=s*THREE.MathUtils.clamp(h/(k.sz.y*s),.85,1.5),H=k.sz.y*sy;
+    const holder=new THREE.Group();holder.position.set(Math.cos(a)*r,-k.bb.min.y*sy,Math.sin(a)*r);holder.rotation.y=ry;holder.scale.set(s,sy,s);holder.updateMatrixWorld(true);
+    const wv=WIN[i%3];
+    B.add(k.g.scene,holder,n=>n==='window'?'window'+(i%3):n,src=>{const n=src.name;if(n==='window')return M(wv[0],{emissive:wv[0],emissiveIntensity:wv[1],roughness:.3});
+      const p=PAL[n]||PAL._defaultMat;return M(p[0],{emissive:p[1],emissiveIntensity:p[2]||1,roughness:.7})});
+    const top=new THREE.Group();top.position.set(holder.position.x,0,holder.position.z);top.rotation.y=ry;scene.add(top);
+    if(RV()<.45){const bl=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),blinkM);bl.position.y=H+.4;top.add(bl)}
+    if(RV()<.4&&r<90){const sn=SIGNS[i%SIGNS.length],col=NEONC[i%NEONC.length],tx=neonTex(sn,col),sm=M(0xffffff,{map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.35});
+      const sg=new THREE.Mesh(new THREE.PlaneGeometry(w*.8,w*.3),sm);sg.position.set(0,Math.max(w*.3,H*(.2+RV()*.25)),k.bb.max.z*s+.08);top.add(sg)}}
+  B.flush()}
 // 도로변 상가 (Kenney City Kit)
 {const kinds=[MD.bA,MD.bB,MD.bC,MD.bD,MD.bG],mats=new Map();
   for(let i=0;i<22;i++){const a=i/22*Math.PI*2+.07,r=28+(i%2)*1.5,src=kinds[(i*7+3)%kinds.length],b=cloneStatic(src),s=6.2;
@@ -130,6 +147,12 @@ const ledgeM=M(0x4a4766,{roughness:.6});
 for(let yy=3.5;yy<topY-1;yy+=3.5){const l=new THREE.Mesh(new THREE.CylinderGeometry(TR+.14,TR+.14,.16,48,1,true),ledgeM);l.position.y=yy;l.receiveShadow=true;scene.add(l)}
 const roof=new THREE.Mesh(new THREE.CylinderGeometry(TR+.15,TR+.15,.3,48),M(0x3a3550,{map:TX.steel}));roof.position.y=topY-.15;roof.receiveShadow=true;scene.add(roof);
 const para=new THREE.Mesh(new THREE.TorusGeometry(TR+.05,.08,6,64),M(0x7dffb0,{emissive:0x7dffb0,emissiveIntensity:.6}));para.rotation.x=Math.PI/2;para.position.y=topY+.05;scene.add(para);
+// 타워 외벽 실외기 (Quaternius Air Conditioner, CC0). 층마다 두 개씩, 재질별로 합쳐서 그린다
+{const src=MD.ac.scene;src.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(src),B=batcher(),h=new THREE.Object3D(),RA=rng(9191),sc=1.05;
+  for(let yy=3.5;yy<topY-2;yy+=3.5)for(let k=0;k<2;k++){const a=(k+RA())*Math.PI+yy*.37;
+    h.position.set(Math.cos(a)*(TR-bb.min.z*sc-.05),yy-.25-bb.max.y*sc,Math.sin(a)*(TR-bb.min.z*sc-.05));h.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));h.scale.setScalar(sc);
+    B.add(src,h,n=>n,m=>{const c=m.clone();c.emissive=new THREE.Color(0x0a0c14);return c})}
+  B.flush()}
 // ---------- 무한 모드: 옥상 위로 끝없이 이어지는 좁은 탑과 발판 ----------
 // 67m 옥상 가운데에서 반지름 TR2짜리 탑이 위로 계속 이어지고, 발판도 그 둘레를 나선형으로 계속 생성된다.
 const TR2=3.6,CHK=21,RE=rng(4242);
@@ -387,7 +410,7 @@ function settings(back){
 function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down</b> · an original web game<br>
   Engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
   Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
-  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena (CC0)<br>
+  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Ultimate Modular Men, Air Conditioner (CC0)<br>
   Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=menu;$('b9').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
