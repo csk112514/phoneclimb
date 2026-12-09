@@ -237,12 +237,17 @@ function beep(f,d,type='square',v=.05){if(!ac)return;const o=ac.createOscillator
 let bgmOut=null,drumBus=null,musBus=null,noiseB=null,bgmNext=0,bgmI=0;const BPM=128,S16=60/BPM/4;
 const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BR=[45,41,36,43],mf=n=>440*2**((n-69)/12);
 const LEADP=[0,-1,1,2,-1,1,0,-1,2,-1,1,-1,3,2,1,-1],LEADP2=[3,-1,2,-1,1,2,-1,0,1,-1,2,-1,3,-1,2,1];
-function splash(){if(!ac)return;const t=ac.currentTime+.01,L=ac.sampleRate*.9|0,b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.random()*2-1;
-  const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(5000,t);f.frequency.exponentialRampToValueAtTime(300,t+.7);
-  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.85);s.connect(f).connect(g).connect(mg);s.start(t);s.stop(t+.9);
-  const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(55,t+.25);og.gain.setValueAtTime(.45,t);og.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(og).connect(mg);o.start(t);o.stop(t+.4);
-  for(let i=0;i<7;i++){const bt=t+.25+i*.07+Math.random()*.05,bo=ac.createOscillator(),bg=ac.createGain(),f0=300+Math.random()*500;bo.type='sine';bo.frequency.setValueAtTime(f0,bt);bo.frequency.exponentialRampToValueAtTime(f0*2.2,bt+.06);
-    bg.gain.setValueAtTime(.08*(1-i/8),bt);bg.gain.exponentialRampToValueAtTime(.0001,bt+.07);bo.connect(bg).connect(mg);bo.start(bt);bo.stop(bt+.08)}}
+// 물에 빠지는 소리: 쿵 하는 저음 대신 "철퍼덕" 물보라(거친 알갱이 노이즈) + 뒤따르는 작은 물방울 소리. 전보다 훨씬 작게.
+function splash(){if(!ac)return;const t=ac.currentTime+.01,R=ac.sampleRate,L=R*.8|0,b=ac.createBuffer(1,L,R),d=b.getChannelData(0);
+  // 알갱이 노이즈: 4ms마다 세기가 들쑥날쑥한 물보라, 처음 30ms는 세게 철퍽
+  let gr=1;for(let i=0;i<L;i++){const x=i/R;if(i%(R*.004|0)===0)gr=Math.random()<.35?Math.random():.15+Math.random()*.25;
+    const env=x<.03?x/.03:Math.exp(-(x-.03)*5.5);d[i]=(Math.random()*2-1)*env*(x<.06?1:gr)}
+  const s=ac.createBufferSource();s.buffer=b;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(1800,t);bp.frequency.exponentialRampToValueAtTime(700,t+.6);
+  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=250;const g=ac.createGain();g.gain.value=.22;s.connect(bp).connect(hp).connect(g).connect(mg);s.start(t);
+  // 물방울: 짧게 음이 올라가는 '똑' 소리 몇 개
+  for(let i=0;i<6;i++){const bt=t+.12+i*.08+Math.random()*.06,bo=ac.createOscillator(),bg=ac.createGain(),f0=900+Math.random()*900;bo.type='sine';
+    bo.frequency.setValueAtTime(f0,bt);bo.frequency.exponentialRampToValueAtTime(f0*1.8,bt+.03);bg.gain.setValueAtTime(.035*(1-i/7),bt);bg.gain.exponentialRampToValueAtTime(.0001,bt+.04);
+    bo.connect(bg).connect(mg);bo.start(bt);bo.stop(bt+.05)}}
 function bgmInit(){bgmOut=ac.createGain();bgmOut.gain.value=.16;bgmOut.connect(mg);drumBus=ac.createGain();drumBus.connect(bgmOut);musBus=ac.createGain();musBus.gain.value=1;musBus.connect(bgmOut);
   const L=ac.sampleRate*.6|0,b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.random()*2-1;noiseB=b}
 function vo(t,f,d,type,v,cut,bus=musBus){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;let n=o;
