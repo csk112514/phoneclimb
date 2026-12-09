@@ -437,7 +437,7 @@ function result(won,why){
   if(h>r.h){r.h=h;nb=true}if(won&&(!r.t||runT<r.t)){r.t=runT;nb=true}saveRec();
   const share=`스몸비 클라임 (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
   ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'완충!':'게임 오버'}</h2>${nb?'<span class="newrec">최고 기록!</span>':''}
-  <div class="big"><div><b>${h}<i>m</i></b><span>높이</span></div><div><b>${fmt(runT)}</b><span>시간</span></div></div>
+  <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
   <div class="btns">${!won&&cpIdx>=0?'<button id="b1">체크포인트부터</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">처음부터</button><button class="alt" id="b4">결과 복사</button><button class="alt" id="b3">메뉴</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
