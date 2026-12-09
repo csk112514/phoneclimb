@@ -27,7 +27,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;border-radius:5px;backgrou
 #ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,8,30,.62);backdrop-filter:blur(3px);padding:16px}
 #ov[hidden]{display:none}
 .card{max-width:520px;width:100%;background:linear-gradient(160deg,#2a2160,#160f3a);border:2px solid #ffffff22;border-radius:22px;padding:clamp(32px,5vw,48px) clamp(24px,5vw,48px);box-shadow:0 20px 60px #000b;text-align:center}
-h1{font:400 clamp(44px,9vw,72px)/1.0 "Black Han Sans",sans-serif;margin:0;color:#fff;letter-spacing:.02em;margin-bottom:32px}
+h1{font:400 clamp(36px,8vw,56px)/1.0 "Black Han Sans",sans-serif;margin:0;color:#fff;letter-spacing:.02em;white-space:nowrap;margin-bottom:32px}
 h2{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0 0 16px;color:var(--pink)}
 .sub{margin:16px 0 24px;line-height:1.7;opacity:.85}
 .ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font-size:14px;margin:0 auto 20px;max-width:360px}
