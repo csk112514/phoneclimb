@@ -28,10 +28,16 @@ let hq=!isTouch;try{const q=localStorage.getItem('smombie-q2');if(q)hq=q!=='low'
 // 렌더 해상도 상한: 큰 화면에서 픽셀 수가 렉의 주원인이었다 (내장 그래픽).
 // 고화질은 약 100만, 저화질은 약 60만 픽셀까지만 그리고, 플레이 중 느리면 resK로 더 낮춘다.
 let resK=1;
-// 광고 칸은 표준 크기로: 가로 1500px 이상은 300px(300×600·300×250, 단가가 높음), 그보다 좁은 PC 화면은 160px(160×600)
-function resize(){const side=ADS&&innerWidth>=1280?(innerWidth>=1500?300:160):0;
-  document.documentElement.style.setProperty('--side',side+'px');for(const id of['adL','adR'])$(id).classList.toggle('on',side>0);
-  const w=innerWidth-side*2,h=innerHeight,pr=Math.max(.5,Math.min(devicePixelRatio,hq?2:1.25,Math.sqrt((hq?1e6:6e5)/(w*h)))*resK);
+// PC 넓은 화면 배치: [광고] [16:9 게임 화면] [광고]
+// 광고 칸은 표준 크기 160px(160×600), 1920px 이상은 300px(300×600).
+// 게임 화면은 16:9로 고정하고, 폰은 전체화면 16:9(1536×864)일 때와 같은 자리·비율이 되도록 게임 화면 크기에 맞춰 줄인다.
+function resize(){const side=ADS&&innerWidth>=1280?(innerWidth>=1920?300:160):0,boxed=side>0&&!isTouch,R=document.documentElement.style;
+  R.setProperty('--side',side+'px');for(const id of['adL','adR'])$(id).classList.toggle('on',side>0);
+  let w=innerWidth-side*2,h=innerHeight;document.body.classList.toggle('boxed',boxed);
+  if(boxed){const mid=w;w=Math.floor(Math.min(mid,(innerHeight-40)*16/9));h=Math.round(w*9/16);
+    const gx=side+Math.floor((mid-w)/2),gy=Math.floor((innerHeight-h)/2),k=Math.min(1,h/864);
+    for(const[n,v]of[['gx',gx],['gy',gy],['gw',w],['gh',h],['pr',innerWidth-gx-w+Math.round(36*k)],['pb',innerHeight-gy-h+Math.round(32*k)]])R.setProperty('--'+n,v+'px');R.setProperty('--pk',k)}
+  const pr=Math.max(.5,Math.min(devicePixelRatio,hq?2:1.25,Math.sqrt((hq?1e6:6e5)/(w*h)))*resK);
   renderer.setPixelRatio(pr);renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const o=$('orient');if(o&&state==='menu')o.hidden=!(isTouch&&innerHeight>innerWidth)}
 addEventListener('resize',resize);
 scene.add(new THREE.HemisphereLight(0x8f9cff,0x2a1530,.7));
