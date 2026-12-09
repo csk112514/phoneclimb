@@ -124,3 +124,25 @@ export function pickTracks(clip, bones, name) {
   const tracks = clip.tracks.filter(t => bones.some(b => t.name.startsWith(b + '.')));
   return new THREE.AnimationClip(name || clip.name, clip.duration, tracks);
 }
+
+// 팔레트 텍스처의 한 칸(u0~u1, v0~v1, 0~1 비율)을 다른 색으로 칠한 새 텍스처를 모델에 입힘.
+// 여러 모델이 같은 팔레트를 쓰면 같은 텍스처를 공유하도록 cache를 넘긴다.
+export function repaintSwatch(gltfs, rects, cache = {}) {
+  for (const gltf of gltfs) gltf.scene.traverse(m => {
+    if (!m.isMesh || !m.material.map) return;
+    const src = m.material.map;
+    if (!cache.tex) {
+      const img = src.image, cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const g = cv.getContext('2d');
+      g.drawImage(img, 0, 0);
+      for (const [u0, v0, u1, v1, col] of rects) { g.fillStyle = col; g.fillRect(u0 * cv.width, v0 * cv.height, (u1 - u0) * cv.width, (v1 - v0) * cv.height); }
+      const t = new THREE.CanvasTexture(cv);
+      t.flipY = src.flipY; t.colorSpace = src.colorSpace; t.magFilter = src.magFilter; t.minFilter = src.minFilter;
+      cache.tex = t;
+    }
+    m.material = m.material.clone();
+    m.material.map = cache.tex;
+  });
+  return cache.tex;
+}
