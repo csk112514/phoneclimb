@@ -1,4 +1,4 @@
-// 스몸비 클라임 - 게임 본체
+// Heads Down - 게임 본체
 import * as THREE from 'three';
 import {loadModels,cloneStatic,tint,repaintSwatch} from './assets.js';
 import {makeHero} from './hero.js';
@@ -174,7 +174,7 @@ function setQ(v,silent){hq=v;renderer.shadowMap.enabled=v;moon.castShadow=v;rain
 const PR=.3,PH=1.6,G=24,JV=9.2,SPD=6.5,FALL=9;
 const P=new THREE.Vector3(),hv=new THREE.Vector2(),kn=new THREE.Vector2();
 let vy=0,onG=false,gr=null,airTop=0,coyote=0,jbuf=0,face=0,walk=0,knockCd=0;
-let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0;
+let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0;
 const keys={},joy={x:0,y:0},gp={x:0,y:0,cx:0,a:false,b:false,st:false};let tut=null,tutDone=false,crumbleSeen=false;
 try{tutDone=localStorage.getItem('smombie-tut')==='1'}catch(e){}
 const DIFF=[{sp:98,gap:190,var:120,acc:.8,max:25},{sp:120,gap:160,var:110,acc:1.5,max:45}];
@@ -317,7 +317,7 @@ function tutTick(dt){if(!tut)return;tut.t+=dt;
   else if(tut.step===3&&tut.t>3.5){tut=null;tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}tutShow()}}
 function start(fromCp){bgmI=0;
   ensureAudio();
-  if(!fromCp){cpIdx=-1;runT=0;deaths=0}
+  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0}
   tut=!fromCp&&!tutDone?{step:0,t:0}:null;if(tut){tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}}crumbleSeen=false;
   const s=cpIdx>=0?plats[cpIdx]:null;
   if(s)P.set(s.c.x,s.c.y+s.hy,s.c.z);else{const b=plats[0];P.set(b.c.x,b.c.y+b.hy,b.c.z)}
@@ -341,15 +341,15 @@ function settings(back){
     $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};$('s_rain').onclick=()=>{SET.rain=!SET.rain;saveSet();rain.visible=hq&&SET.rain;draw()};
     $('s_back').onclick=back;$('s_back').focus()};
   ov.hidden=false;draw()}
-function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>스몸비 클라임</b> · 오리지널 웹게임<br>
+function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>Heads Down</b> · 오리지널 웹게임<br>
   게임 엔진: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
   글꼴: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1, Google Fonts 제공)<br>
   3D 모델: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena (CC0)<br>
   기록과 설정은 이 기기의 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</div><div class="btns"><button id="b9">돌아가기</button></div>`;$('b9').onclick=menu;$('b9').focus()}
 function result(won,why){
-  const h=won?Math.round(topY):Math.max(0,Math.round(P.y)),r=rec[diff];let nb=false;
+  const h=won?Math.round(topY):Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
   if(h>r.h){r.h=h;nb=true}if(won&&(!r.t||runT<r.t)){r.t=runT;nb=true}saveRec();
-  const share=`스몸비 클라임 (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
+  const share=`Heads Down (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
   ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'완충!':'게임 오버'}</h2>${nb?'<span class="newrec">최고 기록!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
   <div class="btns">${!won&&cpIdx>=0?'<button id="b1">체크포인트부터</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">처음부터</button><button class="alt" id="b4">결과 복사</button><button class="alt" id="b3">메뉴</button></div>`;
@@ -357,7 +357,7 @@ function result(won,why){
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
   $('b4').onclick=()=>{navigator.clipboard?.writeText(share).then(()=>toast('결과를 복사했어요'),()=>toast('복사하지 못했어요'))}}
 function die(why,sfx){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();result(false,why)}
-function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;wY=-3;wOn=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
+function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;wY=-3;wOn=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
 function win(){state='won';tut=null;tutShow();beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);result(true,'폰에서 눈 한 번 안 떼고 옥상 충전소 도착.')}
 
 // ---------- 차오르는 물 ----------
@@ -473,7 +473,7 @@ setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bin
 function step(dt){pollPad();
   if(state==='menu'){clock+=dt;yaw+=dt*.15;updateWorld(dt)}
   if(state==='count'){cd-=dt;if(cd<=0)state='play'}
-  if(state==='play'){clock+=dt;runT+=dt;updateWorld(dt);updatePlayer(dt);if(state==='play'){phoneUpdate(dt);tutTick(dt)}}
+  if(state==='play'){clock+=dt;runT+=dt;updateWorld(dt);updatePlayer(dt);if(state==='play')maxH=Math.max(maxH,P.y);if(state==='play'){phoneUpdate(dt);tutTick(dt)}}
   updateWater(dt);animHero(dt,Math.hypot(hv.x,hv.y),onG||state!=='play',vy);updateCam(dt,state==='count'&&cd>2.9)}
 function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/1000);last=t;acc+=real;let n=0;
   while(acc>=STEP&&n<8){step(STEP);acc-=STEP;n++}if(n>=8)acc=0;
