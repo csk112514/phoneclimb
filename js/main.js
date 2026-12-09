@@ -408,13 +408,16 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.Shader
 water.rotation.x=-Math.PI/2;scene.add(water);
 const foam=new THREE.Mesh(new THREE.RingGeometry(TR,TR+.5,48),new THREE.MeshBasicMaterial({color:0xcff6ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));foam.rotation.x=-Math.PI/2;scene.add(foam);
 let wY=-3,wDelay=0,wT=0,wOn=false;
-const WRATE=[.42,.58],LEAD=[11,8],WEND=[.75,.92],WRAMP=60;let shake=0,rumble=null,rg=null; // 무한 모드: WRAMP초에 걸쳐 WEND(m/s)까지 빨라짐
+// 물은 플레이어와 상관없이 정해진 속도 곡선대로 올라간다 (m/s).
+// 처음 10초는 천천히 출발, 이후 W0에서 매초 WACC씩 빨라져 WCAP에서 멈춤. 충전 뒤에는 WRAMP초에 걸쳐 상한이 WEND까지 올라감.
+// 최적 등반 속도는 약 1.5m/s라서 WEND(보통 1.1)보다 충분히 빠르다.
+const W0=[.5,.66],WACC=[.004,.005],WCAP=[.8,.95],WEND=[.95,1.1],WRAMP=60;let shake=0,rumble=null,rg=null;
 const bubG=new THREE.SphereGeometry(.12,8,6),bubM=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.8}),bubs=[];
 function initRumble(){if(!ac||rumble)return;const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   rumble=ac.createBufferSource();rumble.buffer=n;rumble.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;rg=ac.createGain();rg.gain.value=0;rumble.connect(f).connect(rg).connect(mg);rumble.start()}
 function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.04;wDelay=2;wT=0;wOn=false;initRumble()}
 function updateWater(dt){
-  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;const lag=Math.max(0,P.y-wY-LEAD[diff]);wT+=dt;const base=WRATE[diff]*Math.min(1,.3+wT/10*.7),endR=cleared?(WEND[diff]-WRATE[diff])*Math.min(1,endT/WRAMP):0;wY+=(base+endR+lag*.3)*dt}}
+  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const cap=WCAP[diff]+(cleared?(WEND[diff]-WCAP[diff])*Math.min(1,endT/WRAMP):0);wY+=Math.min(cap,W0[diff]*Math.min(1,.3+wT/10*.7)+WACC[diff]*wT)*dt}}
   if(state==='play'&&cleared)endT+=dt;
   const gpw=P.y-wY,near=state==='play'&&wOn?Math.max(0,Math.min(1,(6-gpw)/6)):0;
   shake=near>.5&&SET.shake?(near-.5)*.5:0;
