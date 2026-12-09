@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import {loadModels,cloneStatic,tint,repaintSwatch} from './assets.js';
 import {makeHero} from './hero.js';
 let MD;
-try{MD=await loadModels(k=>{const m=document.getElementById('lmsg');if(m)m.textContent='불러오는 중... '+Math.round(k*100)+'%'})}
-catch(e){document.getElementById('lmsg').textContent='게임 파일을 불러오지 못했어요. 새로고침해 주세요.';throw e}
+try{MD=await loadModels(k=>{const m=document.getElementById('lmsg');if(m)m.textContent='Loading... '+Math.round(k*100)+'%'})}
+catch(e){document.getElementById('lmsg').textContent='Could not load the game files. Please refresh.';throw e}
 const $=id=>document.getElementById(id);
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=rng(20261208),RV=rng(777);
@@ -71,9 +71,9 @@ const poleM=M(0x3a3d4c,{metalness:.6,roughness:.4}),lampM=M(0xffe7b0,{emissive:0
 for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.2,g=new THREE.Group(),p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.11,5,8),poleM);p.position.y=2.5;
   const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.08),poleM);arm.position.set(-.55,4.95,0);const l=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.25),lampM);l.position.set(-1.05,4.88,0);
   g.add(p,arm,l);g.position.set(Math.cos(a)*21.2,0,Math.sin(a)*21.2);g.rotation.y=-a;scene.add(g)}
-const SIGNS=['노래방','PC방','치킨','24시','편의점','카페','만화방','분식','코인빨래','약국','호프','당구장'];
+const SIGNS=['KARAOKE','PC CAFE','CHICKEN','24H','MART','CAFE','COMICS','NOODLES','LAUNDRY','PHARMACY','PUB','BILLIARDS'];
 function neonTex(txt,col,w=256,h=96){const[c,g]=cv(w,h);g.fillStyle='#120a22';g.fillRect(0,0,w,h);g.strokeStyle=col;g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);
-  g.font=`900 ${h*.52}px "Black Han Sans","Noto Sans KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=14;g.fillStyle='#fff';g.fillText(txt,w/2,h/2+2);
+  g.font=`900 ${h*.52}px "Black Han Sans","Noto Sans KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=14;g.fillStyle='#fff';g.fillText(txt,w/2,h/2+2,w-28);
   g.shadowBlur=0;g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,w,h);return CT(c)}
 const NEONC=['#ff4fd8','#4fe3ff','#ffd23f','#7dffb0','#ff6a4f','#b88cff'];
 const blinkM=M(0xff2030,{emissive:0xff2030,emissiveIntensity:1});
@@ -168,7 +168,7 @@ const rain=new THREE.LineSegments(rgeo,new THREE.ShaderMaterial({transparent:tru
 function setQ(v,silent){hq=v;renderer.shadowMap.enabled=v;moon.castShadow=v;rain.visible=v&&SET.rain;resize();
   scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});
   if(!silent)try{localStorage.setItem('smombie-q2',v?'high':'low')}catch(e){}
-  const qb=$('qbtn');if(qb)qb.textContent='화질: '+(v?'높음':'낮음');if(!silent)toast(v?'고화질':'저화질 (빠름)')}
+  const qb=$('qbtn');if(qb)qb.textContent='Quality: '+(v?'High':'Low');if(!silent)toast(v?'High quality':'Low quality (faster)')}
 
 // ---------- 상태 ----------
 const PR=.3,PH=1.6,G=24,JV=9.2,SPD=6.5,FALL=9;
@@ -234,7 +234,7 @@ function phoneUpdate(dt){const D=DIFF[diff];
   if(obs.length&&obs[0].x<-40)obs.shift();
   for(const o of obs){
     if(!o.pass&&o.x+o.w<BX-7){o.pass=true;pscore++;beep(1320,.06,'sine',.04)}
-    if(BX+5>o.x+5&&BX-5<o.x+o.w-5&&run.y>GY-o.h+8)return die('폰 게임 속 꼬마가 장애물에 걸려 넘어졌다')}}
+    if(BX+5>o.x+5&&BX-5<o.x+o.w-5&&run.y>GY-o.h+8)return die('The kid in your phone tripped over an obstacle.')}}
 function drawObs(g,o){const b=GY;
   if(o.k==='bin'){g.fillStyle=o.c;g.beginPath();g.roundRect(o.x,b-o.h,o.w,o.h,3);g.fill();g.fillStyle='#8fa0c4';g.fillRect(o.x-2,b-o.h,o.w+4,5);return}
   const n=o.k==='cones'?2:1,cw=o.w/n;
@@ -264,13 +264,13 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Space'&&!e.repeat&&state==='play')jbuf=.13;
   if(e.code==='KeyV'&&!e.repeat)setView(!fp);
   if(e.code==='KeyG'&&!e.repeat)setQ(!hq);
-  if(e.code==='KeyM'&&!e.repeat){SET.snd=!SET.snd;saveSet();applyVol();toast(SET.snd?'소리 켬':'소리 끔')}
+  if(e.code==='KeyM'&&!e.repeat){SET.snd=!SET.snd;saveSet();applyVol();toast(SET.snd?'Sound on':'Sound off')}
   if(e.code==='KeyR'&&!e.repeat&&(state==='over'||state==='won'))start(state==='over'&&cpIdx>=0);
   if(e.code==='KeyP'||e.code==='Escape'){if(state==='play'||state==='count')pause();else if(state==='pause')resume()}});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='play'||state==='count'))pause()});
-function setView(v){fp=v;hero.visible=!fp;if(fp)yaw-=Math.PI/2;SET.fp=fp;saveSet();toast(fp?'1인칭 시점':'3인칭 시점')}
+function setView(v){fp=v;hero.visible=!fp;if(fp)yaw-=Math.PI/2;SET.fp=fp;saveSet();toast(fp?'First-person view':'Third-person view')}
 $('phone').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();flap()});
 let drag=null;
 renderer.domElement.addEventListener('pointerdown',e=>{if(!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
@@ -300,16 +300,16 @@ const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 let rec=[{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r)&&r.length===2)rec=r;const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
 const saveRec=()=>{try{localStorage.setItem('smombie-rec',JSON.stringify(rec))}catch(e){}};
-const MODE=['산책','스몸비'];
-function showBest(){const t=rec.map((r,i)=>r.h?`${MODE[i]} 최고 ${r.h}m${r.t?` · 클리어 ${fmt(r.t)}`:''}`:'').filter(Boolean);$('best').textContent=t.length?t.join('  |  '):'첫 도전을 시작해 보세요.'}
-const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','걷기 (카메라 기준)'],['<kbd>Space</kbd>','점프'],['<kbd>↑</kbd> <kbd>J</kbd>','폰 속 꼬마 점프 (폰 클릭도 OK)'],['<kbd>←</kbd><kbd>→</kbd>','카메라 회전 (마우스 드래그도 OK)'],['<kbd>V</kbd> <kbd>M</kbd>','시점 전환 · 소리 켜고 끄기'],['<kbd>패드</kbd>','게임패드: 왼쪽 스틱 이동, A 점프, B·RB 폰 점프']];
-const CTL_T=[['왼쪽 원','끌어서 걷기'],['점프 버튼','점프'],['폰 점프 버튼','폰 속 꼬마 점프 (폰 화면 탭도 가능)'],['빈 화면','끌어서 카메라 회전']];
-const CTL_W=[['⚠','아래에서 물이 계속 차오른다. 물에 닿으면 게임 오버'],['⚠','9m 넘게 떨어지거나, 차에 치이거나, 폰 게임에서 지면 게임 오버'],['⚠','주황색 금이 간 발판은 밟으면 곧 무너진다']];
+const MODE=['Easy','Normal'];
+function showBest(){const t=rec.map((r,i)=>r.h?`${MODE[i]} best ${r.h}m${r.t?` · cleared ${fmt(r.t)}`:''}`:'').filter(Boolean);$('best').textContent=t.length?t.join('  |  '):'Start your first climb.'}
+const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
+const CTL_T=[['Left circle','Drag to walk'],['Jump button','Jump'],['Phone jump button','Phone game jump (or tap the phone)'],['Empty screen','Drag to rotate camera']];
+const CTL_W=[['⚠','Water keeps rising from below. Touch it and the game is over'],['⚠','Falling more than 9m, getting hit by a car, or losing the phone game ends the run'],['⚠','Cracked orange platforms collapse soon after you step on them']];
 function bindMenu(){card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)})}
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.opacity=0,1400)}
 function resetCrumble(){for(const b of plats)if(b.kind==='crumble'){b.gone=false;b.ct=0;b.fy=0;b.mesh.visible=true;b.mesh.position.copy(b.base)}}
-const TUT_K=[['W A S D로 걸어 보세요','카메라 기준으로 움직여요'],['Space로 점프!','다음 발판으로 올라가요'],['↑ 또는 J로 폰 속 꼬마를 점프시키세요','폰 화면을 클릭해도 돼요'],['이제 물이 차오릅니다. 위로!','폰 게임도 계속 신경 쓰세요']];
-const TUT_T=[['왼쪽 원을 끌어서 걸어 보세요',''],['점프 버튼을 눌러 보세요',''],['파란 폰 점프 버튼을 눌러 보세요','폰 속 꼬마가 점프해요'],['이제 물이 차오릅니다. 위로!','폰 게임도 계속 신경 쓰세요']];
+const TUT_K=[['Walk with W A S D','Movement follows the camera'],['Press Space to jump!','Hop up to the next platform'],['Press ↑ or J to make the kid in your phone jump','You can also click the phone'],['The water is rising. Climb!','Keep an eye on the phone game too']];
+const TUT_T=[['Drag the left circle to walk',''],['Tap the jump button',''],['Tap the blue phone button','The kid in your phone jumps'],['The water is rising. Climb!','Keep an eye on the phone game too']];
 function tutShow(){const el=$('tut');if(!tut||state==='menu'){el.hidden=true;return}const L=(isTouch?TUT_T:TUT_K)[tut.step];el.hidden=false;el.innerHTML=L[0]+(L[1]?`<small>${L[1]}</small>`:'')}
 function tutNext(){tut.step++;tut.t=0;beep(880,.08,'triangle',.04);tutShow()}
 function tutTick(dt){if(!tut)return;tut.t+=dt;
@@ -325,40 +325,40 @@ function start(fromCp){bgmI=0;
   waterReset();resetCrumble();$('boom').textContent='';$('warn').style.opacity=0;
   phoneReset();ov.hidden=true;state='count';cd=3;tutShow()}
 function pause(){state='pause';ov.hidden=false;
-  card.innerHTML=`<h2>일시정지</h2><div class="btns" style="flex-direction:column;align-items:center"><button id="b1">계속하기</button>${cpIdx>=0?'<button class="alt" id="b5">체크포인트부터</button>':''}<button class="alt" id="b2">처음부터</button><button class="alt" id="b6">설정</button><button class="alt" id="b3">메뉴로</button></div>`;
+  card.innerHTML=`<h2>Paused</h2><div class="btns" style="flex-direction:column;align-items:center"><button id="b1">Resume</button>${cpIdx>=0?'<button class="alt" id="b5">From checkpoint</button>':''}<button class="alt" id="b2">Restart</button><button class="alt" id="b6">Settings</button><button class="alt" id="b3">Menu</button></div>`;
   $('b1').onclick=resume;if($('b5'))$('b5').onclick=()=>start(true);$('b2').onclick=()=>start(false);$('b6').onclick=()=>settings(pause);$('b3').onclick=menu;$('b1').focus()}
 function resume(){ov.hidden=true;state='count';cd=1.5}
 function settings(back){
-  const row=(l,id,v)=>`<span>${l}</span><button class="alt" id="${id}">${v}</button>`,onoff=v=>v?'켜짐':'꺼짐';
-  const draw=()=>{card.innerHTML=`<h2>설정</h2><div class="set">${row('화질','s_q',hq?'높음':'낮음')}${row('소리','s_snd',onoff(SET.snd))}
-    <span>음량</span><input type="range" id="s_vol" min="0" max="1" step=".05" value="${SET.vol}" aria-label="음량">
-    ${row('배경음악','s_bgm',onoff(SET.bgm))}${row('시점','s_fp',fp?'1인칭':'3인칭')}
-    <span>카메라 감도</span><input type="range" id="s_sens" min=".4" max="2" step=".1" value="${SET.sens}" aria-label="카메라 감도">
-    ${row('화면 흔들림','s_sh',onoff(SET.shake))}${row('비 효과','s_rain',onoff(SET.rain))}</div><div class="btns"><button id="s_back">돌아가기</button></div>`;
+  const row=(l,id,v)=>`<span>${l}</span><button class="alt" id="${id}">${v}</button>`,onoff=v=>v?'On':'Off';
+  const draw=()=>{card.innerHTML=`<h2>Settings</h2><div class="set">${row('Quality','s_q',hq?'High':'Low')}${row('Sound','s_snd',onoff(SET.snd))}
+    <span>Volume</span><input type="range" id="s_vol" min="0" max="1" step=".05" value="${SET.vol}" aria-label="Volume">
+    ${row('Music','s_bgm',onoff(SET.bgm))}${row('View','s_fp',fp?'1st person':'3rd person')}
+    <span>Camera speed</span><input type="range" id="s_sens" min=".4" max="2" step=".1" value="${SET.sens}" aria-label="Camera speed">
+    ${row('Screen shake','s_sh',onoff(SET.shake))}${row('Rain','s_rain',onoff(SET.rain))}</div><div class="btns"><button id="s_back">Back</button></div>`;
     $('s_q').onclick=()=>{setQ(!hq,true);try{localStorage.setItem('smombie-q2',hq?'high':'low')}catch(e){}draw()};$('s_snd').onclick=()=>{SET.snd=!SET.snd;saveSet();applyVol();draw()};
     $('s_vol').oninput=e=>{SET.vol=+e.target.value;saveSet();applyVol()};$('s_bgm').onclick=()=>{SET.bgm=!SET.bgm;saveSet();draw()};
     $('s_fp').onclick=()=>{setView(!fp);draw()};$('s_sens').oninput=e=>{SET.sens=+e.target.value;saveSet()};
     $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};$('s_rain').onclick=()=>{SET.rain=!SET.rain;saveSet();rain.visible=hq&&SET.rain;draw()};
     $('s_back').onclick=back;$('s_back').focus()};
   ov.hidden=false;draw()}
-function credits(){card.innerHTML=`<h2>정보</h2><div class="cred"><b>Heads Down</b> · 오리지널 웹게임<br>
-  게임 엔진: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
-  글꼴: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1, Google Fonts 제공)<br>
-  3D 모델: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena (CC0)<br>
-  기록과 설정은 이 기기의 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</div><div class="btns"><button id="b9">돌아가기</button></div>`;$('b9').onclick=menu;$('b9').focus()}
+function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down</b> · an original web game<br>
+  Engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
+  Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
+  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena (CC0)<br>
+  Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=menu;$('b9').focus()}
 function result(won,why){
   const h=won?Math.round(topY):Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
   if(h>r.h){r.h=h;nb=true}if(won&&(!r.t||runT<r.t)){r.t=runT;nb=true}saveRec();
-  const share=`Heads Down (${MODE[diff]} 모드) ${won?`옥상 충전소 도착! 기록 ${fmt(runT)}`:`${h}m까지 올라감, ${fmt(runT)} 버팀`}`;
-  ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'완충!':'게임 오버'}</h2>${nb?'<span class="newrec">최고 기록!</span>':''}
+  const share=`Heads Down (${MODE[diff]}) ${won?`Reached the rooftop charger in ${fmt(runT)}!`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
+  ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'Fully charged!':'Game over'}</h2>${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
-  <div class="btns">${!won&&cpIdx>=0?'<button id="b1">체크포인트부터</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">처음부터</button><button class="alt" id="b4">결과 복사</button><button class="alt" id="b3">메뉴</button></div>`;
+  <div class="btns">${!won&&cpIdx>=0?'<button id="b1">From checkpoint</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Copy result</button><button class="alt" id="b3">Menu</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
-  $('b4').onclick=()=>{navigator.clipboard?.writeText(share).then(()=>toast('결과를 복사했어요'),()=>toast('복사하지 못했어요'))}}
+  $('b4').onclick=()=>{navigator.clipboard?.writeText(share).then(()=>toast('Result copied'),()=>toast('Could not copy'))}}
 function die(why,sfx){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();result(false,why)}
 function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;wY=-3;wOn=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
-function win(){state='won';tut=null;tutShow();beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);result(true,'폰에서 눈 한 번 안 떼고 옥상 충전소 도착.')}
+function win(){state='won';tut=null;tutShow();beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);result(true,'Made it to the rooftop charger without looking up once.')}
 
 // ---------- 차오르는 물 ----------
 const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
@@ -432,21 +432,21 @@ function updatePlayer(dt){
     const d=Math.hypot(P.x,P.z);
     if(d<TR+PR&&P.y<topY&&P.y+PH>0){if(prevY>=topY-.06&&d<TR+.15){P.y=topY;vy=0;onG=true;gr='roof'}else{const q=(TR+PR)/(d||1);P.x*=q;P.z*=q}}}
   if(!onG)airTop=Math.max(airTop,P.y);
-  else{if(!wasG&&airTop-P.y>FALL)return die(`${Math.round(airTop-P.y)}m 아래로 추락했다. 액정도 박살.`);if(!wasG&&airTop-P.y>.8)beep(110,.07,'sine',.06);airTop=P.y}
+  else{if(!wasG&&airTop-P.y>FALL)return die(`Fell ${Math.round(airTop-P.y)}m. The screen is cracked too.`);if(!wasG&&airTop-P.y>.8)beep(110,.07,'sine',.06);airTop=P.y}
   $('warn').style.opacity=!onG&&airTop-P.y>FALL*.55?Math.min(1,(airTop-P.y)/FALL):0;
   // 회전 차단봉
   for(const b of plats){if(b.kind!=='sweep'||knockCd>0)continue;const by=b.c.y+b.hy+.35;if(P.y>by+.12||P.y+PH<by-.12)continue;
     const ux=Math.cos(b.ba),uz=-Math.sin(b.ba),rx=P.x-b.c.x,rz=P.z-b.c.z,al=Math.max(-b.L,Math.min(b.L,rx*ux+rz*uz));
-    if(Math.hypot(rx-ux*al,rz-uz*al)<PR+.14){const sg=Math.sign(al)||1;kn.set(-Math.sin(b.ba)*sg*9,-Math.cos(b.ba)*sg*9);vy=6.5;onG=false;gr=null;knockCd=.5;beep(220,.15,'sawtooth',.06);toast('쾅!')}}
+    if(Math.hypot(rx-ux*al,rz-uz*al)<PR+.14){const sg=Math.sign(al)||1;kn.set(-Math.sin(b.ba)*sg*9,-Math.cos(b.ba)*sg*9);vy=6.5;onG=false;gr=null;knockCd=.5;beep(220,.15,'sawtooth',.06);toast('Bonk!')}}
   // 자동차
   if(P.y<1.4&&wY<.6)for(const c of cars){const dx=P.x-c.g.position.x,dz=P.z-c.g.position.z,cs=Math.cos(c.g.rotation.y),sn=Math.sin(c.g.rotation.y);
-    const lx=dx*cs-dz*sn,lz=dx*sn+dz*cs;if(Math.abs(lx)<.9+PR&&Math.abs(lz)<1.9+PR)return die('폰 보며 걷다가 차에 치였다. 길에선 고개를 드세요.')}
+    const lx=dx*cs-dz*sn,lz=dx*sn+dz*cs;if(Math.abs(lx)<.9+PR&&Math.abs(lz)<1.9+PR)return die('Hit by a car while staring at the phone. Look up on the street.')}
   // 물
   const gapW=P.y-wY;
-  if(wOn&&gapW<-.25)return die('물에 빠졌다. 폰도 같이 침수.',splash);
-  if(onG&&gr&&gr.kind==='crumble'&&!crumbleSeen){crumbleSeen=true;toast('무너지는 발판! 얼른 건너가요')}
+  if(wOn&&gapW<-.25)return die('Fell in the water. The phone is soaked.',splash);
+  if(onG&&gr&&gr.kind==='crumble'&&!crumbleSeen){crumbleSeen=true;toast('Crumbling platform! Keep moving')}
   // 체크포인트 / 골
-  if(onG&&gr&&gr.cp&&gr.i>(cpIdx>=0?plats[cpIdx].i:-1)){cpIdx=plats.indexOf(gr);toast('체크포인트 저장');beep(780,.2,'triangle',.06)}
+  if(onG&&gr&&gr.cp&&gr.i>(cpIdx>=0?plats[cpIdx].i:-1)){cpIdx=plats.indexOf(gr);toast('Checkpoint saved');beep(780,.2,'triangle',.06)}
   if(onG&&gr==='roof'&&Math.hypot(P.x,P.z)<1.9)return win();
   // 애니메이션
   const sp=Math.hypot(hv.x,hv.y);walk+=sp*dt*2.2;
@@ -482,7 +482,7 @@ function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/10
   screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
   if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);rain.material.uniforms.t.value=t/1000;rain.material.uniforms.c.value.copy(cam.position)}
-  if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<30){autoQ=true;setQ(false,true);toast('렉 방지로 저화질 전환 (설정에서 변경)')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
+  if(state==='play'&&hq&&!autoQ){fpsN++;fpsT+=real;if(fpsT>6){if(fpsN/fpsT<30){autoQ=true;setQ(false,true);toast('Low quality on for smoother play')}else if(fpsT>12)autoQ=true;fpsN=0;fpsT=0}}
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
