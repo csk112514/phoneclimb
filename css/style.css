@@ -26,6 +26,14 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;border-radius:5px;backgrou
 #count{position:fixed;inset:0;display:grid;place-items:center;font:400 140px "Black Han Sans",sans-serif;color:#fff;pointer-events:none}
 #ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,8,30,.62);backdrop-filter:blur(3px);padding:16px}
 #ov[hidden]{display:none}
+#ov{overflow-y:auto;display:flex;flex-direction:column}#ov>.card{margin:auto} /* 카드가 화면보다 길면 위가 잘리지 않고 스크롤 */
+/* 낮은 화면(가로 폰): 결과·메뉴 카드를 줄이고 버튼을 한 줄로 */
+@media(max-height:500px){
+  #ov{padding:8px}.card{padding:18px 24px;border-radius:18px;max-width:640px}
+  h1{margin-bottom:14px}h2{font-size:30px;margin-bottom:8px}
+  .big{margin:8px 0 14px}.big b{font-size:40px}
+  .card .btns{flex-direction:row!important;gap:10px}.card button{width:auto;flex:1 1 130px;min-width:0;height:46px;font-size:15px}
+  .ctl{margin-bottom:10px;font-size:13px;gap:3px 12px}.sub{margin:8px 0 12px}.note{margin-top:10px}}
 .card{max-width:520px;width:100%;background:linear-gradient(160deg,#2a2160,#160f3a);border:2px solid #ffffff22;border-radius:22px;padding:clamp(32px,5vw,48px) clamp(24px,5vw,48px);box-shadow:0 20px 60px #000b;text-align:center}
 h1{font:400 clamp(36px,8vw,56px)/1.0 "Black Han Sans",sans-serif;margin:0;color:#fff;letter-spacing:.02em;white-space:nowrap;margin-bottom:32px}
 h2{font:400 40px/1.05 "Black Han Sans",sans-serif;margin:0 0 16px;color:var(--pink)}
@@ -69,6 +77,11 @@ button:active{transform:translateY(2px);filter:brightness(.92)}
 @media(orientation:portrait) and (max-height:600px){
   #tjump{width:72px;height:72px;bottom:calc(16px + env(safe-area-inset-bottom))}
   #tphone{width:62px;height:62px;right:calc(var(--side) + 21px);bottom:calc(98px + env(safe-area-inset-bottom))}}
+/* 가로 폰(낮은 화면): 폰을 조금 줄이고 점프 버튼을 낮춰 서로 겹치지 않게 */
+@media(orientation:landscape) and (max-height:500px){
+  body.touch #phone{transform:scale(.5) rotate(-3deg);right:calc(var(--side) + 72px)}
+  #tjump{width:84px;height:84px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  #tphone{width:70px;height:70px;right:calc(var(--side) + 122px);bottom:calc(23px + env(safe-area-inset-bottom))}}
 #tjump:active,#tphone:active{transform:none;filter:none}#tjump.on,#tphone.on{transform:scale(.94);background-color:rgba(255,255,255,.28)}
 #tpause{position:fixed;right:calc(var(--side) + 14px);top:12px;min-height:44px;width:48px;padding:0;background:rgba(255,255,255,.18);box-shadow:none;touch-action:none}
 body.touch #phone{bottom:auto;top:10px;transform:scale(.55) rotate(-3deg);transform-origin:top right;right:calc(var(--side) + 64px)}
