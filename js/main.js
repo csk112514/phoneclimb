@@ -29,9 +29,9 @@ let hq=!isTouch;try{const q=localStorage.getItem('smombie-q2');if(q)hq=q!=='low'
 // 고화질은 약 100만, 저화질은 약 60만 픽셀까지만 그리고, 플레이 중 느리면 resK로 더 낮춘다.
 let resK=1;
 // PC 넓은 화면 배치: [광고] [16:9 게임 화면] [광고]
-// 광고 칸은 표준 크기 160px(160×600), 1920px 이상은 300px(300×600).
+// 광고 칸은 단가가 높은 300px(300×600·300×250). 가로 1400px 미만 PC 화면만 게임이 너무 작아지지 않게 160px(160×600).
 // 게임 화면은 16:9로 고정하고, 폰은 전체화면 16:9(1536×864)일 때와 같은 자리·비율이 되도록 게임 화면 크기에 맞춰 줄인다.
-function resize(){const side=ADS&&innerWidth>=1280?(innerWidth>=1920?300:160):0,boxed=side>0&&!isTouch,R=document.documentElement.style;
+function resize(){const side=ADS&&innerWidth>=1280?(innerWidth>=1400?300:160):0,boxed=side>0&&!isTouch,R=document.documentElement.style;
   R.setProperty('--side',side+'px');for(const id of['adL','adR'])$(id).classList.toggle('on',side>0);
   let w=innerWidth-side*2,h=innerHeight;document.body.classList.toggle('boxed',boxed);
   if(boxed){const mid=w;w=Math.floor(Math.min(mid,(innerHeight-40)*16/9));h=Math.round(w*9/16);
