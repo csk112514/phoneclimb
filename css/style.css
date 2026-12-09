@@ -101,4 +101,4 @@ body.boxed #game{left:var(--gx);top:var(--gy);width:var(--gw);height:var(--gh);r
 body.boxed #warn{left:var(--gx);top:var(--gy);width:var(--gw);height:var(--gh);right:auto;bottom:auto;border-radius:14px}
 body.boxed #hud{left:calc(var(--gx) + 16px);top:calc(var(--gy) + 14px)}
 body.boxed #keys{left:calc(var(--gx) + 16px);bottom:auto;top:calc(var(--gy) + var(--gh) - 64px)}
-body.boxed #phone{left:var(--px);top:var(--py);right:auto;bottom:auto}
+body.boxed #phone{right:var(--pr);bottom:var(--pb);transform:scale(var(--pk)) rotate(-3deg);transform-origin:bottom right}
