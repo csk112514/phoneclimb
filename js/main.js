@@ -338,10 +338,7 @@ function phoneDraw(){const g=pg;
   g.fillStyle='#111';g.fillRect(BX+4,y-28-bob,2,2);
   g.fillStyle='#2b2f4a';g.fillRect(BX+6,y-19-bob,4,6);
   g.fillStyle='#101018';g.fillRect(0,0,W,TOPB);g.fillStyle='#fff';g.font='700 11px "Noto Sans KR",sans-serif';
-  const d=new Date();g.fillText(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),10,15);
   const bt=Math.min(1,P.y/topY);g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(W-34,6,22,10);g.fillStyle=bt>.25?'#7dffb0':'#ff4f6d';g.fillRect(W-32,8,Math.max(2,18*bt),6);
-  g.font='400 40px "Black Han Sans",sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(pscore,W/2,80);
-  if(state==='count'||(state==='play'&&pscore===0&&obs[0].x>BX+20)){g.font='700 13px "Noto Sans KR",sans-serif';g.fillText(isTouch?'폰 점프 버튼으로 점프':'↑ 또는 J 로 점프',W/2,320)}
   g.textAlign='left'}
 
 // ---------- 입력 ----------
