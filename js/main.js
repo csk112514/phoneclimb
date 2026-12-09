@@ -112,7 +112,7 @@ function addPlat(o){
     o.bar.position.set(o.c.x,o.c.y+o.hy+.35,o.c.z);scene.add(o.bar);o.ba=R()*6}
   if(o.cp){const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.2,8),poleM);p.position.set(o.hx-.3,1.3,0);p.castShadow=true;
     const l=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),M(0x2bd48b,{emissive:0x2bd48b,emissiveIntensity:1.5}));l.position.y=1.15;p.add(l);m.add(p);
-    const pl=new THREE.PointLight(0x2bd48b,4,6);pl.position.set(0,1.5,0);m.add(pl);o.lamp=l}
+    if(!o.noLight){const pl=new THREE.PointLight(0x2bd48b,4,6);pl.position.set(0,1.5,0);m.add(pl)}o.lamp=l}
   plats.push(o)}
 for(let i=0;i<N;i++){
   const cp=i>0&&i%14===0,last=i===N-1;
@@ -130,15 +130,33 @@ const ledgeM=M(0x4a4766,{roughness:.6});
 for(let yy=3.5;yy<topY-1;yy+=3.5){const l=new THREE.Mesh(new THREE.CylinderGeometry(TR+.14,TR+.14,.16,48,1,true),ledgeM);l.position.y=yy;l.receiveShadow=true;scene.add(l)}
 const roof=new THREE.Mesh(new THREE.CylinderGeometry(TR+.15,TR+.15,.3,48),M(0x3a3550,{map:TX.steel}));roof.position.y=topY-.15;roof.receiveShadow=true;scene.add(roof);
 const para=new THREE.Mesh(new THREE.TorusGeometry(TR+.05,.08,6,64),M(0x7dffb0,{emissive:0x7dffb0,emissiveIntensity:.6}));para.rotation.x=Math.PI/2;para.position.y=topY+.05;scene.add(para);
-const mast=new THREE.Mesh(new THREE.CylinderGeometry(.06,.12,6,8),poleM);mast.position.set(-3.5,topY+3,-2);scene.add(mast);
-const mastL=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),blinkM);mastL.position.set(-3.5,topY+6.1,-2);scene.add(mastL);
+// ---------- 무한 모드: 옥상 위로 끝없이 이어지는 좁은 탑과 발판 ----------
+// 67m 옥상 가운데에서 반지름 TR2짜리 탑이 위로 계속 이어지고, 발판도 그 둘레를 나선형으로 계속 생성된다.
+const TR2=3.6,CHK=21,RE=rng(4242);
+const upTex=calmWinTex(123);upTex.repeat.set(3,CHK/14);
+const upM=M(0xffffff,{map:upTex,emissive:0xffffff,emissiveMap:upTex,emissiveIntensity:.35,roughness:.6,metalness:.1}),upG=new THREE.CylinderGeometry(TR2,TR2,CHK,40,1,true),upLedgeG=new THREE.CylinderGeometry(TR2+.12,TR2+.12,.16,40,1,true);
+let towerTop=topY;
+function ensureTower(yNeed){while(towerTop<yNeed){const t=new THREE.Mesh(upG,upM);t.position.y=towerTop+CHK/2;t.receiveShadow=true;scene.add(t);
+  for(let k=1;k<=CHK/3.5;k++){const l=new THREE.Mesh(upLedgeG,ledgeM);l.position.y=towerTop+k*3.5;scene.add(l)}towerTop+=CHK}}
+const PADA=ang+.75,PADP=new THREE.Vector3(Math.cos(PADA)*4.8,topY,-Math.sin(PADA)*4.8);
+let eAng=ang+1.6,eY=topY,eI=N;
+function genPlat(){const i=eI++,k=i-N,cp=k>0&&k%14===0;
+  if(k){eY+=1+RE()*.4}else eY+=1.1;
+  const r=TR2+3.4+RE()*.7;if(k)eAng+=(3.9+RE()*1.1)/r;
+  let kind='box';if(!cp&&k>1){const q=RE();if(q<.2)kind='move';else if(q<.37)kind='sweep';else if(q<.54)kind='crumble'}
+  const big=cp||kind==='sweep',band=BANDS[(k/14|0)%4];
+  const c=new THREE.Vector3(Math.cos(eAng)*r,eY,-Math.sin(eAng)*r),tx=-Math.sin(eAng),tz=-Math.cos(eAng);
+  addPlat({i,c,kind,cp,noLight:true,rot:Math.atan2(-tz,tx),tx,tz,hx:big?1.6:1.15+RE()*.3,hy:.25,hz:big?1.4:1+RE()*.25,L:1.45,
+    tint:cp?0x9af5c4:kind==='move'?0x8fe9ff:kind==='crumble'?0xffffff:band[2],amp:1.1,spd:1+RE()*.6,ph:RE()*6})}
+function ensurePlats(yNeed){while(eY<yNeed)genPlat()}
+ensureTower(topY+90);ensurePlats(topY+30);
 // 충전소
-const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,.12,40),M(0x2bd48b,{emissive:0x2bd48b,emissiveIntensity:1.2}));pad.position.y=topY+.06;scene.add(pad);
-const padRing=new THREE.Mesh(new THREE.TorusGeometry(2,.05,6,48),M(0x7dffb0,{emissive:0x7dffb0,emissiveIntensity:.8}));padRing.rotation.x=Math.PI/2;padRing.position.y=topY+.2;scene.add(padRing);
-const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.7,40,32,1,true),new THREE.MeshBasicMaterial({color:0x7dffb0,transparent:true,opacity:.04,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.y=topY+20;scene.add(beam);
+const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.12,40),M(0x2bd48b,{emissive:0x2bd48b,emissiveIntensity:1.2}));pad.position.set(PADP.x,topY+.06,PADP.z);scene.add(pad);
+const padRing=new THREE.Mesh(new THREE.TorusGeometry(1.25,.05,6,48),M(0x7dffb0,{emissive:0x7dffb0,emissiveIntensity:.8}));padRing.rotation.x=Math.PI/2;padRing.position.set(PADP.x,topY+.2,PADP.z);scene.add(padRing);
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.05,12,32,1,true),new THREE.MeshBasicMaterial({color:0x7dffb0,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(PADP.x,topY+6,PADP.z);scene.add(beam);
 const boltShape=new THREE.Shape([[.1,.9],[-.45,-.05],[-.05,-.05],[-.2,-.9],[.45,.1],[.05,.1]].map(p=>new THREE.Vector2(...p)));
-const bolt=new THREE.Mesh(new THREE.ExtrudeGeometry(boltShape,{depth:.2,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:1}),M(0xffe14f,{emissive:0xffd000,emissiveIntensity:.8}));bolt.position.set(0,topY+2,0);scene.add(bolt);
-const padLight=new THREE.PointLight(0x7dffb0,12,12);padLight.position.set(0,topY+2,0);scene.add(padLight);
+const bolt=new THREE.Mesh(new THREE.ExtrudeGeometry(boltShape,{depth:.2,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:1}),M(0xffe14f,{emissive:0xffd000,emissiveIntensity:.8}));bolt.position.set(PADP.x,topY+2,PADP.z);scene.add(bolt);
+const padLight=new THREE.PointLight(0x7dffb0,12,12);padLight.position.set(PADP.x,topY+2,PADP.z);scene.add(padLight);
 $('goal').textContent=Math.round(topY);
 
 // ---------- 자동차 ----------
@@ -177,10 +195,13 @@ const PR=.3,PH=1.6,G=24,JV=9.2,SPD=6.5,FALL=9;
 const COYOTE=.12,JBUF=.15,HANG_V=3,HANG_G=.55;
 const P=new THREE.Vector3(),hv=new THREE.Vector2(),kn=new THREE.Vector2();
 let tHeld=false,vy=0,onG=false,gr=null,airTop=0,coyote=0,jbuf=0,face=0,walk=0,knockCd=0;
-let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0;
+let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0,cleared=false,endT=0;
 const keys={},joy={x:0,y:0},gp={x:0,y:0,cx:0,a:false,b:false,st:false};let tut=null,tutDone=false,crumbleSeen=false;
 try{tutDone=localStorage.getItem('smombie-tut')==='1'}catch(e){}
-const DIFF=[{sp:98,gap:190,var:120,acc:.8,max:25},{sp:120,gap:160,var:110,acc:1.5,max:45}];
+const DIFF=[{sp:98,gap:190,var:120,acc:.8,max:25,end:70,endRate:1.2,cap:210},{sp:120,gap:160,var:110,acc:1.5,max:45,end:80,endRate:1.5,cap:250}];
+// 폰 게임 공정성: 점프 한 번 체공이 약 0.7초라서, 장애물 시작~다음 장애물 시작이 속도×0.71 이상이면
+// 착지하자마자 다시 뛰어 항상 넘을 수 있다. 생성 위치(+20px)까지 더해 속도×0.8 이상 띄운다. 최고 속도는 DIFF.cap으로 제한.
+const phoneGap=sp=>sp*.8;
 
 // ---------- 오디오 ----------
 let ac=null,mg=null;
@@ -230,10 +251,10 @@ function phoneUpdate(dt){const D=DIFF[diff];
   jb-=dt;if(jb>0&&run.g){run.vy=-400;run.g=false;jb=0;beep(700,.07,'triangle',.04)}
   run.vy+=1150*dt;run.y+=run.vy*dt;if(run.y>=GY){run.y=GY;run.vy=0;run.g=true}run.t+=dt;
   if(tut&&tut.step<2)return;
-  const sp=D.sp+Math.min(pscore*D.acc,D.max)+Math.max(0,P.y)/topY*15;
+  const sp=Math.min(D.cap,D.sp+Math.min(pscore*D.acc,D.max)+Math.min(Math.max(0,P.y),topY)/topY*15+(cleared?Math.min(D.end,endT*D.endRate):0));
   for(const o of obs)o.x-=sp*dt;
   const lastO=obs[obs.length-1];
-  if(!lastO||lastO.x<W-(D.gap+Math.random()*D.var)){const t=OBS[Math.random()<(diff?.45:.3)?(diff&&Math.random()<.4?2:1):0];obs.push({x:W+20+Math.random()*30,...t})}
+  if(!lastO||lastO.x<W-Math.max(D.gap+Math.random()*D.var,phoneGap(sp)+Math.random()*40)){const t=OBS[Math.random()<(diff?.45:.3)?(diff&&Math.random()<.4?2:1):0];obs.push({x:W+20+Math.random()*30,...t})}
   if(obs.length&&obs[0].x<-40)obs.shift();
   for(const o of obs){
     if(!o.pass&&o.x+o.w<BX-7){o.pass=true;pscore++;beep(1320,.06,'sine',.04)}
@@ -268,7 +289,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyV'&&!e.repeat)setView(!fp);
   if(e.code==='KeyG'&&!e.repeat)setQ(!hq);
   if(e.code==='KeyM'&&!e.repeat){SET.snd=!SET.snd;saveSet();applyVol();toast(SET.snd?'Sound on':'Sound off')}
-  if(e.code==='KeyR'&&!e.repeat&&(state==='over'||state==='won'))start(state==='over'&&cpIdx>=0);
+  if(e.code==='KeyR'&&!e.repeat&&state==='over')start(cpIdx>=0);
   if(e.code==='KeyP'||e.code==='Escape'){if(state==='play'||state==='count')pause();else if(state==='pause')resume()}});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play')pause()});
@@ -321,7 +342,7 @@ function tutTick(dt){if(!tut)return;tut.t+=dt;
   else if(tut.step===3&&tut.t>3.5){tut=null;tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}tutShow()}}
 function start(fromCp){bgmI=0;
   ensureAudio();
-  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0}
+  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0;cleared=false;endT=0}else cleared=cpIdx>=0&&plats[cpIdx].i>=N;
   tut=!fromCp&&!tutDone?{step:0,t:0}:null;if(tut){tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}}crumbleSeen=false;
   const s=cpIdx>=0?plats[cpIdx]:null;
   if(s)P.set(s.c.x,s.c.y+s.hy,s.c.z);else{const b=plats[0];P.set(b.c.x,b.c.y+b.hy,b.c.z)}
@@ -350,25 +371,27 @@ function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down
   Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
   3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena (CC0)<br>
   Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=menu;$('b9').focus()}
-function result(won,why){
-  const h=won?Math.round(topY):Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
-  if(h>r.h){r.h=h;nb=true}if(won&&(!r.t||runT<r.t)){r.t=runT;nb=true}saveRec();
-  const share=`Heads Down (${MODE[diff]}) ${won?`Reached the rooftop charger in ${fmt(runT)}!`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
-  ov.hidden=false;card.innerHTML=`<h2${won?' style="color:#7dffb0"':''}>${won?'Fully charged!':'Game over'}</h2>${nb?'<span class="newrec">New best!</span>':''}
+function result(why){
+  const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
+  if(h>r.h){r.h=h;nb=true}saveRec();
+  const share=`Heads Down (${MODE[diff]}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
+  ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
-  <div class="btns">${!won&&cpIdx>=0?'<button id="b1">From checkpoint</button>':''}<button${!won&&cpIdx>=0?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Copy result</button><button class="alt" id="b3">Menu</button></div>`;
+  <div class="btns">${cpIdx>=0?'<button id="b1">From checkpoint</button>':''}<button${cpIdx>=0?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Copy result</button><button class="alt" id="b3">Menu</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
   $('b4').onclick=()=>{navigator.clipboard?.writeText(share).then(()=>toast('Result copied'),()=>toast('Could not copy'))}}
-function die(why,sfx){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();result(false,why)}
-function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;wY=-3;wOn=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
-function win(){state='won';tut=null;tutShow();beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);result(true,'Made it to the rooftop charger without looking up once.')}
+function die(why,sfx){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();result(why)}
+function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;cleared=false;endT=0;wY=-3;wOn=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
+// 옥상 충전 패드: 클리어 시간을 기록하고 무한 모드로 이어 간다
+function charge(){cleared=true;endT=0;const r=rec[diff];if(!r.t||runT<r.t)r.t=runT;saveRec();
+  beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);toast(`Fully charged in ${fmt(runT)}! Keep climbing`)}
 
 // ---------- 차오르는 물 ----------
 const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
-  uniforms:{t:{value:0},camP:{value:new THREE.Vector3()}},
+  uniforms:{t:{value:0},camP:{value:new THREE.Vector3()},rr:{value:6.3}},
   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float t;uniform vec3 camP;varying vec3 vW;
+  fragmentShader:`uniform float t;uniform float rr;uniform vec3 camP;varying vec3 vW;
   // 물결 높이 h(p)의 기울기를 미분식으로 바로 계산 (예전: h를 4번 계산해 차분 → sin 20번, 지금: cos 5번)
   vec2 dh(vec2 p){float c1=cos(p.x*.35+t*1.3)*.175,c2=cos(p.y*.42-t*1.1)*.21,c3=cos((p.x+p.y)*.9+t*2.1)*.225,c4=cos((p.x-p.y)*1.7-t*2.7)*.204,c5=cos(p.x*3.1+p.y*2.3+t*3.3)*.05;
     return vec2(c1+c3+c4+c5*3.1,c2+c3-c4+c5*2.3);}
@@ -376,7 +399,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.Shader
   vec3 v=normalize(camP-vW);float fr=pow(1.-max(dot(n,v),0.),3.);
   vec3 c=mix(vec3(.01,.06,.16),vec3(.03,.3,.55),.45+.3*n.x)+vec3(.45,.28,.75)*fr*.45;
   float sp=pow(max(dot(reflect(-v,n),normalize(vec3(-.55,.42,-.7))),0.),80.);c+=vec3(1.,.95,.85)*sp*.6;
-  float r=length(p);c+=vec3(.8,.95,1.)*smoothstep(.5,0.,abs(r-6.3-sin(t*2.+atan(p.y,p.x)*6.)*.15))*.6;
+  float r=length(p);c+=vec3(.8,.95,1.)*smoothstep(.5,0.,abs(r-rr-sin(t*2.+atan(p.y,p.x)*6.)*.15))*.6;
   float d=length(camP-vW);c=mix(c,vec3(.17,.12,.34),1.-exp(-d*.0085));
   gl_FragColor=vec4(c,.86);
   #include <tonemapping_fragment>
@@ -385,20 +408,21 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.Shader
 water.rotation.x=-Math.PI/2;scene.add(water);
 const foam=new THREE.Mesh(new THREE.RingGeometry(TR,TR+.5,48),new THREE.MeshBasicMaterial({color:0xcff6ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));foam.rotation.x=-Math.PI/2;scene.add(foam);
 let wY=-3,wDelay=0,wT=0,wOn=false;
-const WRATE=[.42,.58],LEAD=[11,8];let shake=0,rumble=null,rg=null;
+const WRATE=[.42,.58],LEAD=[11,8],WEND=[.75,.92],WRAMP=60;let shake=0,rumble=null,rg=null; // 무한 모드: WRAMP초에 걸쳐 WEND(m/s)까지 빨라짐
 const bubG=new THREE.SphereGeometry(.12,8,6),bubM=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.8}),bubs=[];
 function initRumble(){if(!ac||rumble)return;const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   rumble=ac.createBufferSource();rumble.buffer=n;rumble.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;rg=ac.createGain();rg.gain.value=0;rumble.connect(f).connect(rg).connect(mg);rumble.start()}
 function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.04;wDelay=2;wT=0;wOn=false;initRumble()}
 function updateWater(dt){
-  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;const lag=Math.max(0,P.y-wY-LEAD[diff]);wT+=dt;wY+=(WRATE[diff]*Math.min(1,.3+wT/10*.7)+lag*.3)*dt}}
+  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;const lag=Math.max(0,P.y-wY-LEAD[diff]);wT+=dt;const base=WRATE[diff]*Math.min(1,.3+wT/10*.7),endR=cleared?(WEND[diff]-WRATE[diff])*Math.min(1,endT/WRAMP):0;wY+=(base+endR+lag*.3)*dt}}
+  if(state==='play'&&cleared)endT+=dt;
   const gpw=P.y-wY,near=state==='play'&&wOn?Math.max(0,Math.min(1,(6-gpw)/6)):0;
   shake=near>.5&&SET.shake?(near-.5)*.5:0;
   if(rg)rg.gain.setTargetAtTime(state==='play'?.03+near*.35:0,ac.currentTime,.1);
   if(state==='play'&&near>0&&Math.random()<near*.6&&bubs.length<40){const b=new THREE.Mesh(bubG,bubM);const a=Math.random()*6.28,r=.5+Math.random()*3;
     b.position.set(P.x+Math.cos(a)*r,wY,P.z+Math.sin(a)*r);b.userData={v:2+Math.random()*3,l:.6+Math.random()*.4};scene.add(b);bubs.push(b)}
   for(let i=bubs.length-1;i>=0;i--){const b=bubs[i],u=b.userData;u.v-=9*dt;b.position.y+=u.v*dt;u.l-=dt;if(u.l<=0){scene.remove(b);bubs.splice(i,1)}}
-  const wv=wY+Math.sin(clock*1.3)*.08;water.position.y=wv;water.visible=wOn;foam.position.y=wv+.02;foam.visible=wOn&&wv<topY;foam.scale.setScalar(1+Math.sin(clock*2)*.03)}
+  const wv=wY+Math.sin(clock*1.3)*.08;water.position.y=wv;water.visible=wOn;foam.position.y=wv+.02;foam.visible=wOn;foam.scale.setScalar((wv<topY?1:TR2/TR)*(1+Math.sin(clock*2)*.03));water.material.uniforms.rr.value=wv<topY?TR+.3:TR2+.3}
 
 // ---------- 물리 ----------
 function boxHit(b,prevY){
@@ -420,7 +444,7 @@ function updateWorld(dt){
       if(b.ct>.8){b.gone=true;b.fy=0;if(gr===b){onG=false;gr=null}beep(150,.25,'square',.04)}}}
   const carsOn=wY<.6;
   for(const c of cars){c.g.visible=carsOn;c.a+=c.s*dt/ (c.r/18);c.g.position.set(Math.cos(c.a)*c.r,0,Math.sin(c.a)*c.r);c.g.rotation.y=-c.a+(c.s>0?Math.PI:0)}
-  bolt.rotation.y+=dt*1.5;bolt.position.y=topY+2+Math.sin(clock*2)*.2}
+  bolt.rotation.y+=dt*1.5;bolt.position.y=topY+2+Math.sin(clock*2)*.2;bolt.visible=beam.visible=!cleared}
 function updatePlayer(dt){
   if(onG&&gr&&gr.kind==='move'){P.x+=gr.d.x;P.z+=gr.d.z}
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x+gp.x,iz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y-gp.y;
@@ -436,7 +460,8 @@ function updatePlayer(dt){
     if(P.y<=0){P.y=0;vy=0;onG=true;gr=null}
     for(const b of plats)if(Math.abs(b.c.y-P.y)<3)boxHit(b,prevY);
     const d=Math.hypot(P.x,P.z);
-    if(d<TR+PR&&P.y<topY&&P.y+PH>0){if(prevY>=topY-.06&&d<TR+.15){P.y=topY;vy=0;onG=true;gr='roof'}else{const q=(TR+PR)/(d||1);P.x*=q;P.z*=q}}}
+    if(d<TR+PR&&P.y<topY&&P.y+PH>0){if(prevY>=topY-.06&&d<TR+.15){P.y=topY;vy=0;onG=true;gr='roof'}else{const q=(TR+PR)/(d||1);P.x*=q;P.z*=q}}
+    else if(P.y+PH>topY&&d<TR2+PR){const q=(TR2+PR)/(d||1);P.x*=q;P.z*=q}}
   if(!onG)airTop=Math.max(airTop,P.y);
   else{if(!wasG&&airTop-P.y>FALL)return die(`Fell ${Math.round(airTop-P.y)}m. The screen is cracked too.`);if(!wasG&&airTop-P.y>.8)beep(110,.07,'sine',.06);airTop=P.y}
   $('warn').style.opacity=!onG&&airTop-P.y>FALL*.55?Math.min(1,(airTop-P.y)/FALL):0;
@@ -453,7 +478,7 @@ function updatePlayer(dt){
   if(onG&&gr&&gr.kind==='crumble'&&!crumbleSeen){crumbleSeen=true;toast('Crumbling platform! Keep moving')}
   // 체크포인트 / 골
   if(onG&&gr&&gr.cp&&gr.i>(cpIdx>=0?plats[cpIdx].i:-1)){cpIdx=plats.indexOf(gr);toast('Checkpoint saved');beep(780,.2,'triangle',.06)}
-  if(onG&&gr==='roof'&&Math.hypot(P.x,P.z)<1.9)return win();
+  if(!cleared&&((onG&&gr==='roof'&&Math.hypot(P.x-PADP.x,P.z-PADP.z)<1.3)||P.y>topY+2))charge();
   // 애니메이션
   const sp=Math.hypot(hv.x,hv.y);walk+=sp*dt*2.2;
   let df=face-hero.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));hero.rotation.y+=df*Math.min(1,12*dt)}
@@ -467,8 +492,8 @@ function updateCam(dt,snap){
   if(fp){cam.position.set(P.x,P.y+1.55,P.z);const cp=Math.cos(fpPitch);look.set(P.x-Math.sin(yaw)*cp,P.y+1.55+Math.sin(fpPitch),P.z-Math.cos(yaw)*cp);cam.lookAt(look);camPos.copy(cam.position);return}
   if(clock-lastManual>1.6&&state==='play'){let d=autoYaw()-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,1.6*dt)}
   const dist=7.5;let vx=Math.sin(yaw)*dist,vz=Math.cos(yaw)*dist,t=1;
-  const a=vx*vx+vz*vz,b=2*(P.x*vx+P.z*vz),c=P.x*P.x+P.z*P.z-(TR+.4)**2,disc=b*b-4*a*c;
-  if(P.y+camH<topY+.5&&disc>0){const t1=(-b-Math.sqrt(disc))/(2*a);if(t1>0&&t1<1)t=Math.max(.15,t1*.95)}
+  const up=P.y>topY-.2,a=vx*vx+vz*vz,b=2*(P.x*vx+P.z*vz),c=P.x*P.x+P.z*P.z-((up?TR2:TR)+.4)**2,disc=b*b-4*a*c;
+  if((up||P.y+camH<topY+.5)&&disc>0){const t1=(-b-Math.sqrt(disc))/(2*a);if(t1>0&&t1<1)t=Math.max(.15,t1*.95)}
   const tgt=new THREE.Vector3(P.x+vx*t,P.y+camH*(.5+t*.5),P.z+vz*t);
   if(snap)camPos.copy(tgt);else camPos.lerp(tgt,Math.min(1,10*dt));
   cam.position.copy(camPos);if(shake)cam.position.add(new THREE.Vector3((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake));look.set(P.x,P.y+1.2,P.z);cam.lookAt(look)}
@@ -484,7 +509,7 @@ function lowerResolution(){hq=false;rain.visible=false;resize();const qb=$('qbtn
 function step(dt){pollPad();
   if(state==='menu'){clock+=dt;yaw+=dt*.15;updateWorld(dt)}
   if(state==='count'){cd-=dt;if(cd<=0)state='play'}
-  if(state==='play'){clock+=dt;runT+=dt;updateWorld(dt);updatePlayer(dt);if(state==='play')maxH=Math.max(maxH,P.y);if(state==='play'){phoneUpdate(dt);tutTick(dt)}}
+  if(state==='play'){clock+=dt;runT+=dt;if(P.y>topY-20){ensureTower(P.y+90);ensurePlats(P.y+35)}updateWorld(dt);updatePlayer(dt);if(state==='play')maxH=Math.max(maxH,P.y);if(state==='play'){phoneUpdate(dt);tutTick(dt)}}
   updateWater(dt);animHero(dt,Math.hypot(hv.x,hv.y),onG||state!=='play',vy);updateCam(dt,state==='count'&&cd>2.9)}
 function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/1000);last=t;acc+=real;let n=0;
   while(acc>=STEP&&n<8){step(STEP);acc-=STEP;n++}if(n>=8)acc=0;
@@ -497,8 +522,9 @@ function loop(t){requestAnimationFrame(loop);const real=Math.min(.25,(t-last)/10
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
-  $('mfill').style.height=Math.min(100,P.y/topY*100)+'%';$('mw').style.height=wOn?Math.max(0,Math.min(100,wY/topY*100))+'%':'0%';
-  if(cpIdx>=0){$('mcp').hidden=false;$('mcp').style.bottom=plats[cpIdx].c.y/topY*100+'%'}else $('mcp').hidden=true;
+  const MS=cleared?Math.max(topY,P.y+25):topY;$('goal').parentElement.style.visibility=cleared?'hidden':'';
+  $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
+  if(cpIdx>=0){$('mcp').hidden=false;$('mcp').style.bottom=Math.min(100,plats[cpIdx].c.y/MS*100)+'%'}else $('mcp').hidden=true;
   renderer.render(scene,cam)}
 window.__ready=true;$('load').remove();
 requestAnimationFrame(loop);
