@@ -21,6 +21,7 @@ By [Quaternius](https://quaternius.com), licensed [Creative Commons Zero (CC0 1.
 | Used for | Files | Source |
 |---|---|---|
 | Tower wall AC units | `assets/models/props/air-conditioner.glb` | Air Conditioner, via [Poly Pizza](https://poly.pizza/m/0MdE89Ijtt) |
+| Water fall sound | `assets/sfx/splash.wav` | "ocean splash" by Thimras, CC0, [OpenGameArt](https://opengameart.org/content/ocean-splash) (trimmed to 1.3 s, mono) |
 
 ## Engine: three.js r160 (MIT)
 

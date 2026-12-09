@@ -231,7 +231,7 @@ const phoneGap=sp=>sp*.8;
 
 // ---------- 오디오 ----------
 let ac=null,mg=null;
-function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.connect(ac.destination)}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();applyVol()}
+function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.connect(ac.destination)}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();loadSplash();applyVol()}
 function applyVol(){if(mg)mg.gain.value=SET.snd?SET.vol:0}
 function beep(f,d,type='square',v=.05){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(mg);o.start();o.stop(ac.currentTime+d)}
 // ---------- 배경음악 (Web Audio 시퀀서, 128BPM, 8마디 루프) ----------
@@ -239,7 +239,11 @@ let bgmOut=null,drumBus=null,musBus=null,noiseB=null,bgmNext=0,bgmI=0;const BPM=
 const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BR=[45,41,36,43],mf=n=>440*2**((n-69)/12);
 const LEADP=[0,-1,1,2,-1,1,0,-1,2,-1,1,-1,3,2,1,-1],LEADP2=[3,-1,2,-1,1,2,-1,0,1,-1,2,-1,3,-1,2,1];
 // 물에 빠지는 소리 "풍덩": 짧은 물 튀는 소리 + 낮고 둥근 "풍"(음이 아래에서 위로 휘는 저음) + 가라앉으며 올라오는 보글보글 거품.
-function splash(){if(!ac)return;const t=ac.currentTime+.01,R=ac.sampleRate;
+// "첨벙": 실제 물 튀는 녹음(CC0, assets/sfx/splash.wav)을 작게 튼다. 파일을 못 불러오면 아래 합성음으로 대신한다.
+let splashBuf=null,splashReq=false;
+function loadSplash(){if(splashReq||!ac)return;splashReq=true;fetch('assets/sfx/splash.wav').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(b=>splashBuf=b).catch(()=>{})}
+function splash(){if(!ac)return;if(!splashBuf)return splashSynth();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=splashBuf;g.gain.value=.25;s.connect(g).connect(mg);s.start()}
+function splashSynth(){const t=ac.currentTime+.01,R=ac.sampleRate;
   const tone=(at,f0,f1,dur,v,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+dur*.6);
     g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g).connect(mg);o.start(at);o.stop(at+dur+.02)};
   // 물 튀는 짧은 소리 (첫 순간)
