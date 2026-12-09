@@ -27,9 +27,21 @@ jobs:
           mkdir _site
           cp -r index.html .nojekyll css js fonts vendor assets _site/ 2>/dev/null || true
           cp CREDITS.md _site/ 2>/dev/null || true
+      - name: 새 버전이 바로 보이도록 파일 주소에 버전 붙이기
+        run: |
+          V=${GITHUB_SHA::7}
+          sed -i "s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#; s#src=\"js/main.js\"#src=\"js/main.js?v=$V\"#" _site/index.html
+          sed -i "s#from '\./\([a-z]*\)\.js'#from './\1.js?v=$V'#g" _site/js/*.js
+          grep -c "?v=$V" _site/index.html _site/js/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # 배포 단계가 GitHub 쪽 일시 오류로 가끔 실패해서, 실패하면 30초 뒤 한 번 더 시도한다.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
