@@ -238,17 +238,18 @@ function beep(f,d,type='square',v=.05){if(!ac)return;const o=ac.createOscillator
 let bgmOut=null,drumBus=null,musBus=null,noiseB=null,bgmNext=0,bgmI=0;const BPM=128,S16=60/BPM/4;
 const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BR=[45,41,36,43],mf=n=>440*2**((n-69)/12);
 const LEADP=[0,-1,1,2,-1,1,0,-1,2,-1,1,-1,3,2,1,-1],LEADP2=[3,-1,2,-1,1,2,-1,0,1,-1,2,-1,3,-1,2,1];
-// 물에 빠지는 소리: 쿵 하는 저음 대신 "철퍼덕" 물보라(거친 알갱이 노이즈) + 뒤따르는 작은 물방울 소리. 전보다 훨씬 작게.
-function splash(){if(!ac)return;const t=ac.currentTime+.01,R=ac.sampleRate,L=R*.8|0,b=ac.createBuffer(1,L,R),d=b.getChannelData(0);
-  // 알갱이 노이즈: 4ms마다 세기가 들쑥날쑥한 물보라, 처음 30ms는 세게 철퍽
-  let gr=1;for(let i=0;i<L;i++){const x=i/R;if(i%(R*.004|0)===0)gr=Math.random()<.35?Math.random():.15+Math.random()*.25;
-    const env=x<.03?x/.03:Math.exp(-(x-.03)*5.5);d[i]=(Math.random()*2-1)*env*(x<.06?1:gr)}
-  const s=ac.createBufferSource();s.buffer=b;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(1800,t);bp.frequency.exponentialRampToValueAtTime(700,t+.6);
-  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=250;const g=ac.createGain();g.gain.value=.22;s.connect(bp).connect(hp).connect(g).connect(mg);s.start(t);
-  // 물방울: 짧게 음이 올라가는 '똑' 소리 몇 개
-  for(let i=0;i<6;i++){const bt=t+.12+i*.08+Math.random()*.06,bo=ac.createOscillator(),bg=ac.createGain(),f0=900+Math.random()*900;bo.type='sine';
-    bo.frequency.setValueAtTime(f0,bt);bo.frequency.exponentialRampToValueAtTime(f0*1.8,bt+.03);bg.gain.setValueAtTime(.035*(1-i/7),bt);bg.gain.exponentialRampToValueAtTime(.0001,bt+.04);
-    bo.connect(bg).connect(mg);bo.start(bt);bo.stop(bt+.05)}}
+// 물에 빠지는 소리 "풍덩": 짧은 물 튀는 소리 + 낮고 둥근 "풍"(음이 아래에서 위로 휘는 저음) + 가라앉으며 올라오는 보글보글 거품.
+function splash(){if(!ac)return;const t=ac.currentTime+.01,R=ac.sampleRate;
+  const tone=(at,f0,f1,dur,v,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+dur*.6);
+    g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g).connect(mg);o.start(at);o.stop(at+dur+.02)};
+  // 물 튀는 짧은 소리 (첫 순간)
+  const L=R*.35|0,b=ac.createBuffer(1,L,R),d=b.getChannelData(0);for(let i=0;i<L;i++){const x=i/R;d[i]=(Math.random()*2-1)*(x<.01?x/.01:Math.exp(-(x-.01)*14))}
+  const n=ac.createBufferSource();n.buffer=b;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(2500,t);lp.frequency.exponentialRampToValueAtTime(400,t+.3);
+  const ng=ac.createGain();ng.gain.value=.07;n.connect(lp).connect(ng).connect(mg);n.start(t);
+  // "풍": 몸이 물을 가르며 생기는 큰 공기 주머니 소리, 낮은 음에서 위로 휜다
+  tone(t+.02,90,240,.32,.12);tone(t+.02,180,480,.22,.03,'triangle');
+  // "덩" 뒤 보글보글: 크고 낮은 거품부터 작은 거품으로
+  for(let i=0;i<7;i++){const bt=t+.2+i*.07+Math.random()*.04,f0=260+i*60+Math.random()*80;tone(bt,f0,f0*1.9,.06,.05*(1-i/8))}}
 function bgmInit(){bgmOut=ac.createGain();bgmOut.gain.value=.16;bgmOut.connect(mg);drumBus=ac.createGain();drumBus.connect(bgmOut);musBus=ac.createGain();musBus.gain.value=1;musBus.connect(bgmOut);
   const L=ac.sampleRate*.6|0,b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.random()*2-1;noiseB=b}
 function vo(t,f,d,type,v,cut,bus=musBus){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;let n=o;
