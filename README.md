@@ -13,10 +13,11 @@ index.html            화면 뼈대(HUD, 메뉴, 폰)
 css/style.css         화면 스타일
 css/fonts.css         글꼴 등록
 js/main.js            게임 본체 (렌더링, 물리, 폰 미니게임, 오디오)
-js/assets.js          3D 모델(glTF) 불러오기
+js/assets.js          3D 모델(glTF) 불러오기, 재채색 도구
+js/hero.js            주인공 모델과 애니메이션
 fonts/                직접 호스팅하는 글꼴 (한글 2,350자 서브셋)
 vendor/three/         three.js r160 와 GLTFLoader (직접 호스팅)
-assets/models/        CC0 3D 모델 (Kenney)
+assets/models/        CC0 3D 모델 (Kenney: 캐릭터, 발판, 건물, 차)
 CREDITS.md            사용한 에셋과 라이선스
 ```
 
