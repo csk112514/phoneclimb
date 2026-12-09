@@ -7,12 +7,13 @@ Credit is not required under CC0, but it is given here with thanks. The platform
 
 | Used for | Files | Source |
 |---|---|---|
+| Player | `assets/models/arena/character-soldier.glb` | Mini Arena (Kenney, Tony Schär), [Starter Kit Basic Scene](https://github.com/KenneyNL/Starter-Kit-Basic-Scene) |
 | Platforms | `assets/models/platformer/platform*.glb` | Platformer Kit, [Starter Kit 3D Platformer](https://github.com/KenneyNL/Starter-Kit-3D-Platformer) |
 | Street buildings | `assets/models/city/*.glb` | City Kit, [Starter Kit City Builder](https://github.com/KenneyNL/Starter-Kit-City-Builder) |
 | Cars | `assets/models/racing/*.glb` | Racing Kit, [Starter Kit Racing](https://github.com/KenneyNL/Starter-Kit-Racing) |
 | Skyline | `assets/models/skyline/skyscraper-*.glb` | City Kit (Commercial), via [Poly Pizza](https://poly.pizza/u/Kenney) (links in `assets/models/skyline/License.txt`) |
 
-Platform tops are repainted lighter and tinted per section. The skyscrapers get night colors and glowing windows at runtime, and are merged per material so the whole skyline draws in a few calls.
+At runtime the soldier is recolored into a hoodie, jeans and sneakers and its helmet crest is removed (`dressHero` in `js/assets.js`). Platform tops are repainted lighter and tinted per section. The skyscrapers get night colors and glowing windows at runtime, and are merged per material so the whole skyline draws in a few calls.
 
 ## 3D models: Quaternius (CC0 1.0)
 
@@ -20,10 +21,7 @@ By [Quaternius](https://quaternius.com), licensed [Creative Commons Zero (CC0 1.
 
 | Used for | Files | Source |
 |---|---|---|
-| Player | `assets/models/quaternius/hoodie-character.glb` | Hoodie Character from the Ultimate Modular Men pack, via [Poly Pizza](https://poly.pizza/m/gKLBoRsyKe) |
 | Tower wall AC units | `assets/models/props/air-conditioner.glb` | Air Conditioner, via [Poly Pizza](https://poly.pizza/m/0MdE89Ijtt) |
-
-The character file keeps only the Idle, Walk and Run animations and its vertex data is quantized (glTF-Transform), to load faster on phones. At runtime the clothes are recolored (orange hoodie, blue shorts, white sneakers), the head is bent down and both arms are posed to hold the phone (`js/hero.js`).
 
 ## Engine: three.js r160 (MIT)
 

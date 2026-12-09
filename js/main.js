@@ -17,11 +17,12 @@ const ADS=false; // 광고 코드를 붙일 때 true로 바꾸면 PC 넓은 화�
 
 // ---------- 렌더러 / 씬 / 화질 ----------
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+// 톤매핑을 끄고(ACES는 색을 빼서 뿌옇게 보임) 안개를 옅게 해서 또렷한 색감으로
+renderer.toneMapping=THREE.NoToneMapping;
+renderer.shadowMap.type=THREE.PCFShadowMap;
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-const FOGC=new THREE.Color(0x2c1f58);scene.fog=new THREE.FogExp2(FOGC,.014);
+const FOGC=new THREE.Color(0x2c1f58);scene.fog=new THREE.FogExp2(FOGC,.006);
 const cam=new THREE.PerspectiveCamera(62,1,.1,600);
 let hq=!isTouch;try{const q=localStorage.getItem('smombie-q2');if(q)hq=q!=='low'}catch(e){}
 function resize(){const side=ADS&&innerWidth>=1280?Math.min(300,(innerWidth-960)/2|0):0;
@@ -29,10 +30,10 @@ function resize(){const side=ADS&&innerWidth>=1280?Math.min(300,(innerWidth-960)
   const w=innerWidth-side*2,h=innerHeight,pr=hq?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.25);
   renderer.setPixelRatio(pr);renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const o=$('orient');if(o&&state==='menu')o.hidden=!(isTouch&&innerHeight>innerWidth)}
 addEventListener('resize',resize);
-scene.add(new THREE.HemisphereLight(0x8f9cff,0x2a1530,.9));
-const moon=new THREE.DirectionalLight(0xd8dcff,1.6);moon.position.set(25,40,15);scene.add(moon,moon.target);
+scene.add(new THREE.HemisphereLight(0x8f9cff,0x2a1530,.7));
+const moon=new THREE.DirectionalLight(0xd8dcff,2);moon.position.set(25,40,15);scene.add(moon,moon.target);
 moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:90});moon.shadow.bias=-.0006;moon.shadow.normalBias=.03;
-const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.5,...o});
 const CT=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);return[c,g]};
 
@@ -410,7 +411,7 @@ function settings(back){
 function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down</b> · an original web game<br>
   Engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
   Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
-  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Ultimate Modular Men, Air Conditioner (CC0)<br>
+  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Racing Kit, Mini Arena, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Air Conditioner (CC0)<br>
   Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=menu;$('b9').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
