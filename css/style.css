@@ -96,3 +96,9 @@ body.touch #keys{display:none}
 /* 폰 게임 충돌: 폰 테두리를 빨갛게 */
 #phone.crashed{background:linear-gradient(145deg,#6a1420,#2a070c);box-shadow:0 0 0 5px #ff2a3f inset,0 18px 50px #000a,0 0 90px 10px #ff2a3fcc;animation:pred .35s ease-in-out infinite alternate}
 @keyframes pred{to{box-shadow:0 0 0 5px #ff6070 inset,0 18px 50px #000a,0 0 130px 24px #ff2a3fee}}
+/* PC 넓은 화면: 16:9 게임 상자 + 오른쪽 바깥 폰 (main.js resize가 --gx 등을 정함) */
+body.boxed #game{left:var(--gx);top:var(--gy);width:var(--gw);height:var(--gh);right:auto;bottom:auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #0009}
+body.boxed #warn{left:var(--gx);top:var(--gy);width:var(--gw);height:var(--gh);right:auto;bottom:auto;border-radius:14px}
+body.boxed #hud{left:calc(var(--gx) + 16px);top:calc(var(--gy) + 14px)}
+body.boxed #keys{left:calc(var(--gx) + 16px);bottom:auto;top:calc(var(--gy) + var(--gh) - 64px)}
+body.boxed #phone{left:var(--px);top:var(--py);right:auto;bottom:auto}
