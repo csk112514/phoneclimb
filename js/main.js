@@ -495,20 +495,19 @@ function charge(){cleared=true;endT=0;const r=rec[diff];if(!r.t||runT<r.t)r.t=ru
   beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);toast(`Fully charged in ${fmt(runT)}! Keep climbing`)}
 
 // ---------- 차오르는 물 ----------
-const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
-  uniforms:{t:{value:0},camP:{value:new THREE.Vector3()},rr:{value:6.3}},
+// 가벼운 물: 불투명(뒤에 잠긴 물체를 덮어 그리기·섞기 비용이 없음), 물결 cos 5번 → 2번,
+// atan 넣은 출렁이는 테두리는 빼고(거품 링 메시가 이미 있음) 반사광은 거듭제곱 몇 번으로 싸게.
+const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.ShaderMaterial({
+  uniforms:{t:{value:0},camP:{value:new THREE.Vector3()}},
   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float t;uniform float rr;uniform vec3 camP;varying vec3 vW;
-  // 물결 높이 h(p)의 기울기를 미분식으로 바로 계산 (예전: h를 4번 계산해 차분 → sin 20번, 지금: cos 5번)
-  vec2 dh(vec2 p){float c1=cos(p.x*.35+t*1.3)*.175,c2=cos(p.y*.42-t*1.1)*.21,c3=cos((p.x+p.y)*.9+t*2.1)*.225,c4=cos((p.x-p.y)*1.7-t*2.7)*.204,c5=cos(p.x*3.1+p.y*2.3+t*3.3)*.05;
-    return vec2(c1+c3+c4+c5*3.1,c2+c3-c4+c5*2.3);}
-  void main(){vec2 p=vW.xz;vec2 g=dh(p)*.12;vec3 n=normalize(vec3(-g.x,.22,-g.y));
-  vec3 v=normalize(camP-vW);float fr=pow(1.-max(dot(n,v),0.),3.);
-  vec3 c=mix(vec3(.01,.06,.16),vec3(.03,.3,.55),.45+.3*n.x)+vec3(.45,.28,.75)*fr*.45;
-  float sp=pow(max(dot(reflect(-v,n),normalize(vec3(-.55,.42,-.7))),0.),80.);c+=vec3(1.,.95,.85)*sp*.6;
-  float r=length(p);c+=vec3(.8,.95,1.)*smoothstep(.5,0.,abs(r-rr-sin(t*2.+atan(p.y,p.x)*6.)*.15))*.6;
-  float d=length(camP-vW);c=mix(c,vec3(.17,.12,.34),1.-exp(-d*.0085));
-  gl_FragColor=vec4(c,.86);
+  fragmentShader:`uniform float t;uniform vec3 camP;varying vec3 vW;
+  void main(){vec2 p=vW.xz;float a=cos((p.x+p.y)*.9+t*2.1),b=cos((p.x-p.y)*1.7-t*2.7);
+  vec3 n=normalize(vec3(-(a+b)*.03,.22,-(a-b)*.03));
+  vec3 d=camP-vW;float dl=length(d);vec3 v=d/dl;float f=1.-max(dot(n,v),0.);
+  vec3 c=mix(vec3(.01,.06,.16),vec3(.03,.3,.55),.45+.3*n.x)+vec3(.45,.28,.75)*(f*f*f*.45);
+  float s=max(dot(reflect(-v,n),vec3(-.6,.46,-.65)),0.);s*=s;s*=s;s*=s;s*=s;s*=s;s*=s;c+=vec3(1.,.95,.85)*s*.6;
+  c=mix(c,vec3(.17,.12,.34),1.-exp(-dl*.0085));
+  gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   }`}));
@@ -519,7 +518,9 @@ let wY=-3,wDelay=0,wT=0,wOn=false;
 // 처음 10초는 천천히 출발, 이후 W0에서 매초 WACC씩 빨라져 WCAP에서 멈춤. 충전 뒤에는 WRAMP초에 걸쳐 상한이 WEND까지 올라감.
 // 최적 등반 속도는 약 1.5m/s라서 WEND(보통 1.1)보다 충분히 빠르다.
 const W0=[.5,.66],WACC=[.004,.005],WCAP=[.8,.95],WEND=[.95,1.1],WRAMP=60;let shake=0,rumble=null,rg=null;
-const bubG=new THREE.SphereGeometry(.12,8,6),bubM=new THREE.MeshBasicMaterial({color:0xdff8ff,transparent:true,opacity:.8}),bubs=[];
+// 물방울: 메시 40개(드로우콜 40번) 대신 인스턴스 메시 하나로 한 번에 그린다
+const bubG=new THREE.SphereGeometry(.12,6,4),bubM=new THREE.MeshBasicMaterial({color:0xdff8ff}),BUBN=24,bubI=new THREE.InstancedMesh(bubG,bubM,BUBN),bubs=[],bubMx=new THREE.Matrix4();
+bubI.count=0;bubI.frustumCulled=false;scene.add(bubI);
 function initRumble(){if(!ac||rumble)return;const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   rumble=ac.createBufferSource();rumble.buffer=n;rumble.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;rg=ac.createGain();rg.gain.value=0;rumble.connect(f).connect(rg).connect(mg);rumble.start()}
 function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.04;wDelay=2;wT=0;wOn=false;initRumble()}
@@ -529,10 +530,11 @@ function updateWater(dt){
   const gpw=P.y-wY,near=state==='play'&&wOn?Math.max(0,Math.min(1,(6-gpw)/6)):0;
   shake=near>.5&&SET.shake?(near-.5)*.5:0;
   if(rg)rg.gain.setTargetAtTime(state==='play'?.03+near*.35:0,ac.currentTime,.1);
-  if(state==='play'&&near>0&&Math.random()<near*.6&&bubs.length<40){const b=new THREE.Mesh(bubG,bubM);const a=Math.random()*6.28,r=.5+Math.random()*3;
-    b.position.set(P.x+Math.cos(a)*r,wY,P.z+Math.sin(a)*r);b.userData={v:2+Math.random()*3,l:.6+Math.random()*.4};scene.add(b);bubs.push(b)}
-  for(let i=bubs.length-1;i>=0;i--){const b=bubs[i],u=b.userData;u.v-=9*dt;b.position.y+=u.v*dt;u.l-=dt;if(u.l<=0){scene.remove(b);bubs.splice(i,1)}}
-  const wv=wY+Math.sin(clock*1.3)*.08;water.position.y=wv;water.visible=wOn;foam.position.y=wv+.02;foam.visible=wOn;foam.scale.setScalar((wv<topY?1:TR2/TR)*(1+Math.sin(clock*2)*.03));water.material.uniforms.rr.value=wv<topY?TR+.3:TR2+.3}
+  if(state==='play'&&near>0&&Math.random()<near*.6&&bubs.length<BUBN){const a=Math.random()*6.28,r=.5+Math.random()*3;
+    bubs.push({x:P.x+Math.cos(a)*r,y:wY,z:P.z+Math.sin(a)*r,v:2+Math.random()*3,l:.6+Math.random()*.4})}
+  for(let i=bubs.length-1;i>=0;i--){const u=bubs[i];u.v-=9*dt;u.y+=u.v*dt;u.l-=dt;if(u.l<=0)bubs.splice(i,1)}
+  for(let i=0;i<bubs.length;i++)bubI.setMatrixAt(i,bubMx.makeTranslation(bubs[i].x,bubs[i].y,bubs[i].z));bubI.count=bubs.length;bubI.instanceMatrix.needsUpdate=true;
+  const wv=wY+Math.sin(clock*1.3)*.08;water.position.y=wv;water.visible=wOn;foam.position.y=wv+.02;foam.visible=wOn;foam.scale.setScalar((wv<topY?1:TR2/TR)*(1+Math.sin(clock*2)*.03));}
 
 // ---------- 물리 ----------
 function boxHit(b,prevY){
@@ -618,8 +620,8 @@ let lite=0;
 function liteStep(){lite++;if(lite===1){farCity.forEach(m=>m.visible=false)}}
 function lowerResolution(){hq=false;resK=1;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
 // 렉 방지: 물·거품·물방울처럼 게임 중에 처음 나타나는 것들의 셰이더를 로딩 중에 미리 컴파일
-{const warm=[water,foam],was=warm.map(o=>o.visible),bub=new THREE.Mesh(bubG,bubM);scene.add(bub);warm.forEach(o=>o.visible=true);
-  renderer.compile(scene,cam);warm.forEach((o,i)=>o.visible=was[i]);scene.remove(bub)}
+{const warm=[water,foam],was=warm.map(o=>o.visible);bubI.count=1;warm.forEach(o=>o.visible=true);
+  renderer.compile(scene,cam);warm.forEach((o,i)=>o.visible=was[i]);bubI.count=0}
 function step(dt){pollPad();
   if(state==='menu'){clock+=dt;yaw+=dt*.15;updateWorld(dt)}
   if(state==='count'){cd-=dt*2.5;if(cd<=0)state='play'} // 3-2-1을 2.5배 빠르게 (숫자 하나에 0.4초)
