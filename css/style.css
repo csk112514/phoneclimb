@@ -104,3 +104,11 @@ body.boxed #warn{left:var(--gx);top:var(--gy);width:var(--gw);height:var(--gh);r
 body.boxed #hud{left:calc(var(--gx) + 16px);top:calc(var(--gy) + 14px)}
 body.boxed #keys{left:calc(var(--gx) + 16px);bottom:auto;top:calc(var(--gy) + var(--gh) - 64px)}
 body.boxed #phone{right:var(--pr);bottom:var(--pb);transform:scale(var(--pk)) rotate(-3deg);transform-origin:bottom right}
+/* 메뉴: 세로 버튼 묶음, 난이도 설명, 도움말 소제목 */
+.card .btns.col{flex-direction:column!important;align-items:center;gap:12px}
+.card .btns.col button{flex:none;width:min(260px,100%);height:auto;min-height:56px;padding:8px 12px}
+.card button small{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:2px}
+button.hard{background:#ff4f4f}
+button.ghost{background:transparent;border:2px solid #ffffff55;color:#fff}
+.card h3{font:700 13px "Noto Sans KR",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:4px 0 8px}
+@media(max-height:500px){.card .btns.col{flex-direction:column!important;gap:8px}.card .btns.col button{min-height:44px;padding:4px 12px}}
