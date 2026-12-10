@@ -37,7 +37,11 @@ function resize(){const side=ADS&&innerWidth>=1280?(innerWidth>=1920?300:160):0,
   if(boxed){const mid=w;w=Math.floor(Math.min(mid,(innerHeight-40)*16/9));h=Math.round(w*9/16);
     const gx=side+Math.floor((mid-w)/2),gy=Math.floor((innerHeight-h)/2),k=Math.min(1,h/864);
     for(const[n,v]of[['gx',gx],['gy',gy],['gw',w],['gh',h],['pr',innerWidth-gx-w+Math.round(36*k)],['pb',innerHeight-gy-h+Math.round(32*k)]])R.setProperty('--'+n,v+'px');R.setProperty('--pk',k)}
-  const pr=Math.max(.5,Math.min(devicePixelRatio,hq?2:1.25,Math.sqrt((hq?1e6:6e5)/(w*h)))*resK);
+  // 폰은 화면(CSS 픽셀)이 작아서 픽셀 비율을 올려도 그릴 픽셀 수가 적다. 그래서 저화질도 90만 픽셀·1.75배까지 허용하고,
+  // 느려져도 화면 1픽셀=1픽셀(배율 1) 아래로는 내리지 않는다. 예전엔 0.77배까지 내려가서 폰에서 많이 흐릿했다.
+  // 바닥값: 폰처럼 작은 화면은 1.25배(예전 최대값)까지는 지킨다. 큰 PC 화면은 1배.
+  const floor=Math.min(devicePixelRatio,Math.max(1,Math.min(1.25,Math.sqrt(6e5/(w*h)))));
+  const pr=Math.max(floor,Math.min(devicePixelRatio,hq?2:1.75,Math.sqrt((hq?1.2e6:9e5)/(w*h)))*resK);
   renderer.setPixelRatio(pr);renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const o=$('orient');if(o&&state==='menu')o.hidden=!(isTouch&&innerHeight>innerWidth)}
 addEventListener('resize',resize);
 scene.add(new THREE.HemisphereLight(0x8f9cff,0x2a1530,.7));
@@ -45,7 +49,10 @@ const moon=new THREE.DirectionalLight(0xd8dcff,2);moon.position.set(25,40,15);sc
 moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:90});moon.shadow.bias=-.0006;moon.shadow.normalBias=.03;
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.5,...o});
 const CT=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
-const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);return[c,g]};
+// 한 번만 그려 두는 캔버스는 CPU 캔버스로 만든다(willReadFrequently). 안드로이드 크롬·삼성 인터넷은 앱을 잠깐 내렸다 오면
+// GPU 캔버스 내용을 지워 버려서, 타워·발판 텍스처와 폰 게임 하늘이 까맣게 나오던 버그가 있었다.
+const ctx2d=c=>c.getContext('2d',{willReadFrequently:true});
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=ctx2d(c);g.scale(2,2);return[c,g]};
 
 // ---------- 하늘 ----------
 const sky=new THREE.Mesh(new THREE.SphereGeometry(500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
@@ -84,6 +91,7 @@ function neonTex(txt,col,w=256,h=96){const[c,g]=cv(w,h);g.fillStyle='#120a22';g.
   g.shadowBlur=0;g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,w,h);return CT(c)}
 const NEONC=['#ff4fd8','#4fe3ff','#ffd23f','#7dffb0','#ff6a4f','#b88cff'];
 const blinkM=M(0xff2030,{emissive:0xff2030,emissiveIntensity:1});
+let farCity=[];
 // 정적인 모델 여러 개를 재질별로 한 덩어리로 합쳐서 드로우콜을 줄이는 도구
 function batcher(){const parts=new Map(),mt=new THREE.Matrix4();
   return{add(root,holder,keyOf,makeMat){root.updateMatrixWorld(true);holder.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh)return;const key=keyOf(o.material.name);
@@ -91,7 +99,7 @@ function batcher(){const parts=new Map(),mt=new THREE.Matrix4();
       if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()]);
       g.applyMatrix4(mt.multiplyMatrices(holder.matrixWorld,o.matrixWorld));
       if(!parts.has(key))parts.set(key,{mat:makeMat(o.material),geos:[]});parts.get(key).geos.push(g)})},
-    flush(cast=false){for(const{mat,geos}of parts.values()){const m=new THREE.Mesh(mergeGeometries(geos),mat);m.matrixAutoUpdate=false;m.castShadow=cast;m.receiveShadow=cast;scene.add(m);geos.forEach(g=>g.dispose())}parts.clear()}}}
+    flush(cast=false){const out=[];for(const{mat,geos}of parts.values()){const m=new THREE.Mesh(mergeGeometries(geos),mat);m.matrixAutoUpdate=false;m.castShadow=cast;m.receiveShadow=cast;scene.add(m);out.push(m);geos.forEach(g=>g.dispose())}parts.clear();return out}}}
 // 먼 도시: Kenney City Kit (Commercial) 고층빌딩. 같은 재질끼리 한 덩어리로 합쳐서 드로우콜을 10개 안쪽으로 줄인다.
 {const kinds=[MD.sA,MD.sB,MD.sC,MD.sD,MD.sE,MD.sF,MD.sG].map(g=>{g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g.scene),sz=bb.getSize(new THREE.Vector3());let tri=0;g.scene.traverse(o=>{if(o.isMesh)tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return{g,bb,sz,tri,asp:sz.y/Math.max(sz.x,sz.z)}});
   const WIN=[[0xffcf73,.95],[0x9fd8ff,.8],[0x2a2f48,.25]];
@@ -109,7 +117,7 @@ function batcher(){const parts=new Map(),mt=new THREE.Matrix4();
     if(RV()<.45){const bl=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),blinkM);bl.position.y=H+.4;top.add(bl)}
     if(RV()<.4&&r<90){const sn=SIGNS[i%SIGNS.length],col=NEONC[i%NEONC.length],tx=neonTex(sn,col),sm=M(0xffffff,{map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.35});
       const sg=new THREE.Mesh(new THREE.PlaneGeometry(w*.8,w*.3),sm);sg.position.set(0,Math.max(w*.3,H*(.2+RV()*.25)),k.bb.max.z*s+.08);top.add(sg)}}
-  B.flush()}
+  farCity=B.flush()}
 // 도로변 상가 (Kenney City Kit)
 {const kinds=[MD.bA,MD.bB,MD.bC,MD.bD,MD.bG],mats=new Map();
   for(let i=0;i<22;i++){const a=i/22*Math.PI*2+.07,r=28+(i%2)*1.5,src=kinds[(i*7+3)%kinds.length],b=cloneStatic(src),s=6.2;
@@ -285,7 +293,7 @@ const tcg=PS>1?Object.assign(document.createElement('canvas'),{width:W,height:H}
 if(tcg){screenTex.image=tcg.canvas;screenTex.needsUpdate=true}
 const INK='#2b2050';
 // 배경(하늘·해·먼 빌딩)은 한 번만 그려 두고 매 프레임 복사만 한다
-const mkLayer=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w*PS;c.height=h*PS;const x=c.getContext('2d');x.scale(PS,PS);fn(x);return c};
+const mkLayer=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w*PS;c.height=h*PS;const x=ctx2d(c);x.scale(PS,PS);fn(x);return c};
 const SKY=mkLayer(W,GY,x=>{const gr=x.createLinearGradient(0,0,0,GY);gr.addColorStop(0,'#6cc4ff');gr.addColorStop(1,'#d4f0ff');x.fillStyle=gr;x.fillRect(0,0,W,GY);
   x.fillStyle='#fff6c9';x.beginPath();x.arc(150,92,22,0,7);x.fill();x.fillStyle='#ffe27a';x.beginPath();x.arc(150,92,16,0,7);x.fill()});
 const SKYL=mkLayer(240,90,x=>{let px=0;const hs=[46,70,38,58,84,50,64,40,76,54];
@@ -601,9 +609,13 @@ function updateCam(dt,snap){
   cam.position.copy(camPos);if(shake)cam.position.add(new THREE.Vector3((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake));look.set(P.x,P.y+1.2,P.z);cam.lookAt(look)}
 
 // ---------- 루프 ----------
-let last=performance.now(),autoQ=false,fpsN=0,fpsT=0;const STEP=1/60;
+let last=performance.now(),autoQ=false,fpsN=0,fpsT=0,fpsGood=0;const STEP=1/60;
 setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bindMenu();resize();
 // 렉 방지: 플레이 중 자동 화질 낮춤은 해상도와 비만 줄임. 그림자를 끄면 모든 셰이더를 다시 컴파일해서 한동안 멈추기 때문
+// 느린 기기: 해상도보다 눈에 덜 띄는 것부터 줄인다. 1단계 먼 고층빌딩 숨김(삼각형·드로우콜 절약),
+// 2단계 손에 든 3D 폰 화면 텍스처를 한 프레임 걸러 갱신. 그래도 느리면 그때 해상도를 낮춘다(바닥값 아래로는 안 감).
+let lite=0;
+function liteStep(){lite++;if(lite===1){farCity.forEach(m=>m.visible=false)}}
 function lowerResolution(){hq=false;resK=1;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
 // 렉 방지: 물·거품·물방울처럼 게임 중에 처음 나타나는 것들의 셰이더를 로딩 중에 미리 컴파일
 {const warm=[water,foam],was=warm.map(o=>o.visible),bub=new THREE.Mesh(bubG,bubM);scene.add(bub);warm.forEach(o=>o.visible=true);
@@ -637,12 +649,14 @@ function loop(t){requestAnimationFrame(loop);const t0=performance.now();const re
   const n=Math.max(1,Math.ceil(real/STEP-1e-6)),sdt=real/n;for(let i=0;i<n;i++)step(sdt);
   $('count').textContent=state==='count'?Math.ceil(cd):'';
   hero.position.copy(P);heroLight.position.set(P.x+(cam.position.x-P.x)*.35,P.y+3.2,P.z+(cam.position.z-P.z)*.35);blob.position.set(P.x,shadowY()+.02,P.z);blob.material.opacity=Math.max(.1,.45-(P.y-blob.position.y)*.03);
-  if(!(PERF&&PERF.off[4]))screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
+  if(!(PERF&&PERF.off[4])&&(lite<2||(fpsN&1)))screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
   if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);}
-  // 플레이 중 2초마다 fps를 보고, 50 아래면 해상도를 15%씩 낮춘다. 더 낮출 수 없으면 저화질로.
-  if(state==='play'&&!autoQ){fpsN++;fpsT+=real;if(fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
-    if(fps<50){if(resK>.6){resK*=.85;resize()}else if(hq){lowerResolution();toast('Low quality on for smoother play')}else autoQ=true}}}
+  // 동적 해상도: 플레이 중 2초마다 fps를 보고, 48 아래면 해상도를 15%씩 낮춘다(더 낮출 수 없으면 저화질로).
+  // 여유가 있으면(57 이상이 6초 이어지면) 다시 10%씩 올려서, 잠깐 버벅인 뒤에도 계속 흐릿하게 남지 않게 한다.
+  if(state==='play'){fpsN++;fpsT+=real;if(fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
+    if(fps<48){fpsGood=0;if(autoQ){}else if(lite<2){liteStep()}else if(resK>.6){resK*=.85;resize()}else if(hq){lowerResolution();toast('Low quality on for smoother play')}else autoQ=true}
+    else if(fps>57&&resK<1&&++fpsGood>=3){fpsGood=0;autoQ=false;resK=Math.min(1,resK*1.1);resize()}}}
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);

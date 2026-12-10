@@ -80,7 +80,7 @@ export function dressHero(root) {
   if (!tex) return;
   const img = tex.image, cv = document.createElement('canvas');
   cv.width = img.width; cv.height = img.height;
-  const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+  const g = cv.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0);
   const px = g.getImageData(0, 0, cv.width, cv.height).data;
   const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .7, emissive: 0x3a2a1c});
   root.traverse(o => {
@@ -140,7 +140,8 @@ export function repaintSwatch(gltfs, rects, cache = {}) {
     if (!cache.tex) {
       const img = src.image, cv = document.createElement('canvas');
       cv.width = img.width; cv.height = img.height;
-      const g = cv.getContext('2d');
+      // CPU 캔버스: GPU 캔버스는 모바일에서 앱 전환 뒤 내용이 지워져 발판이 까맣게 된다
+      const g = cv.getContext('2d', {willReadFrequently: true});
       g.drawImage(img, 0, 0);
       for (const [u0, v0, u1, v1, col] of rects) { g.fillStyle = col; g.fillRect(u0 * cv.width, v0 * cv.height, (u1 - u0) * cv.width, (v1 - v0) * cv.height); }
       const t = new THREE.CanvasTexture(cv);
