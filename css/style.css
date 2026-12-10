@@ -112,3 +112,7 @@ button.hard{background:#ff4f4f}
 button.ghost{background:transparent;border:2px solid #ffffff55;color:#fff}
 .card h3{font:700 13px "Noto Sans KR",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:4px 0 8px}
 @media(max-height:500px){.card .btns.col{flex-direction:column!important;gap:8px}.card .btns.col button{min-height:44px;padding:4px 12px}}
+/* PC 작은 일시정지 버튼: 게임 화면 오른쪽 위 */
+#pbtn{position:fixed;right:calc(var(--side) + 12px);top:12px;width:34px;height:34px;min-height:0;padding:0;border-radius:9px;font:700 13px/34px system-ui,sans-serif;letter-spacing:-1px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none;opacity:.75;z-index:5}
+#pbtn:hover{opacity:1;background:rgba(255,255,255,.28)}
+body.boxed #pbtn{right:calc(100vw - var(--gx) - var(--gw) + 12px);top:calc(var(--gy) + 12px)}

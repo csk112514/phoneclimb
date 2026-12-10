@@ -415,6 +415,7 @@ for(const k in JBTN){const b=JBTN[k];
       if(p.armed&&jDist(p.armed,e.clientX,e.clientY)<.6){p.on=p.armed;p.armed=false;JBTN[p.on].classList.add('on');if(p.on==='jump')tHeld=true}}});
   const end=e=>{const p=jPtr.get(e.pointerId);if(!p)return;jPtr.delete(e.pointerId);if(p.on)jOff(p.on)};
   b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}
+$('pbtn').addEventListener('click',e=>{e.preventDefault();e.currentTarget.blur();if(state==='play'||state==='count')pause()});
 $('tpause').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play'||state==='count')pause()});
 document.body.classList.toggle('touch',isTouch);
 // 게임패드
@@ -488,16 +489,37 @@ function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down
   Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
   3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Mini Arena, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Air Conditioner (CC0)<br>
   Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=help;$('b9').focus()}
+// ---------- 결과 공유: 게임 장면 스크린샷 + 기록 + 사이트 링크 ----------
+const SITE='https://csk112514.github.io/phoneclimb/';
+function shareImage(h,label){renderer.render(scene,cam); // 그린 직후에 읽어야 빈 화면이 아니다
+  const src=renderer.domElement,W=1200,H=675,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const k=Math.max(W/src.width,H/src.height);x.drawImage(src,(W-src.width*k)/2,(H-src.height*k)/2,src.width*k,src.height*k);
+  const g=x.createLinearGradient(0,H-230,0,H);g.addColorStop(0,'#0a081e00');g.addColorStop(1,'#0a081ee6');x.fillStyle=g;x.fillRect(0,H-230,W,230);
+  x.fillStyle='#fff';x.font='64px "Black Han Sans",sans-serif';x.fillText('Heads Down',48,H-110);
+  x.font='700 34px "Noto Sans KR",sans-serif';x.fillStyle='#7dffb0';x.fillText(label,48,H-58);
+  x.font='26px "Noto Sans KR",sans-serif';x.fillStyle='#ffffffb0';x.textAlign='right';x.fillText(SITE.replace('https://',''),W-48,H-58);
+  x.font='72px "Black Han Sans",sans-serif';x.fillStyle='#fff';x.fillText(h+'m',W-48,H-110);
+  return new Promise(r=>c.toBlob(r,'image/png'))}
+async function shareResult(h,label,text,back){const blob=await shareImage(h,label),file=new File([blob],'heads-down.png',{type:'image/png'});
+  // 폰처럼 이미지 공유가 되는 곳은 바로 공유 창을 띄운다
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});return}catch(e){if(e.name==='AbortError')return}}
+  // 안 되면 스크린샷과 링크를 보여 주고 복사/저장 버튼을 준다
+  const url=URL.createObjectURL(blob);card.innerHTML=`<h2>Share</h2><img src="${url}" alt="Result screenshot" style="width:100%;border-radius:12px;margin:0 0 12px">
+  <input id="slink" readonly value="${SITE}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#0c0a24;color:#fff;font:15px monospace;margin:0 0 16px">
+  <div class="btns"><button id="s1">Copy link</button><button class="alt" id="s2">Save image</button><button class="alt" id="s3">Back</button></div>`;
+  $('s1').onclick=()=>{navigator.clipboard?.writeText(text+' '+SITE).then(()=>toast('Link copied'),()=>{$('slink').select();toast('Press Ctrl+C to copy')})};
+  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.png';l.click()};
+  $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
   if(h>r.h){r.h=h;nb=true}saveRec();
   const share=`Heads Down (${MODE[diff]}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
   ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
-  <div class="btns">${cpIdx>=0?'<button id="b1">From checkpoint</button>':''}<button${cpIdx>=0?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Copy result</button><button class="alt" id="b3">Menu</button></div>`;
+  <div class="btns">${cpIdx>=0?'<button id="b1">From checkpoint</button>':''}<button${cpIdx>=0?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Share</button><button class="alt" id="b3">Menu</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
-  $('b4').onclick=()=>{navigator.clipboard?.writeText(share).then(()=>toast('Result copied'),()=>toast('Could not copy'))}}
+  const label=`${MODE[diff]} · ${cleared?'Charged up':'Climbed'} · ${fmt(runT)}`;$('b4').onclick=()=>shareResult(h,label,share,()=>result(why))}
 function die(why,sfx,delay=0){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();
   clearTimeout(dieT);if(delay)dieT=setTimeout(()=>{if(state==='over')result(why)},delay);else result(why)}
 function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;cleared=false;endT=0;wY=-3;wOn=false;wShow=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
@@ -672,7 +694,7 @@ function loop(t){requestAnimationFrame(loop);const t0=performance.now();const re
     if(fps<48){fpsGood=0;if(autoQ){}else if(lite<2){liteStep()}else if(resK>.6){resK*=.85;resize()}else if(hq){lowerResolution();toast('Low quality on for smoother play')}else autoQ=true}
     else if(fps>57&&resK<1&&++fpsGood>=3){fpsGood=0;autoQ=false;resK=Math.min(1,resK*1.1);resize()}}}
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
-  $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
+  $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));$('pbtn').hidden=isTouch||!(state==='play'||state==='count');
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
   const MS=cleared?Math.max(topY,P.y+25):topY;$('goal').parentElement.style.visibility=cleared?'hidden':'';
   $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn||wShow?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
