@@ -232,7 +232,7 @@ let tHeld=false,vy=0,onG=false,gr=null,airTop=0,coyote=0,jbuf=0,face=0,walk=0,kn
 let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0,cleared=false,endT=0;
 const keys={},joy={x:0,y:0},gp={x:0,y:0,cx:0,a:false,b:false,st:false};let tut=null,tutDone=false,crumbleSeen=false;
 try{tutDone=localStorage.getItem('smombie-tut')==='1'}catch(e){}
-const DIFF=[{sp:98,gap:190,var:120,acc:.8,max:25,end:70,endRate:1.2,cap:210},{sp:120,gap:160,var:110,acc:1.5,max:45,end:80,endRate:1.5,cap:250}];
+const DIFF=[{sp:98,gap:190,var:120,acc:.8,max:25,end:70,endRate:1.2,cap:210},{sp:120,gap:160,var:110,acc:1.5,max:45,end:80,endRate:1.5,cap:250},{sp:120,gap:160,var:110,acc:1.5,max:45,end:80,endRate:1.5,cap:250}]; // 어려움: 폰 게임은 보통과 같고 물만 빠름
 // 폰 게임 공정성: 점프 한 번 체공이 약 0.7초라서, 장애물 시작~다음 장애물 시작이 속도×0.71 이상이면
 // 착지하자마자 다시 뛰어 항상 넘을 수 있다. 생성 위치(+20px)까지 더해 속도×0.8 이상 띄운다. 최고 속도는 DIFF.cap으로 제한.
 const phoneGap=sp=>sp*.8;
@@ -428,15 +428,25 @@ function pollPad(){const list=navigator.getGamepads?[...navigator.getGamepads()]
 // ---------- 화면 전환 ----------
 const ov=$('ov'),card=$('card'),MENU=card.innerHTML;
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
-let rec=[{h:0,t:0},{h:0,t:0}];
-try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r)&&r.length===2)rec=r;const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
+let rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];
+try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r))r.slice(0,3).forEach((x,i)=>{if(x&&typeof x.h==='number')rec[i]=x});const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
 const saveRec=()=>{try{localStorage.setItem('smombie-rec',JSON.stringify(rec))}catch(e){}};
-const MODE=['Easy','Normal'];
-function showBest(){const t=rec.map((r,i)=>r.h?`${MODE[i]} best ${r.h}m${r.t?` · cleared ${fmt(r.t)}`:''}`:'').filter(Boolean);$('best').textContent=t.length?t.join('  |  '):'Start your first climb.'}
+const MODE=['Easy','Normal','Hard'];
+function showBest(){const t=rec.map((r,i)=>r.h?`${MODE[i]} best ${r.h}m${r.t?` · cleared ${fmt(r.t)}`:''}`:'').filter(Boolean);return t.length?t.join('<br>'):'Start your first climb.'}
 const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
 const CTL_T=[['Left circle','Drag to walk'],['Jump button','Jump'],['Phone jump button','Phone game jump (or tap the phone)'],['Empty screen','Drag to rotate camera']];
 const CTL_W=[['⚠','Water keeps rising from below. Touch it and the game is over'],['⚠','Falling more than 9m, getting hit by a car, or losing the phone game ends the run'],['⚠','Cracked orange platforms collapse soon after you step on them']];
-function bindMenu(){card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)})}
+function bindMenu(){$('m_start').onclick=pickDiff;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
+// 시작 → 난이도 선택
+function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><button class="alt" data-diff="0">Easy<small>Slow water, gentle phone game</small></button>
+  <button data-diff="1">Normal<small>The standard climb</small></button><button class="hard" data-diff="2">Hard<small>Fast water. Keep jumping</small></button></div>
+  <p class="note">${showBest()}</p><div class="btns"><button class="ghost" id="b9">Back</button></div>`;
+  card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)});$('b9').onclick=menu;card.querySelector(`[data-diff="${diff}"]`).focus()}
+// 도움말: 컨셉 + 조작 (터치 기기면 터치 조작, 아니면 키보드)
+function help(){const rows=L=>L.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
+  card.innerHTML=`<h2>How to play</h2><p class="sub">You can't look up from your phone, but the city is flooding. Climb the spiral tower to the rooftop charger before the water catches you, and keep the runner on your phone alive at the same time.</p>
+  <h3>${isTouch?'Touch':'Keyboard'}</h3><div class="ctl">${rows(isTouch?CTL_T:CTL_K)}</div><div class="ctl">${rows(CTL_W)}</div>
+  <div class="btns"><button id="b9">Back</button><button class="alt" id="b8">Credits</button></div>`;$('b9').onclick=menu;$('b8').onclick=credits;$('b9').focus()}
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.opacity=0,1400)}
 function resetCrumble(){for(const b of plats)if(b.kind==='crumble'){b.gone=false;b.ct=0;b.fy=0;b.mesh.visible=true;b.mesh.position.copy(b.base)}}
 const TUT_K=[['Walk with W A S D','Movement follows the camera'],['Press Space to jump!','Hop up to the next platform'],['Press ↑ or J to make the kid in your phone jump','You can also click the phone'],['The water is rising. Climb!','Keep an eye on the phone game too']];
@@ -476,7 +486,7 @@ function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down
   Engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
   Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
   3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Mini Arena, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Air Conditioner (CC0)<br>
-  Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=menu;$('b9').focus()}
+  Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=help;$('b9').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
   if(h>r.h){r.h=h;nb=true}saveRec();
@@ -489,7 +499,7 @@ function result(why){
   $('b4').onclick=()=>{navigator.clipboard?.writeText(share).then(()=>toast('Result copied'),()=>toast('Could not copy'))}}
 function die(why,sfx,delay=0){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();
   clearTimeout(dieT);if(delay)dieT=setTimeout(()=>{if(state==='over')result(why)},delay);else result(why)}
-function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;cleared=false;endT=0;wY=-3;wOn=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
+function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;cleared=false;endT=0;wY=-3;wOn=false;wShow=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
 // 옥상 충전 패드: 클리어 시간을 기록하고 무한 모드로 이어 간다
 function charge(){cleared=true;endT=0;const r=rec[diff];if(!r.t||runT<r.t)r.t=runT;saveRec();
   beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);toast(`Fully charged in ${fmt(runT)}! Keep climbing`)}
@@ -513,19 +523,20 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),new THREE.Shader
   }`}));
 water.rotation.x=-Math.PI/2;scene.add(water);
 const foam=new THREE.Mesh(new THREE.RingGeometry(TR,TR+.5,48),new THREE.MeshBasicMaterial({color:0xcff6ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));foam.rotation.x=-Math.PI/2;scene.add(foam);
-let wY=-3,wDelay=0,wT=0,wOn=false;
+let wY=-3,wDelay=0,wT=0,wOn=false,wShow=false; // wShow: 아직 안 올라와도 그려 둠 (체크포인트 시작)
 // 물은 플레이어와 상관없이 정해진 속도 곡선대로 올라간다 (m/s).
 // 처음 10초는 천천히 출발, 이후 W0에서 매초 WACC씩 빨라져 WCAP에서 멈춤. 충전 뒤에는 WRAMP초에 걸쳐 상한이 WEND까지 올라감.
 // 최적 등반 속도는 약 1.5m/s라서 WEND(보통 1.1)보다 충분히 빠르다.
-const W0=[.5,.66],WACC=[.004,.005],WCAP=[.8,.95],WEND=[.95,1.1],WRAMP=60;let shake=0,rumble=null,rg=null;
+// 어려움: 출발 지연 1초, 처음부터 거의 최고 속도(WR0)로 올라와 쉬지 않고 계속 뛰어야 한다.
+const W0=[.5,.66,1.1],WACC=[.004,.005,.005],WCAP=[.8,.95,1.25],WEND=[.95,1.1,1.35],WR0=[.3,.3,.75],WDLY=[2,2,1],WRAMP=60;let shake=0,rumble=null,rg=null;
 // 물방울: 메시 40개(드로우콜 40번) 대신 인스턴스 메시 하나로 한 번에 그린다
 const bubG=new THREE.SphereGeometry(.12,6,4),bubM=new THREE.MeshBasicMaterial({color:0xdff8ff}),BUBN=24,bubI=new THREE.InstancedMesh(bubG,bubM,BUBN),bubs=[],bubMx=new THREE.Matrix4();
 bubI.count=0;bubI.frustumCulled=false;scene.add(bubI);
 function initRumble(){if(!ac||rumble)return;const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   rumble=ac.createBufferSource();rumble.buffer=n;rumble.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;rg=ac.createGain();rg.gain.value=0;rumble.connect(f).connect(rg).connect(mg);rumble.start()}
-function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.04;wDelay=2;wT=0;wOn=false;initRumble()}
+function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.04;wDelay=WDLY[diff];wT=0;wOn=false;wShow=cpIdx>=0;initRumble()}
 function updateWater(dt){
-  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const cap=WCAP[diff]+(cleared?(WEND[diff]-WCAP[diff])*Math.min(1,endT/WRAMP):0);wY+=Math.min(cap,W0[diff]*Math.min(1,.3+wT/10*.7)+WACC[diff]*wT)*dt}}
+  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const cap=WCAP[diff]+(cleared?(WEND[diff]-WCAP[diff])*Math.min(1,endT/WRAMP):0);wY+=Math.min(cap,W0[diff]*Math.min(1,WR0[diff]+wT/10*(1-WR0[diff]))+WACC[diff]*wT)*dt}}
   if(state==='play'&&cleared)endT+=dt;
   const gpw=P.y-wY,near=state==='play'&&wOn?Math.max(0,Math.min(1,(6-gpw)/6)):0;
   shake=near>.5&&SET.shake?(near-.5)*.5:0;
@@ -534,7 +545,7 @@ function updateWater(dt){
     bubs.push({x:P.x+Math.cos(a)*r,y:wY,z:P.z+Math.sin(a)*r,v:2+Math.random()*3,l:.6+Math.random()*.4})}
   for(let i=bubs.length-1;i>=0;i--){const u=bubs[i];u.v-=9*dt;u.y+=u.v*dt;u.l-=dt;if(u.l<=0)bubs.splice(i,1)}
   for(let i=0;i<bubs.length;i++)bubI.setMatrixAt(i,bubMx.makeTranslation(bubs[i].x,bubs[i].y,bubs[i].z));bubI.count=bubs.length;bubI.instanceMatrix.needsUpdate=true;
-  const wv=wY+Math.sin(clock*1.3)*.08;water.position.y=wv;water.visible=wOn;foam.position.y=wv+.02;foam.visible=wOn;foam.scale.setScalar((wv<topY?1:TR2/TR)*(1+Math.sin(clock*2)*.03));}
+  const wv=wY+Math.sin(clock*1.3)*.08;water.position.y=wv;water.visible=wOn||wShow;foam.position.y=wv+.02;foam.visible=wOn||wShow;foam.scale.setScalar((wv<topY?1:TR2/TR)*(1+Math.sin(clock*2)*.03));}
 
 // ---------- 물리 ----------
 function boxHit(b,prevY){
@@ -663,7 +674,7 @@ function loop(t){requestAnimationFrame(loop);const t0=performance.now();const re
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));
   $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
   const MS=cleared?Math.max(topY,P.y+25):topY;$('goal').parentElement.style.visibility=cleared?'hidden':'';
-  $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
+  $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn||wShow?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
   if(cpIdx>=0){$('mcp').hidden=false;$('mcp').style.bottom=Math.min(100,plats[cpIdx].c.y/MS*100)+'%'}else $('mcp').hidden=true;
   renderer.render(scene,cam);perfTick(real,performance.now()-t0)}
 window.__ready=true;$('load').remove();
