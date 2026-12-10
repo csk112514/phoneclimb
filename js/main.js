@@ -426,7 +426,8 @@ function pollPad(){const list=navigator.getGamepads?[...navigator.getGamepads()]
   gp.a=a;gp.b=b;gp.st=st}
 
 // ---------- 화면 전환 ----------
-const ov=$('ov'),card=$('card'),MENU=card.innerHTML;
+// 메뉴는 JS가 직접 그린다: 브라우저가 예전 index.html을 캐시해 두어도 새 메뉴가 깨지지 않게
+const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_set">Settings</button><button class="alt" id="m_help">Help</button></div>';card.innerHTML=MENU;
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 let rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r))r.slice(0,3).forEach((x,i)=>{if(x&&typeof x.h==='number')rec[i]=x});const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
