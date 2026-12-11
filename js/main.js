@@ -77,14 +77,21 @@ function calmWinTex(seed){const r=rng(seed),[c,g]=cv(128,256);
   return CT(c,1)}
 
 // ---------- 지면 / 도로 / 가로등 / 도시 ----------
-const ground=new THREE.Mesh(new THREE.CircleGeometry(260,48),M(0x1a1828,{roughness:.55}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const road=new THREE.Mesh(new THREE.RingGeometry(16,20.5,72),M(0x0d0d16,{roughness:.35,metalness:.2}));road.rotation.x=-Math.PI/2;road.position.y=.01;road.receiveShadow=true;scene.add(road);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(180,48),M(0x1a1828,{roughness:.55}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.RingGeometry(14,17.5,72),M(0x0d0d16,{roughness:.35,metalness:.2}));road.rotation.x=-Math.PI/2;road.position.y=.01;road.receiveShadow=true;scene.add(road);
 const dashM=M(0xffe28a,{emissive:0xffcc55,emissiveIntensity:.5});
-for(let i=0;i<40;i++){const a=i/40*Math.PI*2,d=new THREE.Mesh(new THREE.PlaneGeometry(.25,1.2),dashM);d.rotation.x=-Math.PI/2;d.rotation.z=-a;d.position.set(Math.cos(a)*18.25,.02,Math.sin(a)*18.25);scene.add(d)}
+for(let i=0;i<40;i++){const a=i/40*Math.PI*2,d=new THREE.Mesh(new THREE.PlaneGeometry(.25,1.2),dashM);d.rotation.x=-Math.PI/2;d.rotation.z=-a;d.position.set(Math.cos(a)*15.75,.02,Math.sin(a)*15.75);scene.add(d)}
 const poleM=M(0x3a3d4c,{metalness:.6,roughness:.4}),lampM=M(0xffe7b0,{emissive:0xffd890,emissiveIntensity:1});
 for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.2,g=new THREE.Group(),p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.11,5,8),poleM);p.position.y=2.5;
   const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.08),poleM);arm.position.set(-.55,4.95,0);const l=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.25),lampM);l.position.set(-1.05,4.88,0);
-  g.add(p,arm,l);g.position.set(Math.cos(a)*21.2,0,Math.sin(a)*21.2);g.rotation.y=-a;scene.add(g)}
+  g.add(p,arm,l);g.position.set(Math.cos(a)*18.2,0,Math.sin(a)*18.2);g.rotation.y=-a;scene.add(g)}
+// 놀이 영역 경계: 탑 둘레 반지름 PLAY_R 안에서만 걸을 수 있게 낮은 난간을 두른다 (맵이 너무 넓어서 헤매지 않도록)
+const PLAY_R=13.2;
+{const railM=M(0x7dffb0,{emissive:0x2bd48b,emissiveIntensity:.7,roughness:.4}),postM=M(0x3a3d4c,{metalness:.5,roughness:.5}),pg=new THREE.CylinderGeometry(.06,.06,.9,6);
+  for(const h of[.45,.88]){const r=new THREE.Mesh(new THREE.TorusGeometry(PLAY_R+.25,.045,6,120),railM);r.rotation.x=Math.PI/2;r.position.y=h;scene.add(r)}
+  const posts=new THREE.InstancedMesh(pg,postM,48),o=new THREE.Object3D();
+  for(let i=0;i<48;i++){const a=i/48*Math.PI*2;o.position.set(Math.cos(a)*(PLAY_R+.25),.45,Math.sin(a)*(PLAY_R+.25));o.updateMatrix();posts.setMatrixAt(i,o.matrix)}
+  scene.add(posts)}
 const SIGNS=['KARAOKE','PC CAFE','CHICKEN','24H','MART','CAFE','COMICS','NOODLES','LAUNDRY','PHARMACY','PUB','BILLIARDS'];
 function neonTex(txt,col,w=256,h=96){const[c,g]=cv(w,h);g.fillStyle='#120a22';g.fillRect(0,0,w,h);g.strokeStyle=col;g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);
   g.font=`900 ${h*.52}px "Black Han Sans","Noto Sans KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=14;g.fillStyle='#fff';g.fillText(txt,w/2,h/2+2,w-28);
@@ -105,9 +112,11 @@ function batcher(){const parts=new Map(),mt=new THREE.Matrix4();
   const WIN=[[0xffcf73,.95],[0x9fd8ff,.8],[0x2a2f48,.25]];
   const PAL={_defaultMat:[0x3b4160,0x0b0d18,0],border:[0x23263a,0,0],door:[0x161824,0x080a14,0],roof:[0x2b5e52,0x061410,0],trim:[0x7d5cff,0x5a3cff,.9]};
   const B=batcher();
-  for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=46+R()*100,h=10+R()*70,w=6+R()*10,ry=R()*3;
+  // 최적화: 70채(46~146m) → 47채(40~100m). R() 호출 수는 그대로 둬서 발판 배치(같은 시드)는 바뀌지 않는다.
+  // 남은 빌딩의 네온 간판 자리는 나중에 광고판으로 쓸 수 있다.
+  for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=40+R()*60,h=10+R()*70,w=6+R()*10,ry=R()*3;if(i%3===2)continue;
     // 멀리 있는 빌딩은 삼각형이 적은 모델만 (모바일 부담 줄이기)
-    const pool=r>90?kinds.filter(c=>c.tri<800):kinds;let k=pool[0];for(const c of pool)if(Math.abs(c.asp-h/w)<Math.abs(k.asp-h/w))k=c;
+    const pool=r>80?kinds.filter(c=>c.tri<800):kinds;let k=pool[0];for(const c of pool)if(Math.abs(c.asp-h/w)<Math.abs(k.asp-h/w))k=c;
     const s=w/Math.max(k.sz.x,k.sz.z),sy=s*THREE.MathUtils.clamp(h/(k.sz.y*s),.85,1.5),H=k.sz.y*sy;
     const holder=new THREE.Group();holder.position.set(Math.cos(a)*r,-k.bb.min.y*sy,Math.sin(a)*r);holder.rotation.y=ry;holder.scale.set(s,sy,s);holder.updateMatrixWorld(true);
     const wv=WIN[i%3];
@@ -120,7 +129,7 @@ function batcher(){const parts=new Map(),mt=new THREE.Matrix4();
   farCity=B.flush()}
 // 도로변 상가 (Kenney City Kit)
 {const kinds=[MD.bA,MD.bB,MD.bC,MD.bD,MD.bG],mats=new Map();
-  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+.07,r=28+(i%2)*1.5,src=kinds[(i*7+3)%kinds.length],b=cloneStatic(src),s=6.2;
+  for(let i=0;i<18;i++){const a=i/18*Math.PI*2+.07,r=22.5+(i%2)*1.2,src=kinds[(i*7+3)%kinds.length],b=cloneStatic(src),s=6.2;
     b.traverse(m=>{if(!m.isMesh)return;if(!mats.has(m.material)){const c=m.material.clone();c.emissive=new THREE.Color(0xffffff);c.emissiveMap=c.map;c.emissiveIntensity=.1;mats.set(m.material,c)}m.material=mats.get(m.material)});
     b.scale.setScalar(s);b.position.set(Math.cos(a)*r,0,Math.sin(a)*r);b.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));scene.add(b)}}
 
@@ -620,7 +629,8 @@ function updatePlayer(dt){
     for(const b of plats)if(Math.abs(b.c.y-P.y)<3)boxHit(b,prevY);
     const d=Math.hypot(P.x,P.z);
     if(d<TR+PR&&P.y<topY&&P.y+PH>0){if(prevY>=topY-.06&&d<TR+.15){P.y=topY;vy=0;onG=true;gr='roof'}else{const q=(TR+PR)/(d||1);P.x*=q;P.z*=q}}
-    else if(P.y+PH>topY&&d<TR2+PR){const q=(TR2+PR)/(d||1);P.x*=q;P.z*=q}}
+    else if(P.y+PH>topY&&d<TR2+PR){const q=(TR2+PR)/(d||1);P.x*=q;P.z*=q}
+    else if(d>PLAY_R-PR&&P.y<topY){const q=(PLAY_R-PR)/d;P.x*=q;P.z*=q}}
   if(!onG)airTop=Math.max(airTop,P.y);
   else{if(!wasG&&airTop-P.y>FALL)return die(`Fell ${Math.round(airTop-P.y)}m. The screen is cracked too.`);if(!wasG&&airTop-P.y>.8)beep(110,.07,'sine',.06);airTop=P.y}
   $('warn').style.opacity=!onG&&airTop-P.y>FALL*.55?Math.min(1,(airTop-P.y)/FALL):0;
@@ -654,6 +664,7 @@ function updateCam(dt,snap){
   const up=P.y>topY-.2,a=vx*vx+vz*vz,b=2*(P.x*vx+P.z*vz),c=P.x*P.x+P.z*P.z-((up?TR2:TR)+.4)**2,disc=b*b-4*a*c;
   if((up||P.y+camH<topY+.5)&&disc>0){const t1=(-b-Math.sqrt(disc))/(2*a);if(t1>0&&t1<1)t=Math.max(.15,t1*.95)}
   const tgt=new THREE.Vector3(P.x+vx*t,P.y+camH*(.5+t*.5),P.z+vz*t);
+  {const cr=Math.hypot(tgt.x,tgt.z),CR=PLAY_R+4.3;if(cr>CR){tgt.x*=CR/cr;tgt.z*=CR/cr}} // 경계 밖 상가 속으로 카메라가 파고들지 않게
   if(snap)camPos.copy(tgt);else camPos.lerp(tgt,Math.min(1,10*dt));
   cam.position.copy(camPos);if(shake)cam.position.add(new THREE.Vector3((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake));look.set(P.x,P.y+1.2,P.z);cam.lookAt(look)}
 
