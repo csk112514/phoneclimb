@@ -1,6 +1,7 @@
 ---
 import '../styles/site.css';
 import { url } from '../url';
+import { ADSENSE_CLIENT } from '../ads';
 
 interface Props { title?: string; description?: string; }
 const SITE_NAME = 'Heads Down';
@@ -33,6 +34,7 @@ const nav = [
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href={url('play/fonts/BlackHanSans-Regular.woff2')} as="font" type="font/woff2" crossorigin />
   <style is:global set:html={`@font-face{font-family:"Black Han Sans";src:url(${url('play/fonts/BlackHanSans-Regular.woff2')}) format("woff2");font-display:swap}`}></style>
+  {ADSENSE_CLIENT && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous"></script>}
 </head>
 <body>
   <header class="top">
