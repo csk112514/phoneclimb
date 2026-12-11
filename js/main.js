@@ -464,19 +464,17 @@ function records(){
   card.innerHTML=`<h2>Records</h2><div class="rbox">${rows}</div>
   <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
   $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];saveRec();saveRuns();try{localStorage.removeItem('smombie-best')}catch(e){}records()}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
-const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
-const CTL_T=[['Left circle','Drag to walk'],['Jump button','Jump'],['Phone jump button','Phone game jump (or tap the phone)'],['Empty screen','Drag to rotate camera']];
-const CTL_W=[['⚠','Water keeps rising from below. Touch it and the game is over'],['⚠','Falling more than 9m, getting hit by a car, or losing the phone game ends the run'],['⚠','Cracked orange platforms collapse soon after you step on them']];
+const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone jump'],['<kbd>←</kbd><kbd>→</kbd>','Camera'],['<kbd>V</kbd>','View'],['<kbd>M</kbd>','Sound'],['<kbd>Pad</kbd>','Stick move · A jump · B/RB phone jump']];
+const CTL_T=[['Left circle','Walk'],['Jump button','Jump'],['Phone button','Phone jump'],['Drag screen','Camera']];
 function bindMenu(){$('m_start').onclick=pickDiff;$('m_rec').onclick=records;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
 // 시작 → 난이도 선택
 function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><button class="alt" data-diff="0">Easy</button>
   <button data-diff="1">Normal</button><button class="hard" data-diff="2">Hard</button></div>
   <div class="btns" style="margin-top:20px"><button class="ghost" id="b9">Back</button></div>`;
   card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)});$('b9').onclick=menu;card.querySelector(`[data-diff="${diff}"]`).focus()}
-// 도움말: 컨셉 + 조작 (터치 기기면 터치 조작, 아니면 키보드)
+// 도움말: 조작법만 (터치 기기면 터치, 아니면 키보드)
 function help(){const rows=L=>L.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
-  card.innerHTML=`<h2>How to play</h2><p class="sub">You can't look up from your phone, but the city is flooding. Climb the spiral tower to the rooftop charger before the water catches you, and keep the runner on your phone alive at the same time.</p>
-  <h3>${isTouch?'Touch':'Keyboard'}</h3><div class="ctl">${rows(isTouch?CTL_T:CTL_K)}</div><div class="ctl">${rows(CTL_W)}</div>
+  card.innerHTML=`<h2>Controls</h2><div class="ctl">${rows(isTouch?CTL_T:CTL_K)}</div>
   <div class="btns"><button id="b9">Back</button><button class="alt" id="b8">Credits</button></div>`;$('b9').onclick=menu;$('b8').onclick=credits;$('b9').focus()}
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.opacity=0,1400)}
 function resetCrumble(){for(const b of plats)if(b.kind==='crumble'){b.gone=false;b.ct=0;b.fy=0;b.mesh.visible=true;b.mesh.position.copy(b.base)}}
