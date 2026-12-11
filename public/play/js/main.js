@@ -448,7 +448,7 @@ function pollPad(){const list=navigator.getGamepads?[...navigator.getGamepads()]
 
 // ---------- 화면 전환 ----------
 // 메뉴는 JS가 직접 그린다: 브라우저가 예전 index.html을 캐시해 두어도 새 메뉴가 깨지지 않게
-const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_rec">Records</button><button class="alt" id="m_set">Settings</button></div><button class="qbtn" id="m_help" aria-label="Help">?</button>';card.innerHTML=MENU;
+const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_rec">Records</button><button class="alt" id="m_set">Settings</button></div><button class="qbtn" id="m_help" aria-label="Help">?</button><a class="qbtn hbtn" id="m_home" href="../" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></a>';card.innerHTML=MENU;
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 let rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r))r.slice(0,3).forEach((x,i)=>{if(x&&typeof x.h==='number')rec[i]=x});const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
@@ -476,7 +476,7 @@ function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><bu
 // 도움말: 조작법만 (터치 기기면 터치, 아니면 키보드)
 function help(){const L=isTouch?CTL_T:CTL_K;
   card.innerHTML=`<h2>Controls</h2><div class="keys${isTouch?' t':''}">${L.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-  <div class="btns"><button id="b9">Back</button><button class="alt" id="b8">Credits</button></div>`;$('b9').onclick=menu;$('b8').onclick=credits;$('b9').focus()}
+  <div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=menu;$('b9').focus()}
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.opacity=0,1400)}
 function resetCrumble(){for(const b of plats)if(b.kind==='crumble'){b.gone=false;b.ct=0;b.fy=0;b.mesh.visible=true;b.mesh.position.copy(b.base)}}
 const TUT_K=[['Walk with W A S D','Movement follows the camera'],['Press Space to jump!','Hop up to the next platform'],['Press ↑ or J to make the kid in your phone jump','You can also click the phone'],['The water is rising. Climb!','Keep an eye on the phone game too']];
@@ -512,11 +512,6 @@ function settings(back){
     $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};
     $('s_back').onclick=back;$('s_back').focus()};
   ov.hidden=false;draw()}
-function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down</b> · an original web game<br>
-  Engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> r160 (MIT License, Copyright 2010-2023 three.js authors)<br>
-  Fonts: Black Han Sans, Noto Sans KR (SIL Open Font License 1.1)<br>
-  3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Mini Arena, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Air Conditioner (CC0)<br>
-  Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=help;$('b9').focus()}
 // ---------- 결과 공유: 게임 장면 스크린샷 + 기록 + 사이트 링크 ----------
 const SITE=new URL('..',location.href).href; // 사이트 첫 화면 (도메인이 바뀌어도 그대로 맞음)
 function shareImage(h,label){renderer.render(scene,cam); // 그린 직후에 읽어야 빈 화면이 아니다
