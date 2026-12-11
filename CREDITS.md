@@ -34,10 +34,9 @@ Copyright © 2010-2023 three.js authors, see `vendor/three/LICENSE`.
 
 Both are subset to Latin characters only.
 
-Website (Odd Lemma) fonts, Latin subset from Fontsource, in `public/fonts/`:
+Website (Odd Lemma) font, Latin subset from Fontsource, in `public/fonts/`:
 
-- Unbounded, Copyright 2022 The Unbounded Project Authors
-- Inter, Copyright 2016 The Inter Project Authors
+- Geist, Copyright 2024 The Geist Project Authors
 
 ## Everything else
 

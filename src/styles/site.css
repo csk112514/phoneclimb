@@ -1,54 +1,54 @@
 :root {
-  --bg: #2d17d9;
-  --bg2: #3a22ef;
-  --card: #4a33ff;
-  --line: #ffffff2a;
-  --text: #ffffff;
-  --dim: #d8d2ff;
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --card: #141414;
+  --line: #ffffff1f;
+  --text: #ededed;
+  --dim: #9a9a9a;
   --head: #ffffff;
-  --neon: #c8ff3d;
-  --neon-dark: #86c400;
-  --on-neon: #1a0f6e;
+  --neon: #d4ff3a;
+  --on-neon: #0a0a0a;
   --pink: #ff5fa2;
-  --top-bg: #2d17d9ee;
-  --soft: #ffffff1a;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --logo: "Unbounded", var(--sans);
+  --top-bg: #0a0a0ae6;
+  --soft: #ffffff12;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --logo: var(--sans);
 }
-h1, h2, h3 { font-family: var(--logo); font-weight: 700; letter-spacing: -.01em; }
+h1, h2, h3 { font-family: var(--logo); font-weight: 600; letter-spacing: -.035em; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 var(--sans); overflow-wrap: break-word; }
-a { color: var(--neon); }
+a { color: var(--head); }
 img { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
 .narrow { max-width: 760px; }
 
 .top { position: sticky; top: 0; z-index: 10; background: var(--top-bg); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
-.logo { font: 700 22px/1 var(--logo); color: var(--head); text-decoration: none; letter-spacing: .5px; white-space: nowrap; }
+.logo { font: 600 20px/1 var(--logo); color: var(--head); text-decoration: none; letter-spacing: -.03em; white-space: nowrap; }
 .top nav { display: flex; align-items: center; gap: 4px; }
 .top nav a { color: var(--dim); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 15px; white-space: nowrap; }
 .top nav a:hover, .top nav a.on { color: var(--head); background: var(--soft); }
-.top nav a.play-s { background: var(--neon); color: var(--on-neon); font-weight: 800; margin-left: 4px; }
+.top nav a.play-s { background: var(--neon); color: var(--on-neon); font-weight: 600; margin-left: 4px; border-radius: 999px; padding: 6px 14px; }
+.top nav a.play-s:hover { background: var(--neon); color: var(--on-neon); }
 
-.btn { display: inline-block;  background: var(--neon); color: var(--on-neon); font-weight: 800; font-size: 20px; text-decoration: none; padding: 14px 40px; border-radius: 14px; box-shadow: 0 6px 0 var(--neon-dark); transition: transform .1s; }
+.btn { display: inline-block; background: var(--neon); color: var(--on-neon); font-weight: 600; font-size: 17px; text-decoration: none; padding: 12px 30px; border-radius: 999px; transition: transform .15s; }
 .btn:hover { transform: translateY(-2px); }
-.btn:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--neon-dark); }
+.btn:active { transform: none; }
 
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
 .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; opacity: .55; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0005 0%, #0006 65%, var(--bg) 100%); }
 .hero .wrap { position: relative; z-index: 1; min-height: calc(88vh - 60px); display: flex; flex-direction: column; justify-content: center; align-items: center; padding-top: 40px; padding-bottom: 40px; text-align: center; }
-.hero h1 { font: 800 clamp(44px, 10vw, 88px)/1 var(--logo); margin: 0 0 14px; color: #fff; text-shadow: 0 4px 24px #000a; }
-.hero p { font-size: 22px; font-weight: 700; margin: 0 0 36px; color: #fff; text-shadow: 0 2px 10px #000; }
+.hero h1 { font: 600 clamp(44px, 10vw, 88px)/1 var(--logo); letter-spacing: -.04em; margin: 0 0 14px; color: #fff; text-shadow: 0 4px 24px #000a; }
+.hero p { font-size: 20px; font-weight: 500; margin: 0 0 36px; color: #fff; text-shadow: 0 2px 10px #000; }
 
 section.block { padding: 56px 0; border-bottom: 1px solid var(--line); }
 section.block:last-of-type { border-bottom: 0; }
 h2 { font-size: 28px; line-height: 1.35; margin: 0 0 18px; }
 h3 { font-size: 20px; margin: 28px 0 8px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
 .tile h3 { margin: 0 0 6px; color: var(--head); }
 .tile p { margin: 0; color: var(--dim); font-size: 16px; }
 table.keys { max-width: 420px; margin: 0 auto; }
@@ -94,12 +94,12 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 
 .brand { border-bottom: 1px solid var(--line); }
 .brand .wrap { padding-top: 64px; padding-bottom: 48px; text-align: center; }
-.brand h1 { font: 800 clamp(40px, 9vw, 80px)/1 var(--logo); margin: 0 0 12px; color: var(--head); }
-.brand p { font-size: 20px; font-weight: 700; margin: 0; color: var(--dim); }
+.brand h1 { font: 600 clamp(40px, 8vw, 72px)/1 var(--logo); letter-spacing: -.04em; margin: 0 0 12px; color: var(--head); }
+.brand p { font-size: 18px; font-weight: 400; margin: 0; color: var(--dim); }
 .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-.game { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
-.game:hover { transform: translateY(-3px); border-color: var(--neon); }
+.game { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
+.game:hover { transform: translateY(-2px); border-color: #ffffff4d; }
 .game img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .game-body { padding: 16px 20px 20px; }
-.game-body h2 { font: 700 24px/1.15 var(--logo); text-align: left; margin: 0 0 6px; color: var(--head); }
+.game-body h2 { font: 600 22px/1.15 var(--logo); text-align: left; margin: 0 0 6px; color: var(--head); }
 .game-body p { margin: 0; color: var(--dim); font-size: 16px; }
