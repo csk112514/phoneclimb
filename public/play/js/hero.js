@@ -40,7 +40,7 @@ export function makeHero(gltf, phoneMats) {
   let wasG = true, squash = 0;
   const lp = (a, b, k) => a + (b - a) * k;
   function update(dt, sp, ground, vy) {
-    const k = Math.min(1, sp / 6.5), f = 1 - Math.exp(-12 * dt);
+    const k = Math.min(1, sp / 6.5), f = 1 - Math.exp(-18 * dt);
     if (ground && !wasG && vy < -4) squash = Math.min(1, -vy / 16);
     if (!ground && wasG && vy > 0) A.jump.reset().play();
     wasG = ground;
