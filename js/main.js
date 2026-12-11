@@ -452,21 +452,17 @@ let rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r))r.slice(0,3).forEach((x,i)=>{if(x&&typeof x.h==='number')rec[i]=x});const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
 const saveRec=()=>{try{localStorage.setItem('smombie-rec',JSON.stringify(rec))}catch(e){}};
 const MODE=['Easy','Normal','Hard'];
-// 내 기록: 판 수·플레이 시간·최근 판. 이 브라우저(localStorage)에만 저장하고 어디에도 보내지 않는다
-let hist={n:[0,0,0],t:[0,0,0],cl:[0,0,0],last:[]};
-try{const o=JSON.parse(localStorage.getItem('smombie-hist'));if(o&&Array.isArray(o.n)&&Array.isArray(o.last))hist={n:o.n,t:o.t||[0,0,0],cl:o.cl||[0,0,0],last:o.last.slice(0,10)}}catch(e){}
-const saveHist=()=>{try{localStorage.setItem('smombie-hist',JSON.stringify(hist))}catch(e){}};
-function logRun(h){hist.n[diff]++;hist.t[diff]+=runT;if(cleared)hist.cl[diff]++;hist.last.unshift({d:diff,h,t:Math.round(runT),c:cleared?1:0,at:Date.now()});hist.last.length=Math.min(hist.last.length,10);saveHist()}
-function ago(at){const m=(Date.now()-at)/6e4|0;return m<1?'just now':m<60?m+'m ago':m<1440?(m/60|0)+'h ago':(m/1440|0)+'d ago'}
+// 내 기록: 난이도별 판 수. 이 브라우저(localStorage)에만 저장하고 어디에도 보내지 않는다
+let runs=[0,0,0];
+try{const o=JSON.parse(localStorage.getItem('smombie-runs'));if(Array.isArray(o))o.slice(0,3).forEach((x,i)=>{if(typeof x==='number')runs[i]=x})}catch(e){}
+const saveRuns=()=>{try{localStorage.setItem('smombie-runs',JSON.stringify(runs))}catch(e){}};
 function records(){
   const st=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
-  const rows=MODE.map((m,i)=>`<div class="rrow rd${i}"><span class="rn">${m}</span>${st('Best',rec[i].h?rec[i].h+'m':'-')}${st('Clear',rec[i].t?fmt(rec[i].t):'-')}${st('Runs',hist.n[i])}</div>`).join('');
-  const last=hist.last.slice(0,5).map(r=>`<div class="rlast rd${r.d}"><span class="rn">${MODE[r.d]}</span><b${r.c?' class="ok"':''}>${r.h}m</b><span>${fmt(r.t)}</span>${r.c?'<em>Charged</em>':'<em></em>'}<span class="ago">${ago(r.at)}</span></div>`).join('')||'<p class="rempty">No runs yet. Start your first climb!</p>';
+  const rows=MODE.map((m,i)=>`<div class="rrow rd${i}"><span class="rn">${m}</span>${st('Best',rec[i].h?rec[i].h+'m':'-')}${st('Clear',rec[i].t?fmt(rec[i].t):'-')}${st('Runs',runs[i])}</div>`).join('');
   card.innerHTML=`<h2>Records</h2><div class="rbox">${rows}</div>
-  <h3>Recent runs</h3><div class="rbox">${last}</div>
   <p class="note">Saved only in this browser.</p>
   <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
-  $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];hist={n:[0,0,0],t:[0,0,0],cl:[0,0,0],last:[]};saveRec();saveHist();try{localStorage.removeItem('smombie-best')}catch(e){}records();toast('Records cleared')}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
+  $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];saveRec();saveRuns();try{localStorage.removeItem('smombie-best')}catch(e){}records();toast('Records cleared')}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
 const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
 const CTL_T=[['Left circle','Drag to walk'],['Jump button','Jump'],['Phone jump button','Phone game jump (or tap the phone)'],['Empty screen','Drag to rotate camera']];
 const CTL_W=[['⚠','Water keeps rising from below. Touch it and the game is over'],['⚠','Falling more than 9m, getting hit by a car, or losing the phone game ends the run'],['⚠','Cracked orange platforms collapse soon after you step on them']];
@@ -544,7 +540,7 @@ async function shareResult(h,label,text,back){const blob=await shareImage(h,labe
   $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
-  if(h>r.h){r.h=h;nb=true}saveRec();logRun(h);
+  if(h>r.h){r.h=h;nb=true}saveRec();runs[diff]++;saveRuns();
   const share=`Heads Down (${MODE[diff]}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
   ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
