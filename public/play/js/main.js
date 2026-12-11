@@ -308,8 +308,9 @@ setInterval(()=>{if(!ac||!SET.bgm||!(state==='play'||state==='count')){bgmNext=0
   if(bgmNext<ac.currentTime)bgmNext=ac.currentTime+.06;while(bgmNext<ac.currentTime+.15){bgmStep(bgmI,bgmNext);bgmI++;bgmNext+=S16}},25);
 
 // ---------- 폰 미니게임: 장애물 뛰어넘기 ----------
-// 폰 화면: 고해상도 화면에선 2배로 그려 선명하게. 3D 손에 든 폰 텍스처는 예전 크기(200×360) 사본을 써서 GPU 업로드량은 그대로.
-const pc=$('pc'),pg=pc.getContext('2d'),W=200,H=360,BX=48,GY=268,PS=devicePixelRatio>1.2?2:1;
+// 폰 화면: 항상 2배로 그려 선명하게. 폰은 기울어져(-3도) 있고 화면에 따라 축소되므로, 일반(1배) 모니터에서도 2배로 그려야 글자가 뭉개지지 않는다.
+// 3D 손에 든 폰 텍스처는 예전 크기(200×360) 사본을 써서 GPU 업로드량은 그대로.
+const pc=$('pc'),pg=pc.getContext('2d'),W=200,H=360,BX=48,GY=268,PS=2;
 pc.width=W*PS;pc.height=H*PS;
 const tcg=PS>1?Object.assign(document.createElement('canvas'),{width:W,height:H}).getContext('2d'):null;
 if(tcg){screenTex.image=tcg.canvas;screenTex.needsUpdate=true}
@@ -387,8 +388,8 @@ function phoneDraw(){const g=pg;g.setTransform(PS,0,0,PS,0,0);const d=run.d;
   for(const o of obs)drawObs(g,o);
   drawKid(g,run.y);
   // 상단 상태 표시줄: 점수 + 배터리(= 올라간 높이)
-  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.roundRect(W/2-24,30,48,24,12);g.fill();
-  g.fillStyle=INK;g.font='400 16px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(pscore,W/2,43);
+  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.roundRect(W/2-28,28,56,28,14);g.fill();
+  g.fillStyle=INK;g.font='400 20px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(pscore,W/2,43);
   const bt=Math.min(1,Math.max(0,P.y)/topY);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.roundRect(W-38,9,22,11,3);g.stroke();g.fillStyle=INK;g.fillRect(W-15.5,12.5,2,4);
   g.fillStyle=bt>.25?'#2bd48b':'#ff4f6d';g.beginPath();g.roundRect(W-36,11,Math.max(2,18*bt),7,1.5);g.fill();
   g.fillStyle=INK;for(let i=0;i<3;i++)g.fillRect(16+i*5,17-i*3,3,3+i*3);
