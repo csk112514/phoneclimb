@@ -37,7 +37,7 @@ Both are subset to Latin characters only.
 Website (Odd Lemma) fonts, Latin subset from Fontsource, in `public/fonts/`:
 
 - Unbounded, Copyright 2022 The Unbounded Project Authors
-- Inter, Copyright 2020 The Inter Project Authors
+- Inter, Copyright 2016 The Inter Project Authors
 
 ## Everything else
 
