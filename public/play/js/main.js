@@ -417,7 +417,7 @@ const dragEnd=e=>{if(drag&&e.pointerId===drag.id)drag=null};addEventListener('po
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const k=SET.sens;yaw-=(e.clientX-drag.x)*.006*k;if(fp)fpPitch=Math.max(-1.3,Math.min(.8,fpPitch-(e.clientY-drag.y)*.005*k));else camH=Math.max(1.2,Math.min(8,camH+(e.clientY-drag.y)*.02*k));drag.x=e.clientX;drag.y=e.clientY;lastManual=clock});
 // 터치 조이스틱
 const stick=$('stick'),knob=stick.firstElementChild;let joyId=null;
-function moveJoy(e){const r=stick.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/50,dy=(e.clientY-r.top-r.height/2)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;knob.style.transform=`translate(${dx*42}px,${dy*42}px)`}
+function moveJoy(e){const r=stick.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/40,dy=(e.clientY-r.top-r.height/2)/40;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;knob.style.transform=`translate(${dx*42}px,${dy*42}px)`}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;stick.setPointerCapture(e.pointerId);moveJoy(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e)});
 const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.y=0;knob.style.transform=''};stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
@@ -620,7 +620,7 @@ function updatePlayer(dt){
   if(onG&&gr&&gr.kind==='move'){P.x+=gr.d.x;P.z+=gr.d.z}
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x+gp.x,iz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y-gp.y;
   const mag=Math.min(1,Math.hypot(ix,iz));let mx=fx*iz-fz*ix,mz=fz*iz+fx*ix;const ml=Math.hypot(mx,mz);if(ml>.05){mx/=ml;mz/=ml;face=Math.atan2(mx,mz)}else{mx=mz=0}
-  const k=Math.min(1,(onG?16:6)*dt);hv.x+=(mx*SPD*mag-hv.x)*k;hv.y+=(mz*SPD*mag-hv.y)*k;
+  const tx=mx*SPD*mag,tz=mz*SPD*mag,k=Math.min(1,(onG?(tx*hv.x+tz*hv.y>=hv.x*hv.x+hv.y*hv.y-.01&&mag>0?36:16):6)*dt);hv.x+=(tx-hv.x)*k;hv.y+=(tz-hv.y)*k;
   kn.multiplyScalar(Math.max(0,1-2.5*dt));knockCd-=dt;
   coyote=onG?COYOTE:coyote-dt;jbuf-=dt;
   if(jbuf>0&&coyote>0){vy=JV;onG=false;coyote=0;jbuf=0;gr=null;beep(520,.08,'square',.03);if(tut&&tut.step===1)tutNext()}
@@ -652,7 +652,7 @@ function updatePlayer(dt){
   if(!cleared&&((onG&&gr==='roof'&&Math.hypot(P.x-PADP.x,P.z-PADP.z)<1.3)||P.y>topY+2))charge();
   // 애니메이션
   const sp=Math.hypot(hv.x,hv.y);walk+=sp*dt*2.2;
-  let df=face-hero.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));hero.rotation.y+=df*Math.min(1,12*dt)}
+  let df=face-hero.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));hero.rotation.y+=df*Math.min(1,(onG?20:12)*dt)}
 function shadowY(){let best=0;for(const b of plats){if(b.gone)continue;const top=b.c.y+b.hy;if(top>P.y+.05||top<best)continue;const dx=P.x-b.c.x,dz=P.z-b.c.z;
   if(Math.abs(dx*b.cs-dz*b.sn)<b.hx&&Math.abs(dx*b.sn+dz*b.cs)<b.hz)best=top}
   if(Math.hypot(P.x,P.z)<TR&&P.y>=topY-.05)best=Math.max(best,topY);return best}
