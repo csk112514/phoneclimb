@@ -1,14 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 const ISSUES = 'https://github.com/csk112514/phoneclimb/issues';
+const EMAIL = 'csk112514@gmail.com';
 ---
 <Base title="문의" description="Heads Down에 대한 문의, 버그 제보, 제안을 보내는 방법.">
   <div class="wrap narrow page prose">
     <h1>문의</h1>
     <p>게임에 대한 질문, 버그 제보, 개선 제안 모두 환영해요.</p>
 
+    <h2>이메일</h2>
+    <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+
     <h2>GitHub 이슈</h2>
-    <p><a href={ISSUES} target="_blank" rel="noopener">GitHub 이슈 페이지</a>에 글을 남겨 주세요. GitHub 계정이 필요해요.</p>
+    <p>GitHub 계정이 있다면 <a href={ISSUES} target="_blank" rel="noopener">GitHub 이슈 페이지</a>에 남겨 주셔도 돼요.</p>
 
     <h2>버그를 제보할 때</h2>
     <p>아래 내용을 함께 적어 주시면 훨씬 빨리 고칠 수 있어요.</p>
