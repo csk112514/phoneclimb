@@ -458,12 +458,13 @@ try{const o=JSON.parse(localStorage.getItem('smombie-hist'));if(o&&Array.isArray
 const saveHist=()=>{try{localStorage.setItem('smombie-hist',JSON.stringify(hist))}catch(e){}};
 function logRun(h){hist.n[diff]++;hist.t[diff]+=runT;if(cleared)hist.cl[diff]++;hist.last.unshift({d:diff,h,t:Math.round(runT),c:cleared?1:0,at:Date.now()});hist.last.length=Math.min(hist.last.length,10);saveHist()}
 function ago(at){const m=(Date.now()-at)/6e4|0;return m<1?'just now':m<60?m+'m ago':m<1440?(m/60|0)+'h ago':(m/1440|0)+'d ago'}
-function records(){const dur=t=>t>=3600?(t/3600|0)+'h '+String((t%3600)/60|0).padStart(2,'0')+'m':fmt(t);
-  const rows=MODE.map((m,i)=>`<b class="rd${i}">${m}</b><span>${rec[i].h?rec[i].h+'m':'-'}</span><span>${rec[i].t?fmt(rec[i].t):'-'}</span><span>${hist.n[i]}</span><span>${hist.n[i]?dur(hist.t[i]):'-'}</span>`).join('');
-  const last=hist.last.length?hist.last.map(r=>`<b class="rd${r.d}">${MODE[r.d]}</b><span>${r.h}m</span><span>${fmt(r.t)}</span><span>${r.c?'Charged':''}</span><span class="ago">${ago(r.at)}</span>`).join(''):'<p class="note" style="grid-column:1/-1;margin:0">No runs yet. Start your first climb.</p>';
-  card.innerHTML=`<h2>Records</h2><div class="rec"><i></i><i>Best</i><i>Fastest clear</i><i>Runs</i><i>Played</i>${rows}</div>
-  <h3>Recent runs</h3><div class="rec last">${last}</div>
-  <p class="note">Records stay in this browser only and are never sent anywhere.</p>
+function records(){
+  const st=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+  const rows=MODE.map((m,i)=>`<div class="rrow rd${i}"><span class="rn">${m}</span>${st('Best',rec[i].h?rec[i].h+'m':'-')}${st('Clear',rec[i].t?fmt(rec[i].t):'-')}${st('Runs',hist.n[i])}</div>`).join('');
+  const last=hist.last.slice(0,5).map(r=>`<div class="rlast rd${r.d}"><span class="rn">${MODE[r.d]}</span><b${r.c?' class="ok"':''}>${r.h}m</b><span>${fmt(r.t)}</span>${r.c?'<em>Charged</em>':'<em></em>'}<span class="ago">${ago(r.at)}</span></div>`).join('')||'<p class="rempty">No runs yet. Start your first climb!</p>';
+  card.innerHTML=`<h2>Records</h2><div class="rbox">${rows}</div>
+  <h3>Recent runs</h3><div class="rbox">${last}</div>
+  <p class="note">Saved only in this browser.</p>
   <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
   $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];hist={n:[0,0,0],t:[0,0,0],cl:[0,0,0],last:[]};saveRec();saveHist();try{localStorage.removeItem('smombie-best')}catch(e){}records();toast('Records cleared')}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
 const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
