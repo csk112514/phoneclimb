@@ -53,7 +53,7 @@ button:active{transform:translateY(2px);filter:brightness(.92)}
 @media(max-width:700px){#phone{transform:scale(.72) rotate(-3deg);transform-origin:bottom right}#keys{display:none}.meter{height:120px}}
 :root{--side:0px}
 #game{left:var(--side);right:var(--side)}#hud{left:calc(var(--side) + 16px)}#keys{left:calc(var(--side) + 16px)}#phone{right:calc(var(--side) + clamp(12px,3vw,36px))}
-.ad{position:fixed;top:0;bottom:0;width:var(--side);display:none;place-items:center;background:#0d0a22;color:#ffffff44;font-size:12px}.ad.on{display:grid}#adL{left:0}#adR{right:0}
+.ad{position:fixed;top:0;bottom:0;width:var(--side);display:none;place-items:center;background:#0d0a22}.ad.on{display:grid}#adL{left:0}#adR{right:0}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#120f2e;z-index:50;text-align:center;font:400 28px "Black Han Sans",sans-serif}
 #load small{display:block;font:400 14px "Noto Sans KR",sans-serif;opacity:.7;margin-top:8px}
 #load i{display:block;width:160px;height:6px;margin:14px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--pink) 0 40%,#ffffff22 40%);background-size:200% 100%;animation:ld 1s linear infinite}
