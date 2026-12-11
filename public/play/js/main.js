@@ -565,10 +565,10 @@ water.rotation.x=-Math.PI/2;scene.add(water);
 const foam=new THREE.Mesh(new THREE.RingGeometry(TR,TR+.5,48),new THREE.MeshBasicMaterial({color:0xcff6ff,transparent:true,opacity:.7,side:THREE.DoubleSide}));foam.rotation.x=-Math.PI/2;scene.add(foam);
 let wY=-3,wDelay=0,wT=0,wOn=false,wShow=false; // wShow: 아직 안 올라와도 그려 둠 (체크포인트 시작)
 // 물은 플레이어와 상관없이 정해진 속도 곡선대로 올라간다 (m/s).
-// 처음 10초는 천천히 출발, 이후 W0에서 매초 WACC씩 빨라져 WCAP에서 멈춤. 충전 뒤에는 WRAMP초에 걸쳐 상한이 WEND까지 올라감.
-// 무한 모드는 상한 없이 매초 WEACC씩 계속 빨라진다 (보통: 1분 뒤 약 1.5m/s, 2분 뒤 약 1.8m/s). 결국 물이 따라잡는다.
+// 처음 10초는 천천히 출발, 이후 W0에서 매초 WACC씩 빨라져 WCAP에서 멈춤. 충전 뒤(무한 모드)는 아래 참고.
+// 무한 모드는 WCAP에서 매초 WEACC씩 빨라져 WEND에서 멈춘다 (보통 약 1분). 실수 없이 오르면 약 1.47m/s라서 WEND보다 빠르다: 잘 오르면 잡히지 않고 실수하면 따라잡힌다.
 // 어려움: 출발 지연 1초, 처음부터 거의 최고 속도(WR0)로 올라와 쉬지 않고 계속 뛰어야 한다.
-const W0=[.5,.66,1.1],WACC=[.004,.005,.005],WCAP=[.8,.95,1.25],WEND=[.95,1.1,1.35],WR0=[.3,.3,.75],WDLY=[2,2,1],WRAMP=60,WEACC=[.004,.006,.008];let shake=0,rumble=null,rg=null;
+const W0=[.5,.66,1.1],WACC=[.004,.005,.005],WCAP=[.8,.95,1.25],WEND=[1.05,1.2,1.35],WR0=[.3,.3,.75],WDLY=[2,2,1],WEACC=[.004,.004,.002];let shake=0,rumble=null,rg=null;
 // 물방울: 메시 40개(드로우콜 40번) 대신 인스턴스 메시 하나로 한 번에 그린다
 const bubG=new THREE.SphereGeometry(.12,6,4),bubM=new THREE.MeshBasicMaterial({color:0xdff8ff}),BUBN=24,bubI=new THREE.InstancedMesh(bubG,bubM,BUBN),bubs=[],bubMx=new THREE.Matrix4();
 bubI.count=0;bubI.frustumCulled=false;scene.add(bubI);
@@ -579,7 +579,7 @@ function initRumble(){if(!ac||rumble)return;const n=ac.createBuffer(1,ac.sampleR
 // 0.15m에서 시작하면 물결이 내려가도 도로(0.01~0.02m)보다 위라서 겹치지 않는다.
 function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.15;wDelay=WDLY[diff];wT=0;wOn=false;wShow=true;initRumble()}
 function updateWater(dt){
-  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const base=Math.min(WCAP[diff],W0[diff]*Math.min(1,WR0[diff]+wT/10*(1-WR0[diff]))+WACC[diff]*wT);wY+=(cleared?Math.max(base,WCAP[diff]+(WEND[diff]-WCAP[diff])*Math.min(1,endT/WRAMP)+WEACC[diff]*endT):base)*dt}}
+  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const base=Math.min(WCAP[diff],W0[diff]*Math.min(1,WR0[diff]+wT/10*(1-WR0[diff]))+WACC[diff]*wT);wY+=(cleared?Math.min(WEND[diff],WCAP[diff]+WEACC[diff]*endT):base)*dt}}
   if(state==='play'&&cleared)endT+=dt;
   const gpw=P.y-wY,near=state==='play'&&wOn?Math.max(0,Math.min(1,(6-gpw)/6)):0;
   shake=near>.5&&SET.shake?(near-.5)*.5:0;
