@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Heads Down" description="A free 3D browser game: climb a flooding night-time tower without ever looking up from your phone. No download, play instantly." play="heads-down/play/">
+  <section class="hero">
+    <img src={url('og.jpg')} alt="" />
+    <div class="wrap">
+      <h1>Heads Down</h1>
+      <p>Eyes on the phone. Water rising. Climb.</p>
+      <a class="btn" href={url('heads-down/play/')}>Play Now</a>
+    </div>
+  </section>
+
+  <Ad name="gameTop" />
+
+  <section class="block">
+    <div class="wrap">
+      <div class="grid">
+        <div class="tile"><h3>Two games at once</h3><p>Climb the tower. Keep the phone game alive.</p></div>
+        <div class="tile"><h3>The flood won't wait</h3><p>Stop and it catches you.</p></div>
+        <div class="tile"><h3>Easy · Normal · Hard</h3><p>Beat your best height.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Controls</h2>
+      <table class="keys">
+        <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+        <tr><td>Jump</td><td><kbd>Space</kbd></td></tr>
+        <tr><td>Phone jump</td><td><kbd>↑</kbd> <kbd>J</kbd></td></tr>
+        <tr><td>Camera</td><td><kbd>←</kbd><kbd>→</kbd></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <Ad name="gameBottom" />
+
+  <section class="block center">
+    <div class="wrap">
+      <h2>Free. No download.</h2>
+      <a class="btn" href={url('heads-down/play/')}>Play Now</a>
+    </div>
+  </section>
+</Base>
