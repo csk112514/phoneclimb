@@ -30,13 +30,13 @@ jobs:
         run: |
           npm ci
           npm run build
-          cp CREDITS.md dist/play/ 2>/dev/null || true
+          cp CREDITS.md dist/heads-down/play/ 2>/dev/null || true
       - name: 새 버전이 바로 보이도록 게임 파일 주소에 버전 붙이기
         run: |
           V=${GITHUB_SHA::7}
-          sed -i "s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#; s#src=\"js/main.js\"#src=\"js/main.js?v=$V\"#" dist/play/index.html
-          sed -i "s#from '\./\([a-z]*\)\.js'#from './\1.js?v=$V'#g" dist/play/js/*.js
-          grep -c "?v=$V" dist/play/index.html dist/play/js/*.js
+          sed -i "s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#; s#src=\"js/main.js\"#src=\"js/main.js?v=$V\"#" dist/heads-down/play/index.html
+          sed -i "s#from '\./\([a-z]*\)\.js'#from './\1.js?v=$V'#g" dist/heads-down/play/js/*.js
+          grep -c "?v=$V" dist/heads-down/play/index.html dist/heads-down/play/js/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
