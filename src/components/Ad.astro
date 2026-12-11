@@ -1,0 +1,12 @@
+---
+import { ADSENSE_CLIENT, AD_SLOTS } from '../ads';
+interface Props { name: keyof typeof AD_SLOTS; }
+const id = AD_SLOTS[Astro.props.name];
+const on = Boolean(ADSENSE_CLIENT && id);
+---
+{on && (
+  <div class="ad-slot">
+    <ins class="adsbygoogle" style="display:block" data-ad-client={ADSENSE_CLIENT} data-ad-slot={id} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+)}
