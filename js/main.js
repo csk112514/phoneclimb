@@ -460,9 +460,8 @@ function records(){
   const st=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
   const rows=MODE.map((m,i)=>`<div class="rrow rd${i}"><span class="rn">${m}</span>${st('Best',rec[i].h?rec[i].h+'m':'-')}${st('Clear',rec[i].t?fmt(rec[i].t):'-')}${st('Runs',runs[i])}</div>`).join('');
   card.innerHTML=`<h2>Records</h2><div class="rbox">${rows}</div>
-  <p class="note">Saved only in this browser.</p>
   <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
-  $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];saveRec();saveRuns();try{localStorage.removeItem('smombie-best')}catch(e){}records();toast('Records cleared')}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
+  $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];saveRec();saveRuns();try{localStorage.removeItem('smombie-best')}catch(e){}records()}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
 const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
 const CTL_T=[['Left circle','Drag to walk'],['Jump button','Jump'],['Phone jump button','Phone game jump (or tap the phone)'],['Empty screen','Drag to rotate camera']];
 const CTL_W=[['⚠','Water keeps rising from below. Touch it and the game is over'],['⚠','Falling more than 9m, getting hit by a car, or losing the phone game ends the run'],['⚠','Cracked orange platforms collapse soon after you step on them']];
