@@ -308,8 +308,9 @@ setInterval(()=>{if(!ac||!SET.bgm||!(state==='play'||state==='count')){bgmNext=0
   if(bgmNext<ac.currentTime)bgmNext=ac.currentTime+.06;while(bgmNext<ac.currentTime+.15){bgmStep(bgmI,bgmNext);bgmI++;bgmNext+=S16}},25);
 
 // ---------- 폰 미니게임: 장애물 뛰어넘기 ----------
-// 폰 화면: 고해상도 화면에선 2배로 그려 선명하게. 3D 손에 든 폰 텍스처는 예전 크기(200×360) 사본을 써서 GPU 업로드량은 그대로.
-const pc=$('pc'),pg=pc.getContext('2d'),W=200,H=360,BX=48,GY=268,PS=devicePixelRatio>1.2?2:1;
+// 폰 화면: 항상 2배로 그려 선명하게. 폰은 기울어져(-3도) 있고 화면에 따라 축소되므로, 일반(1배) 모니터에서도 2배로 그려야 글자가 뭉개지지 않는다.
+// 3D 손에 든 폰 텍스처는 예전 크기(200×360) 사본을 써서 GPU 업로드량은 그대로.
+const pc=$('pc'),pg=pc.getContext('2d'),W=200,H=360,BX=48,GY=268,PS=2;
 pc.width=W*PS;pc.height=H*PS;
 const tcg=PS>1?Object.assign(document.createElement('canvas'),{width:W,height:H}).getContext('2d'):null;
 if(tcg){screenTex.image=tcg.canvas;screenTex.needsUpdate=true}
@@ -387,8 +388,8 @@ function phoneDraw(){const g=pg;g.setTransform(PS,0,0,PS,0,0);const d=run.d;
   for(const o of obs)drawObs(g,o);
   drawKid(g,run.y);
   // 상단 상태 표시줄: 점수 + 배터리(= 올라간 높이)
-  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.roundRect(W/2-24,30,48,24,12);g.fill();
-  g.fillStyle=INK;g.font='400 16px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(pscore,W/2,43);
+  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.roundRect(W/2-28,28,56,28,14);g.fill();
+  g.fillStyle=INK;g.font='400 20px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(pscore,W/2,43);
   const bt=Math.min(1,Math.max(0,P.y)/topY);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.roundRect(W-38,9,22,11,3);g.stroke();g.fillStyle=INK;g.fillRect(W-15.5,12.5,2,4);
   g.fillStyle=bt>.25?'#2bd48b':'#ff4f6d';g.beginPath();g.roundRect(W-36,11,Math.max(2,18*bt),7,1.5);g.fill();
   g.fillStyle=INK;for(let i=0;i<3;i++)g.fillRect(16+i*5,17-i*3,3,3+i*3);
@@ -517,7 +518,7 @@ function settings(back){
 // ---------- 결과 공유: 난이도·기록을 그린 카드 이미지 + 사이트 링크 ----------
 const SITE=new URL('..',location.href).href; // 사이트 첫 화면 (도메인이 바뀌어도 그대로 맞음)
 async function shareImage(info){return cardBlob(await drawCard(info))}
-async function shareResult(info,text,back){const blob=await shareImage(info),file=new File([blob],'heads-down.jpg',{type:'image/jpeg'});
+async function shareResult(info,text,back){const blob=await shareImage(info),file=new File([blob],'heads-down.png',{type:'image/png'});
   // 폰처럼 이미지 공유가 되는 곳은 바로 공유 창을 띄운다
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});return}catch(e){if(e.name==='AbortError')return}}
   // 안 되면 카드 이미지와 링크를 보여 주고 복사/저장 버튼을 준다
@@ -525,7 +526,7 @@ async function shareResult(info,text,back){const blob=await shareImage(info),fil
   <input id="slink" readonly value="${SITE}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#0c0a24;color:#fff;font:15px monospace;margin:0 0 16px">
   <div class="btns"><button id="s1">Copy link</button><button class="alt" id="s2">Save image</button><button class="alt" id="s3">Back</button></div>`;
   $('s1').onclick=()=>{navigator.clipboard?.writeText(text+' '+SITE).then(()=>toast('Link copied'),()=>{$('slink').select();toast('Press Ctrl+C to copy')})};
-  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.jpg';l.click()};
+  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.png';l.click()};
   $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
