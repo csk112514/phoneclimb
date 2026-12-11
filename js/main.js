@@ -448,7 +448,7 @@ function pollPad(){const list=navigator.getGamepads?[...navigator.getGamepads()]
 
 // ---------- 화면 전환 ----------
 // 메뉴는 JS가 직접 그린다: 브라우저가 예전 index.html을 캐시해 두어도 새 메뉴가 깨지지 않게
-const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_rec">Records</button><button class="alt" id="m_set">Settings</button><button class="alt" id="m_help">Help</button></div>';card.innerHTML=MENU;
+const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_rec">Records</button><button class="alt" id="m_set">Settings</button></div><button class="qbtn" id="m_help" aria-label="Help">?</button>';card.innerHTML=MENU;
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 let rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r))r.slice(0,3).forEach((x,i)=>{if(x&&typeof x.h==='number')rec[i]=x});const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
@@ -464,19 +464,18 @@ function records(){
   card.innerHTML=`<h2>Records</h2><div class="rbox">${rows}</div>
   <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
   $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];saveRec();saveRuns();try{localStorage.removeItem('smombie-best')}catch(e){}records()}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
-const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
-const CTL_T=[['Left circle','Drag to walk'],['Jump button','Jump'],['Phone jump button','Phone game jump (or tap the phone)'],['Empty screen','Drag to rotate camera']];
-const CTL_W=[['⚠','Water keeps rising from below. Touch it and the game is over'],['⚠','Falling more than 9m, getting hit by a car, or losing the phone game ends the run'],['⚠','Cracked orange platforms collapse soon after you step on them']];
+const K=k=>`<kbd>${k}</kbd>`;
+const CTL_K=[[`<div class="wasd">${K('W')}<br>${K('A')}${K('S')}${K('D')}</div>`,'Walk'],[`<kbd class="wide">Space</kbd>`,'Jump'],[K('↑')+K('J'),'Phone jump'],[K('←')+K('→'),'Camera'],[K('V'),'View'],[K('M'),'Sound']];
+const CTL_T=[['<i class="t-stick"><i></i></i>','Walk'],['<i class="t-btn t-jump">Jump</i>','Jump'],['<i class="t-btn t-phone"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="1.5" width="12" height="21" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.2" y="4.6" width="7.6" height="12.6" rx=".8" fill="currentColor" opacity=".35"/><circle cx="12" cy="19.6" r="1.1" fill="currentColor"/></svg></i>','Phone jump'],['<i class="t-drag">⟷</i>','Camera']];
 function bindMenu(){$('m_start').onclick=pickDiff;$('m_rec').onclick=records;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
 // 시작 → 난이도 선택
 function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><button class="alt" data-diff="0">Easy</button>
   <button data-diff="1">Normal</button><button class="hard" data-diff="2">Hard</button></div>
   <div class="btns" style="margin-top:20px"><button class="ghost" id="b9">Back</button></div>`;
   card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)});$('b9').onclick=menu;card.querySelector(`[data-diff="${diff}"]`).focus()}
-// 도움말: 컨셉 + 조작 (터치 기기면 터치 조작, 아니면 키보드)
-function help(){const rows=L=>L.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
-  card.innerHTML=`<h2>How to play</h2><p class="sub">You can't look up from your phone, but the city is flooding. Climb the spiral tower to the rooftop charger before the water catches you, and keep the runner on your phone alive at the same time.</p>
-  <h3>${isTouch?'Touch':'Keyboard'}</h3><div class="ctl">${rows(isTouch?CTL_T:CTL_K)}</div><div class="ctl">${rows(CTL_W)}</div>
+// 도움말: 조작법만 (터치 기기면 터치, 아니면 키보드)
+function help(){const L=isTouch?CTL_T:CTL_K;
+  card.innerHTML=`<h2>Controls</h2><div class="keys${isTouch?' t':''}">${L.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
   <div class="btns"><button id="b9">Back</button><button class="alt" id="b8">Credits</button></div>`;$('b9').onclick=menu;$('b8').onclick=credits;$('b9').focus()}
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.opacity=0,1400)}
 function resetCrumble(){for(const b of plats)if(b.kind==='crumble'){b.gone=false;b.ct=0;b.fy=0;b.mesh.visible=true;b.mesh.position.copy(b.base)}}

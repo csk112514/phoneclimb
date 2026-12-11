@@ -123,3 +123,19 @@ body.boxed #pbtn{right:calc(100vw - var(--gx) - var(--gw) + 12px);top:calc(var(-
 .rrow div{text-align:center}.rrow small{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#c9c2ff}
 .rrow div b{display:block;font:400 24px/1.2 "Black Han Sans",sans-serif;color:#fff;white-space:nowrap}
 @media (max-width:420px){.rrow{padding:10px;gap:6px}.rn{font-size:15px}.rrow div b{font-size:21px}}
+/* 도움말: 조작 타일 */
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 24px}.keys.t{grid-template-columns:repeat(2,1fr)}
+.keys>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:16px 8px 12px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff1a}
+.keys>div>span{flex:1;display:flex;align-items:center;justify-content:center;min-height:60px}
+.keys b{font-size:13px;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan)}
+.keys kbd{min-width:32px;margin:2px;font-size:14px;line-height:28px;border-radius:7px;background:#ffffff1f}.keys kbd.wide{min-width:96px}
+.wasd{line-height:0}
+.t-stick{display:block;width:56px;height:56px;border-radius:50%;background:#ffffff1a;border:2px solid #ffffff4d;position:relative}.t-stick i{position:absolute;inset:14px;border-radius:50%;background:#ffffff8c}
+.t-btn{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:2px solid #ffffff59;font:700 13px "Noto Sans KR",sans-serif;font-style:normal;color:#fff}
+.t-jump{background:#ff4fa34d}.t-phone{background:#4fe3ff33}
+.t-drag{font-style:normal;font-size:40px;line-height:1;color:#ffffffcc}
+@media(max-width:420px){.keys{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:500px){.keys{margin:4px 0 12px;gap:8px}.keys>div{padding:10px 4px 8px}.keys b{font-size:11px;letter-spacing:.03em}.keys>div>span{min-height:44px}.keys.t{grid-template-columns:repeat(4,1fr)}.keys:not(.t){grid-template-columns:repeat(6,1fr)}}
+.card .qbtn{position:fixed;right:calc(var(--side) + 20px);bottom:calc(20px + env(safe-area-inset-bottom));width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:#ffffff1a;border:2px solid #ffffff59;color:#fff;font:400 26px/1 "Black Han Sans",sans-serif;display:grid;place-items:center;z-index:5}
+.card .qbtn:hover{background:#ffffff2e}
+@media(max-height:500px){.card .qbtn{flex:none;width:44px;height:44px;right:calc(var(--side) + 14px);bottom:calc(14px + env(safe-area-inset-bottom));font-size:22px}}
