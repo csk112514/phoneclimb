@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../url';
+---
+<Base title="소개" description="Heads Down 게임과 이 사이트를 소개합니다.">
+  <div class="wrap narrow page prose">
+    <h1>소개</h1>
+    <p><strong>Heads Down</strong>은 개인이 만든 무료 웹 게임이에요. 길을 걸으면서도 스마트폰에서 눈을 떼지 못하는 '스몸비'의 모습을 게임으로 옮겨 보면 재미있겠다는 생각에서 시작했어요.</p>
+    <p>주인공은 물이 차오르는 밤의 도시에서 빌딩을 타고 옥상 충전기까지 올라가야 해요. 그런데 폰은 절대 내려놓지 않아요. 그래서 플레이어는 3D 점프와 폰 속 미니게임을 동시에 해내야 하죠. 두 가지에 동시에 신경 써야 하는 정신없음이 이 게임의 핵심이에요.</p>
+
+    <h2>이 사이트에서는</h2>
+    <ul>
+      <li><a href={url('play/')}>게임 플레이</a>: 설치 없이 브라우저에서 바로 실행돼요.</li>
+      <li><a href={url('blog/')}>블로그</a>: 공략, 업데이트 소식, 개발 이야기를 올려요.</li>
+    </ul>
+
+    <h2>만든 방법</h2>
+    <p>게임은 <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>로 만든 3D 웹 게임이고, 서버 없이 정적 파일만으로 동작해요. 기록과 설정은 플레이어의 브라우저에만 저장돼요.</p>
+    <p>3D 모델은 <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a>와 <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a>의 CC0 에셋을, 글꼴은 Black Han Sans와 Noto Sans KR(SIL Open Font License 1.1)을 사용했어요.</p>
+
+    <h2>연락하기</h2>
+    <p>버그 제보나 제안은 <a href={url('contact/')}>문의 페이지</a>를 이용해 주세요.</p>
+  </div>
+</Base>

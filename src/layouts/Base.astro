@@ -1,0 +1,61 @@
+---
+import '../styles/site.css';
+import { url } from '../url';
+
+interface Props { title?: string; description?: string; }
+const SITE_NAME = 'Heads Down';
+const { title, description = '폰만 보고 걷는 스몸비가 물이 차오르는 밤의 빌딩을 올라가는 3D 브라우저 게임. 설치 없이 바로 플레이하세요.' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} - 스몸비 3D 등반 게임`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(url('og.jpg'), Astro.site);
+const path = Astro.url.pathname;
+const nav = [
+  { href: url('blog/'), label: '블로그' },
+  { href: url('about/'), label: '소개' },
+  { href: url('contact/'), label: '문의' },
+];
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1a1440" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="sitemap" href={url('sitemap-index.xml')} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={url('play/fonts/BlackHanSans-Regular.woff2')} as="font" type="font/woff2" crossorigin />
+  <style is:global set:html={`@font-face{font-family:"Black Han Sans";src:url(${url('play/fonts/BlackHanSans-Regular.woff2')}) format("woff2");font-display:swap}`}></style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="logo" href={url()}>Heads Down</a>
+      <nav>
+        {nav.map((n) => <a href={n.href} class={path.startsWith(n.href) ? 'on' : ''}>{n.label}</a>)}
+        <a class="play-s" href={url('play/')}>플레이</a>
+      </nav>
+    </div>
+  </header>
+  <main><slot /></main>
+  <footer class="foot">
+    <div class="wrap">
+      <nav>
+        <a href={url('about/')}>소개</a>
+        <a href={url('privacy/')}>개인정보처리방침</a>
+        <a href={url('contact/')}>문의</a>
+        <a href={url('blog/')}>블로그</a>
+      </nav>
+      <p>© {new Date().getFullYear()} Heads Down</p>
+    </div>
+  </footer>
+</body>
+</html>

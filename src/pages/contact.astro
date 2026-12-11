@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+const ISSUES = 'https://github.com/csk112514/phoneclimb/issues';
+---
+<Base title="문의" description="Heads Down에 대한 문의, 버그 제보, 제안을 보내는 방법.">
+  <div class="wrap narrow page prose">
+    <h1>문의</h1>
+    <p>게임에 대한 질문, 버그 제보, 개선 제안 모두 환영해요.</p>
+
+    <h2>GitHub 이슈</h2>
+    <p><a href={ISSUES} target="_blank" rel="noopener">GitHub 이슈 페이지</a>에 글을 남겨 주세요. GitHub 계정이 필요해요.</p>
+
+    <h2>버그를 제보할 때</h2>
+    <p>아래 내용을 함께 적어 주시면 훨씬 빨리 고칠 수 있어요.</p>
+    <ul>
+      <li>사용한 기기와 브라우저 (예: iPhone 15, Safari)</li>
+      <li>난이도와 문제가 생긴 위치(높이)</li>
+      <li>어떤 일이 일어났는지, 가능하면 스크린샷</li>
+    </ul>
+  </div>
+</Base>

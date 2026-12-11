@@ -22,21 +22,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: 배포할 파일만 모으기
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: 사이트 빌드 (첫 화면, 소개, 블로그 등 + public/play 게임)
         run: |
-          mkdir _site
-          cp -r index.html .nojekyll css js fonts vendor assets _site/ 2>/dev/null || true
-          cp CREDITS.md _site/ 2>/dev/null || true
-      - name: 새 버전이 바로 보이도록 파일 주소에 버전 붙이기
+          npm ci
+          npm run build
+          cp CREDITS.md dist/play/ 2>/dev/null || true
+      - name: 새 버전이 바로 보이도록 게임 파일 주소에 버전 붙이기
         run: |
           V=${GITHUB_SHA::7}
-          sed -i "s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#; s#src=\"js/main.js\"#src=\"js/main.js?v=$V\"#" _site/index.html
-          sed -i "s#from '\./\([a-z]*\)\.js'#from './\1.js?v=$V'#g" _site/js/*.js
-          grep -c "?v=$V" _site/index.html _site/js/*.js
+          sed -i "s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#; s#src=\"js/main.js\"#src=\"js/main.js?v=$V\"#" dist/play/index.html
+          sed -i "s#from '\./\([a-z]*\)\.js'#from './\1.js?v=$V'#g" dist/play/js/*.js
+          grep -c "?v=$V" dist/play/index.html dist/play/js/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
       # 배포 단계가 GitHub 쪽 일시 오류로 가끔 실패해서, 실패하면 30초 뒤 한 번 더 시도한다.
       - id: deployment
         continue-on-error: true
