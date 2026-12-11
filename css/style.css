@@ -136,3 +136,8 @@ body.boxed #pbtn{right:calc(100vw - var(--gx) - var(--gw) + 12px);top:calc(var(-
 .t-drag{font-style:normal;font-size:40px;line-height:1;color:#ffffffcc}
 @media(max-width:420px){.keys{grid-template-columns:repeat(2,1fr)}}
 @media(max-height:500px){.keys{margin:4px 0 12px;gap:8px}.keys>div{padding:10px 4px 8px}.keys b{font-size:11px;letter-spacing:.03em}.keys>div>span{min-height:44px}.keys.t{grid-template-columns:repeat(4,1fr)}.keys:not(.t){grid-template-columns:repeat(6,1fr)}}
+.card{position:relative}
+.card .qbtn{position:absolute;top:14px;right:14px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#ffffff14;border:2px solid #ffffff40;color:#fff;font:400 22px/1 "Black Han Sans",sans-serif;display:grid;place-items:center}
+.card .qbtn:hover{background:#ffffff26}
+@media(max-height:500px){.card .qbtn{flex:none;width:36px;height:36px;top:10px;right:10px;font-size:20px}}
+@media(max-width:480px){.card .qbtn{top:10px;right:10px;width:34px;height:34px;font-size:18px}.card:has(.qbtn){padding-top:52px}}
