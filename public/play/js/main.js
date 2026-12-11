@@ -188,14 +188,14 @@ function ensureTower(yNeed){while(towerTop<yNeed){const t=new THREE.Mesh(upG,upM
   for(let k=1;k<=CHK/3.5;k++){const l=new THREE.Mesh(upLedgeG,ledgeM);l.position.y=towerTop+k*3.5;scene.add(l)}towerTop+=CHK}}
 const PADA=ang+.75,PADP=new THREE.Vector3(Math.cos(PADA)*4.8,topY,-Math.sin(PADA)*4.8);
 let eAng=ang+1.6,eY=topY,eI=N;
-function genPlat(){const i=eI++,k=i-N,cp=k>0&&k%14===0;
+function genPlat(){const i=eI++,k=i-N; // 무한 모드에는 체크포인트가 없다
   if(k){eY+=1+RE()*.4}else eY+=1.1;
   const r=TR2+3.4+RE()*.7;if(k)eAng+=(3.9+RE()*1.1)/r;
-  let kind='box';if(!cp&&k>1){const q=RE();if(q<.2)kind='move';else if(q<.37)kind='sweep';else if(q<.54)kind='crumble'}
-  const big=cp||kind==='sweep',band=BANDS[(k/14|0)%4];
+  let kind='box';if(k>1){const q=RE();if(q<.2)kind='move';else if(q<.37)kind='sweep';else if(q<.54)kind='crumble'}
+  const big=kind==='sweep',band=BANDS[(k/14|0)%4];
   const c=new THREE.Vector3(Math.cos(eAng)*r,eY,-Math.sin(eAng)*r),tx=-Math.sin(eAng),tz=-Math.cos(eAng);
-  addPlat({i,c,kind,cp,noLight:true,rot:Math.atan2(-tz,tx),tx,tz,hx:big?1.6:1.15+RE()*.3,hy:.25,hz:big?1.4:1+RE()*.25,L:1.45,
-    tint:cp?0x9af5c4:kind==='move'?0x8fe9ff:kind==='crumble'?0xffffff:band[2],amp:1.1,spd:1+RE()*.6,ph:RE()*6})}
+  addPlat({i,c,kind,cp:false,noLight:true,rot:Math.atan2(-tz,tx),tx,tz,hx:big?1.6:1.15+RE()*.3,hy:.25,hz:big?1.4:1+RE()*.25,L:1.45,
+    tint:kind==='move'?0x8fe9ff:kind==='crumble'?0xffffff:band[2],amp:1.1,spd:1+RE()*.6,ph:RE()*6})}
 function ensurePlats(yNeed){while(eY<yNeed)genPlat()}
 ensureTower(topY+90);ensurePlats(topY+30);
 // 충전소
@@ -235,6 +235,7 @@ const PR=.3,PH=1.6,G=24,JV=9.2,SPD=6.5,FALL=9;
 const COYOTE=.12,JBUF=.15,HANG_V=3,HANG_G=.55;
 const P=new THREE.Vector3(),hv=new THREE.Vector2(),kn=new THREE.Vector2();
 let tHeld=false,vy=0,onG=false,gr=null,airTop=0,coyote=0,jbuf=0,face=0,walk=0,knockCd=0;
+const canCp=()=>cpIdx>=0&&!cleared; // 무한 모드(충전 뒤)에는 체크포인트에서 다시 하기 없음
 let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0,cleared=false,endT=0,clearT=0;
 const keys={},joy={x:0,y:0},gp={x:0,y:0,cx:0,a:false,b:false,st:false};let tut=null,tutDone=false,crumbleSeen=false;
 try{tutDone=localStorage.getItem('smombie-tut')==='1'}catch(e){}
@@ -405,7 +406,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyV'&&!e.repeat)setView(!fp);
   if(e.code==='KeyG'&&!e.repeat)setQ(!hq);
   if(e.code==='KeyM'&&!e.repeat){SET.snd=!SET.snd;saveSet();applyVol();toast(SET.snd?'Sound on':'Sound off')}
-  if(e.code==='KeyR'&&!e.repeat&&state==='over')start(cpIdx>=0);
+  if(e.code==='KeyR'&&!e.repeat&&state==='over')start(canCp());
   if(e.code==='KeyP'||e.code==='Escape'){if(state==='play'||state==='count')pause();else if(state==='pause')resume()}});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play')pause()});
@@ -489,7 +490,7 @@ function tutTick(dt){if(!tut)return;tut.t+=dt;
   else if(tut.step===3&&tut.t>3.5){tut=null;tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}tutShow()}}
 function start(fromCp){bgmI=0;
   ensureAudio();
-  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0;cleared=false;endT=0;clearT=0}else cleared=cpIdx>=0&&plats[cpIdx].i>=N;
+  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0;cleared=false;endT=0;clearT=0}else cleared=false;
   tut=!fromCp&&!tutDone?{step:0,t:0}:null;if(tut){tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}}crumbleSeen=false;
   const s=cpIdx>=0?plats[cpIdx]:null;
   if(s)P.set(s.c.x,s.c.y+s.hy,s.c.z);else{const b=plats[0];P.set(b.c.x,b.c.y+b.hy,b.c.z)}
@@ -497,7 +498,7 @@ function start(fromCp){bgmI=0;
   waterReset();resetCrumble();$('boom').textContent='';$('warn').style.opacity=0;
   phoneReset();ov.hidden=true;state='count';cd=3;fpsHold=1;tutShow()}
 function pause(){state='pause';ov.hidden=false;
-  card.innerHTML=`<h2>Paused</h2><div class="btns" style="flex-direction:column;align-items:center"><button id="b1">Resume</button>${cpIdx>=0?'<button class="alt" id="b5">From checkpoint</button>':''}<button class="alt" id="b2">Restart</button><button class="alt" id="b6">Settings</button><button class="alt" id="b3">Menu</button></div>`;
+  card.innerHTML=`<h2>Paused</h2><div class="btns" style="flex-direction:column;align-items:center"><button id="b1">Resume</button>${canCp()?'<button class="alt" id="b5">From checkpoint</button>':''}<button class="alt" id="b2">Restart</button><button class="alt" id="b6">Settings</button><button class="alt" id="b3">Menu</button></div>`;
   $('b1').onclick=resume;if($('b5'))$('b5').onclick=()=>start(true);$('b2').onclick=()=>start(false);$('b6').onclick=()=>settings(pause);$('b3').onclick=menu;$('b1').focus()}
 function resume(){ov.hidden=true;state='count';cd=1.5;fpsHold=1}
 function settings(back){
@@ -532,7 +533,7 @@ function result(why){
   const share=`Heads Down (${MODE[diff]}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
   ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
-  <div class="btns">${cpIdx>=0?'<button id="b1">From checkpoint</button>':''}<button${cpIdx>=0?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Share</button><button class="alt" id="b3">Menu</button></div>`;
+  <div class="btns">${canCp()?'<button id="b1">From checkpoint</button>':''}<button${canCp()?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Share</button><button class="alt" id="b3">Menu</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
   const info={mode:MODE[diff],diff,h,time:fmt(runT),cleared,clearTime:fmt(clearT||r.t||runT),best:r.h,newBest:nb,top:Math.round(topY)};$('b4').onclick=()=>shareResult(info,share,()=>result(why))}
@@ -565,9 +566,9 @@ const foam=new THREE.Mesh(new THREE.RingGeometry(TR,TR+.5,48),new THREE.MeshBasi
 let wY=-3,wDelay=0,wT=0,wOn=false,wShow=false; // wShow: 아직 안 올라와도 그려 둠 (체크포인트 시작)
 // 물은 플레이어와 상관없이 정해진 속도 곡선대로 올라간다 (m/s).
 // 처음 10초는 천천히 출발, 이후 W0에서 매초 WACC씩 빨라져 WCAP에서 멈춤. 충전 뒤에는 WRAMP초에 걸쳐 상한이 WEND까지 올라감.
-// 최적 등반 속도는 약 1.5m/s라서 WEND(보통 1.1)보다 충분히 빠르다.
+// 무한 모드는 상한 없이 매초 WEACC씩 계속 빨라진다 (보통: 1분 뒤 약 1.5m/s, 2분 뒤 약 1.8m/s). 결국 물이 따라잡는다.
 // 어려움: 출발 지연 1초, 처음부터 거의 최고 속도(WR0)로 올라와 쉬지 않고 계속 뛰어야 한다.
-const W0=[.5,.66,1.1],WACC=[.004,.005,.005],WCAP=[.8,.95,1.25],WEND=[.95,1.1,1.35],WR0=[.3,.3,.75],WDLY=[2,2,1],WRAMP=60;let shake=0,rumble=null,rg=null;
+const W0=[.5,.66,1.1],WACC=[.004,.005,.005],WCAP=[.8,.95,1.25],WEND=[.95,1.1,1.35],WR0=[.3,.3,.75],WDLY=[2,2,1],WRAMP=60,WEACC=[.004,.006,.008];let shake=0,rumble=null,rg=null;
 // 물방울: 메시 40개(드로우콜 40번) 대신 인스턴스 메시 하나로 한 번에 그린다
 const bubG=new THREE.SphereGeometry(.12,6,4),bubM=new THREE.MeshBasicMaterial({color:0xdff8ff}),BUBN=24,bubI=new THREE.InstancedMesh(bubG,bubM,BUBN),bubs=[],bubMx=new THREE.Matrix4();
 bubI.count=0;bubI.frustumCulled=false;scene.add(bubI);
@@ -578,7 +579,7 @@ function initRumble(){if(!ac||rumble)return;const n=ac.createBuffer(1,ac.sampleR
 // 0.15m에서 시작하면 물결이 내려가도 도로(0.01~0.02m)보다 위라서 겹치지 않는다.
 function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.15;wDelay=WDLY[diff];wT=0;wOn=false;wShow=true;initRumble()}
 function updateWater(dt){
-  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const cap=WCAP[diff]+(cleared?(WEND[diff]-WCAP[diff])*Math.min(1,endT/WRAMP):0);wY+=Math.min(cap,W0[diff]*Math.min(1,WR0[diff]+wT/10*(1-WR0[diff]))+WACC[diff]*wT)*dt}}
+  if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const base=Math.min(WCAP[diff],W0[diff]*Math.min(1,WR0[diff]+wT/10*(1-WR0[diff]))+WACC[diff]*wT);wY+=(cleared?Math.max(base,WCAP[diff]+(WEND[diff]-WCAP[diff])*Math.min(1,endT/WRAMP)+WEACC[diff]*endT):base)*dt}}
   if(state==='play'&&cleared)endT+=dt;
   const gpw=P.y-wY,near=state==='play'&&wOn?Math.max(0,Math.min(1,(6-gpw)/6)):0;
   shake=near>.5&&SET.shake?(near-.5)*.5:0;
@@ -727,7 +728,7 @@ function loop(t){requestAnimationFrame(loop);const t0=performance.now();const re
   setTxt('hgt',Math.max(0,Math.round(P.y)));setTxt('tm',fmt(runT));
   const MS=cleared?Math.max(topY,P.y+25):topY;$('goal').parentElement.style.visibility=cleared?'hidden':'';
   $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn||wShow?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
-  if(cpIdx>=0){$('mcp').hidden=false;$('mcp').style.bottom=Math.min(100,plats[cpIdx].c.y/MS*100)+'%'}else $('mcp').hidden=true;
+  if(canCp()){$('mcp').hidden=false;$('mcp').style.bottom=Math.min(100,plats[cpIdx].c.y/MS*100)+'%'}else $('mcp').hidden=true;
   renderer.render(scene,cam);perfTick(real,performance.now()-t0)}
 window.__ready=true;$('load').remove();
 requestAnimationFrame(loop);
