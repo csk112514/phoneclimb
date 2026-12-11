@@ -518,7 +518,7 @@ function credits(){card.innerHTML=`<h2>About</h2><div class="cred"><b>Heads Down
   3D models: <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> Platformer Kit, City Kit, Mini Arena, City Kit Commercial; <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> Air Conditioner (CC0)<br>
   Records and settings stay in this browser and are never sent anywhere.</div><div class="btns"><button id="b9">Back</button></div>`;$('b9').onclick=help;$('b9').focus()}
 // ---------- 결과 공유: 게임 장면 스크린샷 + 기록 + 사이트 링크 ----------
-const SITE='https://csk112514.github.io/phoneclimb/';
+const SITE=new URL('..',location.href).href; // 사이트 첫 화면 (도메인이 바뀌어도 그대로 맞음)
 function shareImage(h,label){renderer.render(scene,cam); // 그린 직후에 읽어야 빈 화면이 아니다
   const src=renderer.domElement,W=1200,H=675,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const k=Math.max(W/src.width,H/src.height);x.drawImage(src,(W-src.width*k)/2,(H-src.height*k)/2,src.width*k,src.height*k);

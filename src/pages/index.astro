@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../url';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const fmt = (d: Date) => d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+<Base>
+  <section class="hero">
+    <img src={url('og.jpg')} alt="" />
+    <div class="wrap">
+      <h1>Heads Down</h1>
+      <p>폰에서 눈을 뗄 수 없는데, 도시가 물에 잠기고 있다.</p>
+      <a class="btn" href={url('play/')}>지금 플레이</a>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>어떤 게임인가요?</h2>
+      <p><strong>Heads Down</strong>은 스마트폰만 보고 걷는 '스몸비'가 주인공인 3D 등반 게임이에요. 밤의 도시에 물이 차오르기 시작하고, 주인공은 빙글빙글 이어진 빌딩 발판을 올라 옥상 충전기까지 가야 해요.</p>
+      <p>문제는 주인공이 끝까지 폰을 내려놓지 않는다는 것. 화면 한쪽의 폰 속 러너 게임도 동시에 살려 둬야 해요. 3D 점프와 폰 미니게임, 둘 중 하나라도 놓치면 게임 오버예요.</p>
+      <p>설치나 회원가입 없이 PC, 휴대폰, 태블릿 브라우저에서 바로 즐길 수 있어요.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>특징</h2>
+      <div class="grid">
+        <div class="tile"><h3>두 게임을 한 번에</h3><p>빌딩을 오르는 3D 플랫포머와 폰 속 러너 미니게임을 동시에 조작해요.</p></div>
+        <div class="tile"><h3>차오르는 물</h3><p>물은 아래에서 쉬지 않고 올라와요. 멈칫하는 순간 따라잡혀요.</p></div>
+        <div class="tile"><h3>세 가지 난이도</h3><p>Easy, Normal, Hard 중에서 고르고 난이도별 최고 기록에 도전해요.</p></div>
+        <div class="tile"><h3>어디서나 플레이</h3><p>키보드, 터치, 게임패드를 모두 지원해요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>조작법</h2>
+      <table class="keys">
+        <tr><th>동작</th><th>키보드</th><th>터치</th></tr>
+        <tr><td>이동</td><td style="white-space:nowrap"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>왼쪽 원을 드래그</td></tr>
+        <tr><td>점프</td><td><kbd>Space</kbd></td><td>Jump 버튼</td></tr>
+        <tr><td>폰 게임 점프</td><td><kbd>↑</kbd> 또는 <kbd>J</kbd></td><td>폰 버튼 또는 폰 화면 탭</td></tr>
+        <tr><td>카메라 회전</td><td><kbd>←</kbd><kbd>→</kbd> 또는 마우스 드래그</td><td>빈 화면 드래그</td></tr>
+        <tr><td>시점 전환 · 소리</td><td><kbd>V</kbd> · <kbd>M</kbd></td><td>설정 메뉴</td></tr>
+      </table>
+      <p>게임패드는 왼쪽 스틱으로 이동, A로 점프, B 또는 RB로 폰 게임 점프예요.</p>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="block">
+      <div class="wrap">
+        <h2>블로그</h2>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li><a href={url(`blog/${p.id}/`)}><b>{p.data.title}</b><span>{p.data.description}</span><time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="block center">
+    <div class="wrap">
+      <h2>준비됐나요?</h2>
+      <a class="btn" href={url('play/')}>지금 플레이</a>
+    </div>
+  </section>
+</Base>
