@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { url } from '../url';
+import Ad from '../components/Ad.astro';
 ---
 <Base>
   <section class="hero">
@@ -11,6 +12,8 @@ import { url } from '../url';
       <a class="btn" href={url('play/')}>Play Now</a>
     </div>
   </section>
+
+  <Ad name="homeTop" />
 
   <section class="block">
     <div class="wrap">
@@ -33,6 +36,8 @@ import { url } from '../url';
       </table>
     </div>
   </section>
+
+  <Ad name="homeBottom" />
 
   <section class="block center">
     <div class="wrap">
