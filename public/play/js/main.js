@@ -515,7 +515,7 @@ function settings(back){
   ov.hidden=false;draw()}
 // ---------- 결과 공유: 난이도·기록을 그린 카드 이미지 + 사이트 링크 ----------
 const SITE=new URL('..',location.href).href; // 사이트 첫 화면 (도메인이 바뀌어도 그대로 맞음)
-async function shareImage(info){return cardBlob(await drawCard({...info,site:SITE.replace(/^https?:\/\//,'').replace(/\/$/,'')}))}
+async function shareImage(info){return cardBlob(await drawCard(info))}
 async function shareResult(info,text,back){const blob=await shareImage(info),file=new File([blob],'heads-down.jpg',{type:'image/jpeg'});
   // 폰처럼 이미지 공유가 되는 곳은 바로 공유 창을 띄운다
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});return}catch(e){if(e.name==='AbortError')return}}
