@@ -40,7 +40,7 @@ export async function drawCard(o){
   x.fillStyle=done?'#7dffb0':col;x.beginPath();x.roundRect(bx0,by0,Math.max(bh0,bw0*(done?1:p)),bh0,bh0/2);x.fill();
 
   // 아래 두 칸: 시간 / (클리어면 충전 시간, 아니면 최고 기록)
-  const cols=[['TIME',o.time]];cols.push(done?['CHARGED IN',o.clearTime]:['BEST',o.best+'m']);
+  const cols=[['TIME',o.time]];cols.push(done?['CLEAR',o.clearTime]:['BEST',o.best+'m']);
   cols.forEach(([k,v],i)=>{const cx=W/2+(i?1:-1)*230;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#ffffffa0';x.font=`700 32px ${B}`;x.fillText(k,cx,980);
     x.fillStyle=i&&done?'#7dffb0':'#fff';x.font=`96px ${T}`;x.fillText(v,cx,1080)});
 
