@@ -245,6 +245,8 @@ const phoneGap=sp=>sp*.8;
 // ---------- 오디오 ----------
 let ac=null,mg=null;
 function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.connect(ac.destination)}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();loadSplash();applyVol()}
+// 오디오 준비(컨텍스트·배경음악 노이즈·물소리 버퍼)를 시작 버튼보다 먼저, 메뉴에서 첫 클릭·키 입력 때 해 둔다
+for(const ev of['pointerup','keydown'])addEventListener(ev,()=>{ensureAudio();if(ac){if(!bgmOut)bgmInit();initRumble()}},{once:true});
 function applyVol(){if(mg)mg.gain.value=SET.snd?SET.vol:0}
 function beep(f,d,type='square',v=.05){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(mg);o.start();o.stop(ac.currentTime+d)}
 // ---------- 배경음악 (Web Audio 시퀀서, 150BPM 장조 댄스 비트) ----------
@@ -493,11 +495,11 @@ function start(fromCp){bgmI=0;
   if(s)P.set(s.c.x,s.c.y+s.hy,s.c.z);else{const b=plats[0];P.set(b.c.x,b.c.y+b.hy,b.c.z)}
   vy=0;hv.set(0,0);kn.set(0,0);airTop=P.y;gr=null;onG=true;lastManual=-9;yaw=autoYaw()-(fp?Math.PI/2:0);
   waterReset();resetCrumble();$('boom').textContent='';$('warn').style.opacity=0;
-  phoneReset();ov.hidden=true;state='count';cd=3;tutShow()}
+  phoneReset();ov.hidden=true;state='count';cd=3;fpsHold=1;tutShow()}
 function pause(){state='pause';ov.hidden=false;
   card.innerHTML=`<h2>Paused</h2><div class="btns" style="flex-direction:column;align-items:center"><button id="b1">Resume</button>${cpIdx>=0?'<button class="alt" id="b5">From checkpoint</button>':''}<button class="alt" id="b2">Restart</button><button class="alt" id="b6">Settings</button><button class="alt" id="b3">Menu</button></div>`;
   $('b1').onclick=resume;if($('b5'))$('b5').onclick=()=>start(true);$('b2').onclick=()=>start(false);$('b6').onclick=()=>settings(pause);$('b3').onclick=menu;$('b1').focus()}
-function resume(){ov.hidden=true;state='count';cd=1.5}
+function resume(){ov.hidden=true;state='count';cd=1.5;fpsHold=1}
 function settings(back){
   const row=(l,id,v)=>`<span>${l}</span><button class="alt" id="${id}">${v}</button>`,onoff=v=>v?'On':'Off';
   const draw=()=>{card.innerHTML=`<h2>Settings</h2><div class="set">${row('Quality','s_q',hq?'High':'Low')}${row('Sound','s_snd',onoff(SET.snd))}
@@ -674,7 +676,7 @@ function updateCam(dt,snap){
   cam.position.copy(camPos);if(shake)cam.position.add(new THREE.Vector3((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake));look.set(P.x,P.y+1.2,P.z);cam.lookAt(look)}
 
 // ---------- 루프 ----------
-let last=performance.now(),autoQ=false,fpsN=0,fpsT=0,fpsGood=0;const STEP=1/60;
+let last=performance.now(),autoQ=false,fpsN=0,fpsT=0,fpsGood=0,fpsHold=0;const STEP=1/60;
 setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bindMenu();resize();
 // 렉 방지: 플레이 중 자동 화질 낮춤은 해상도와 비만 줄임. 그림자를 끄면 모든 셰이더를 다시 컴파일해서 한동안 멈추기 때문
 // 느린 기기: 해상도보다 눈에 덜 띄는 것부터 줄인다. 1단계 먼 고층빌딩 숨김(삼각형·드로우콜 절약),
@@ -682,9 +684,14 @@ setQ(hq,true);hero.visible=!fp;P.set(11.5,0,-1.5);yaw=autoYaw();phoneReset();bin
 let lite=0;
 function liteStep(){lite++;if(lite===1){farCity.forEach(m=>m.visible=false)}}
 function lowerResolution(){hq=false;resK=1;resize();const qb=$('qbtn');if(qb)qb.textContent='Quality: Low'}
-// 렉 방지: 물·거품·물방울처럼 게임 중에 처음 나타나는 것들의 셰이더를 로딩 중에 미리 컴파일
-{const warm=[water,foam],was=warm.map(o=>o.visible);bubI.count=1;warm.forEach(o=>o.visible=true);
-  renderer.compile(scene,cam);warm.forEach((o,i)=>o.visible=was[i]);bubI.count=0}
+// 렉 방지: 로딩 중에 장면 전체를 한 번 미리 그린다.
+// three.js는 텍스처(네온 간판 등)와 모델 데이터를 화면에 처음 들어오는 순간 GPU로 올리는데,
+// 시작 직후 카메라가 돌면서 처음 보는 것들이 하나씩 올라가며 살짝살짝 멈췄다.
+// 화면 밖 물체도 빠짐없이 그리도록 잘라내기를 잠깐 끄고, 물·거품·물방울도 잠깐 보이게 해서 셰이더까지 함께 준비한다.
+{const warm=[water,foam],was=warm.map(o=>o.visible),hid=[],fc=[];bubI.count=1;warm.forEach(o=>o.visible=true);
+  scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}if(o.frustumCulled){fc.push(o);o.frustumCulled=false}});
+  renderer.compile(scene,cam);renderer.render(scene,cam);
+  hid.forEach(o=>o.visible=false);fc.forEach(o=>o.frustumCulled=true);warm.forEach((o,i)=>o.visible=was[i]);bubI.count=0}
 function step(dt){pollPad();
   if(state==='menu'){clock+=dt;yaw+=dt*.15;updateWorld(dt)}
   if(state==='count'){cd-=dt*2.5;if(cd<=0)state='play'} // 3-2-1을 2.5배 빠르게 (숫자 하나에 0.4초)
@@ -708,23 +715,26 @@ canvas ${c.width}x${c.height}  quality ${hq?'High':'Low'}
 ${PERF.gpu}
 [3] far city ${o[3]?'OFF':'on'}
 [4] phone screen ${o[4]?'OFF':'on'}  [5] low res ${o[5]?'ON':'off'}`;PERF.ft.length=0;PERF.js.length=0}
+// 글자가 바뀔 때만 DOM에 쓴다 (매 프레임 같은 글자를 다시 넣어도 브라우저가 레이아웃을 다시 계산함)
+const txtC={};function setTxt(id,v){v=String(v);if(txtC[id]!==v){txtC[id]=v;$(id).textContent=v}}
 function loop(t){requestAnimationFrame(loop);const t0=performance.now();const real=Math.min(.25,(t-last)/1000);last=t;
   // 매 프레임 실제로 흐른 시간만큼 진행한다 (1/60 이하 조각으로 나눠서).
   // 예전처럼 1/60초 고정 스텝만 쓰면 120·144Hz 모니터에서 움직이지 않는 프레임이 끼어 끊겨 보였다.
   const n=Math.max(1,Math.ceil(real/STEP-1e-6)),sdt=real/n;for(let i=0;i<n;i++)step(sdt);
-  $('count').textContent=state==='count'?Math.ceil(cd):'';
+  setTxt('count',state==='count'?Math.ceil(cd):'');
   hero.position.copy(P);heroLight.position.set(P.x+(cam.position.x-P.x)*.35,P.y+3.2,P.z+(cam.position.z-P.z)*.35);blob.position.set(P.x,shadowY()+.02,P.z);blob.material.opacity=Math.max(.1,.45-(P.y-blob.position.y)*.03);
   if(!(PERF&&PERF.off[4])&&(lite<2||(fpsN&1)))screenTex.needsUpdate=true;sky.material.uniforms.t.value=t/1000;water.material.uniforms.t.value=t/1000;
   blinkM.emissiveIntensity=Math.sin(t*.004)>.3?1:.15;padRing.scale.setScalar(1+Math.sin(t*.003)*.08);
   if(hq){moon.position.set(P.x+18,P.y+30,P.z+10);moon.target.position.copy(P);}
   // 동적 해상도: 플레이 중 2초마다 fps를 보고, 48 아래면 해상도를 15%씩 낮춘다(더 낮출 수 없으면 저화질로).
   // 여유가 있으면(57 이상이 6초 이어지면) 다시 10%씩 올려서, 잠깐 버벅인 뒤에도 계속 흐릿하게 남지 않게 한다.
-  if(state==='play'){fpsN++;fpsT+=real;if(fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
+  // 시작·재개 직후 1초는 재지 않는다: 첫 프레임들의 짧은 끊김 때문에 화질이 괜히 내려가고 화면 크기를 다시 잡으며 또 끊기던 것 방지
+  if(state==='play'){fpsN++;if(fpsHold>0){fpsHold-=real;if(fpsHold<=0){fpsN=0;fpsT=0}}else{fpsT+=real;if(fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
     if(fps<48){fpsGood=0;if(autoQ){}else if(lite<2){liteStep()}else if(resK>.6){resK*=.85;resize()}else if(hq){lowerResolution();toast('Low quality on for smoother play')}else autoQ=true}
-    else if(fps>57&&resK<1&&++fpsGood>=3){fpsGood=0;autoQ=false;resK=Math.min(1,resK*1.1);resize()}}}
+    else if(fps>57&&resK<1&&++fpsGood>=3){fpsGood=0;autoQ=false;resK=Math.min(1,resK*1.1);resize()}}}}
   phoneDraw();water.material.uniforms.camP.value.copy(cam.position);
   $('touch').hidden=!(isTouch&&(state==='play'||state==='count'));$('pbtn').hidden=isTouch||!(state==='play'||state==='count');
-  $('hgt').textContent=Math.max(0,Math.round(P.y));$('tm').textContent=fmt(runT);
+  setTxt('hgt',Math.max(0,Math.round(P.y)));setTxt('tm',fmt(runT));
   const MS=cleared?Math.max(topY,P.y+25):topY;$('goal').parentElement.style.visibility=cleared?'hidden':'';
   $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn||wShow?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
   if(cpIdx>=0){$('mcp').hidden=false;$('mcp').style.bottom=Math.min(100,plats[cpIdx].c.y/MS*100)+'%'}else $('mcp').hidden=true;
