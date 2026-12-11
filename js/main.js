@@ -464,8 +464,9 @@ function records(){
   card.innerHTML=`<h2>Records</h2><div class="rbox">${rows}</div>
   <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
   $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];saveRec();saveRuns();try{localStorage.removeItem('smombie-best')}catch(e){}records()}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
-const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone jump'],['<kbd>←</kbd><kbd>→</kbd>','Camera'],['<kbd>V</kbd>','View'],['<kbd>M</kbd>','Sound'],['<kbd>Pad</kbd>','Stick move · A jump · B/RB phone jump']];
-const CTL_T=[['Left circle','Walk'],['Jump button','Jump'],['Phone button','Phone jump'],['Drag screen','Camera']];
+const K=k=>`<kbd>${k}</kbd>`;
+const CTL_K=[[`<div class="wasd">${K('W')}<br>${K('A')}${K('S')}${K('D')}</div>`,'Walk'],[`<kbd class="wide">Space</kbd>`,'Jump'],[K('↑')+K('J'),'Phone jump'],[K('←')+K('→'),'Camera'],[K('V'),'View'],[K('M'),'Sound']];
+const CTL_T=[['<i class="t-stick"><i></i></i>','Walk'],['<i class="t-btn t-jump">Jump</i>','Jump'],['<i class="t-btn t-phone"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="1.5" width="12" height="21" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.2" y="4.6" width="7.6" height="12.6" rx=".8" fill="currentColor" opacity=".35"/><circle cx="12" cy="19.6" r="1.1" fill="currentColor"/></svg></i>','Phone jump'],['<i class="t-drag">⟷</i>','Camera']];
 function bindMenu(){$('m_start').onclick=pickDiff;$('m_rec').onclick=records;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
 // 시작 → 난이도 선택
 function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><button class="alt" data-diff="0">Easy</button>
@@ -473,8 +474,8 @@ function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><bu
   <div class="btns" style="margin-top:20px"><button class="ghost" id="b9">Back</button></div>`;
   card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)});$('b9').onclick=menu;card.querySelector(`[data-diff="${diff}"]`).focus()}
 // 도움말: 조작법만 (터치 기기면 터치, 아니면 키보드)
-function help(){const rows=L=>L.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
-  card.innerHTML=`<h2>Controls</h2><div class="ctl">${rows(isTouch?CTL_T:CTL_K)}</div>
+function help(){const L=isTouch?CTL_T:CTL_K;
+  card.innerHTML=`<h2>Controls</h2><div class="keys${isTouch?' t':''}">${L.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
   <div class="btns"><button id="b9">Back</button><button class="alt" id="b8">Credits</button></div>`;$('b9').onclick=menu;$('b8').onclick=credits;$('b9').focus()}
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.opacity=0,1400)}
 function resetCrumble(){for(const b of plats)if(b.kind==='crumble'){b.gone=false;b.ct=0;b.fy=0;b.mesh.visible=true;b.mesh.position.copy(b.base)}}
