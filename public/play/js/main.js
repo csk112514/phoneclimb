@@ -580,7 +580,10 @@ const bubG=new THREE.SphereGeometry(.12,6,4),bubM=new THREE.MeshBasicMaterial({c
 bubI.count=0;bubI.frustumCulled=false;scene.add(bubI);
 function initRumble(){if(!ac||rumble)return;const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   rumble=ac.createBufferSource();rumble.buffer=n;rumble.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;rg=ac.createGain();rg.gain.value=0;rumble.connect(f).connect(rg).connect(mg);rumble.start()}
-function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.04;wDelay=WDLY[diff];wT=0;wOn=false;wShow=cpIdx>=0;initRumble()}
+// 물은 시작(카운트다운)부터 길바닥을 얕게 덮고 보이게 둔다. 예전엔 출발 2초 뒤 땅 높이(0.04m)에서 갑자기 나타났고,
+// 물결(±0.08m)이 땅·도로 높이를 오르내리며 바닥과 겹쳐 깜빡이고, 화면 아래를 덮는 물 그리기 비용이 한순간에 늘어 끊겨 보였다.
+// 0.15m에서 시작하면 물결이 내려가도 도로(0.01~0.02m)보다 위라서 겹치지 않는다.
+function waterReset(){wY=cpIdx>=0?plats[cpIdx].c.y-7:.15;wDelay=WDLY[diff];wT=0;wOn=false;wShow=true;initRumble()}
 function updateWater(dt){
   if(state==='play'&&!(tut&&tut.step<3)){if(wDelay>0)wDelay-=dt;else{wOn=true;wT+=dt;const cap=WCAP[diff]+(cleared?(WEND[diff]-WCAP[diff])*Math.min(1,endT/WRAMP):0);wY+=Math.min(cap,W0[diff]*Math.min(1,WR0[diff]+wT/10*(1-WR0[diff]))+WACC[diff]*wT)*dt}}
   if(state==='play'&&cleared)endT+=dt;
