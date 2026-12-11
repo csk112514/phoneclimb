@@ -7,12 +7,12 @@
   --dim: #b4b0d8;
   --neon: #7dffb0;
   --pink: #ff5fa2;
-  --sans: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --logo: "Black Han Sans", var(--sans);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 var(--sans); word-break: keep-all; overflow-wrap: anywhere; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 var(--sans); overflow-wrap: break-word; }
 a { color: var(--neon); }
 img { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
@@ -64,12 +64,6 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 .prose td, .prose th { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
 .meta { color: var(--dim); font-size: 15px; margin: -14px 0 32px; }
 
-.posts { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-.posts a { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; color: var(--text); }
-.posts a:hover { border-color: #7dffb066; }
-.posts b { display: block; font-size: 19px; color: #fff; margin-bottom: 4px; }
-.posts span { color: var(--dim); font-size: 15px; }
-.posts time { display: block; color: var(--dim); font-size: 14px; margin-top: 8px; }
 
 .foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--dim); font-size: 14px; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; }
