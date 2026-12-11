@@ -116,3 +116,6 @@ button.ghost{background:transparent;border:2px solid #ffffff55;color:#fff}
 #pbtn{position:fixed;right:calc(var(--side) + 12px);top:12px;width:34px;height:34px;min-height:0;padding:0;border-radius:9px;font:700 13px/34px system-ui,sans-serif;letter-spacing:-1px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none;opacity:.75;z-index:5}
 #pbtn:hover{opacity:1;background:rgba(255,255,255,.28)}
 body.boxed #pbtn{right:calc(100vw - var(--gx) - var(--gw) + 12px);top:calc(var(--gy) + 12px)}
+.rec{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px 12px;align-items:center;text-align:center;font-size:15px;margin:4px 0 18px}
+.rec i{font-style:normal;font-size:12px;opacity:.65}.rec b{text-align:left}.rec .rd0{color:var(--cyan)}.rec .rd2{color:#ff8a5c}
+.rec span{white-space:nowrap}.rec.last{font-size:14px;gap:4px 12px}.rec .ago{opacity:.6;font-size:12px}

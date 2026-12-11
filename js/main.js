@@ -446,21 +446,34 @@ function pollPad(){const list=navigator.getGamepads?[...navigator.getGamepads()]
 
 // ---------- 화면 전환 ----------
 // 메뉴는 JS가 직접 그린다: 브라우저가 예전 index.html을 캐시해 두어도 새 메뉴가 깨지지 않게
-const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_set">Settings</button><button class="alt" id="m_help">Help</button></div>';card.innerHTML=MENU;
+const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_rec">Records</button><button class="alt" id="m_set">Settings</button><button class="alt" id="m_help">Help</button></div>';card.innerHTML=MENU;
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 let rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r))r.slice(0,3).forEach((x,i)=>{if(x&&typeof x.h==='number')rec[i]=x});const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
 const saveRec=()=>{try{localStorage.setItem('smombie-rec',JSON.stringify(rec))}catch(e){}};
 const MODE=['Easy','Normal','Hard'];
-function showBest(){const t=rec.map((r,i)=>r.h?`${MODE[i]} best ${r.h}m${r.t?` · cleared ${fmt(r.t)}`:''}`:'').filter(Boolean);return t.length?t.join('<br>'):'Start your first climb.'}
+// 내 기록: 판 수·플레이 시간·최근 판. 이 브라우저(localStorage)에만 저장하고 어디에도 보내지 않는다
+let hist={n:[0,0,0],t:[0,0,0],cl:[0,0,0],last:[]};
+try{const o=JSON.parse(localStorage.getItem('smombie-hist'));if(o&&Array.isArray(o.n)&&Array.isArray(o.last))hist={n:o.n,t:o.t||[0,0,0],cl:o.cl||[0,0,0],last:o.last.slice(0,10)}}catch(e){}
+const saveHist=()=>{try{localStorage.setItem('smombie-hist',JSON.stringify(hist))}catch(e){}};
+function logRun(h){hist.n[diff]++;hist.t[diff]+=runT;if(cleared)hist.cl[diff]++;hist.last.unshift({d:diff,h,t:Math.round(runT),c:cleared?1:0,at:Date.now()});hist.last.length=Math.min(hist.last.length,10);saveHist()}
+function ago(at){const m=(Date.now()-at)/6e4|0;return m<1?'just now':m<60?m+'m ago':m<1440?(m/60|0)+'h ago':(m/1440|0)+'d ago'}
+function records(){const dur=t=>t>=3600?(t/3600|0)+'h '+String((t%3600)/60|0).padStart(2,'0')+'m':fmt(t);
+  const rows=MODE.map((m,i)=>`<b class="rd${i}">${m}</b><span>${rec[i].h?rec[i].h+'m':'-'}</span><span>${rec[i].t?fmt(rec[i].t):'-'}</span><span>${hist.n[i]}</span><span>${hist.n[i]?dur(hist.t[i]):'-'}</span>`).join('');
+  const last=hist.last.length?hist.last.map(r=>`<b class="rd${r.d}">${MODE[r.d]}</b><span>${r.h}m</span><span>${fmt(r.t)}</span><span>${r.c?'Charged':''}</span><span class="ago">${ago(r.at)}</span>`).join(''):'<p class="note" style="grid-column:1/-1;margin:0">No runs yet. Start your first climb.</p>';
+  card.innerHTML=`<h2>Records</h2><div class="rec"><i></i><i>Best</i><i>Fastest clear</i><i>Runs</i><i>Played</i>${rows}</div>
+  <h3>Recent runs</h3><div class="rec last">${last}</div>
+  <p class="note">Records stay in this browser only and are never sent anywhere.</p>
+  <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
+  $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];hist={n:[0,0,0],t:[0,0,0],cl:[0,0,0],last:[]};saveRec();saveHist();try{localStorage.removeItem('smombie-best')}catch(e){}records();toast('Records cleared')}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
 const CTL_K=[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>','Walk (camera-relative)'],['<kbd>Space</kbd>','Jump'],['<kbd>↑</kbd> <kbd>J</kbd>','Phone game jump (or click the phone)'],['<kbd>←</kbd><kbd>→</kbd>','Rotate camera (or drag)'],['<kbd>V</kbd> <kbd>M</kbd>','Switch view · Toggle sound'],['<kbd>Pad</kbd>','Gamepad: left stick move, A jump, B/RB phone jump']];
 const CTL_T=[['Left circle','Drag to walk'],['Jump button','Jump'],['Phone jump button','Phone game jump (or tap the phone)'],['Empty screen','Drag to rotate camera']];
 const CTL_W=[['⚠','Water keeps rising from below. Touch it and the game is over'],['⚠','Falling more than 9m, getting hit by a car, or losing the phone game ends the run'],['⚠','Cracked orange platforms collapse soon after you step on them']];
-function bindMenu(){$('m_start').onclick=pickDiff;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
+function bindMenu(){$('m_start').onclick=pickDiff;$('m_rec').onclick=records;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
 // 시작 → 난이도 선택
-function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><button class="alt" data-diff="0">Easy<small>Slow water, gentle phone game</small></button>
-  <button data-diff="1">Normal<small>The standard climb</small></button><button class="hard" data-diff="2">Hard<small>Fast water. Keep jumping</small></button></div>
-  <p class="note">${showBest()}</p><div class="btns"><button class="ghost" id="b9">Back</button></div>`;
+function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><button class="alt" data-diff="0">Easy</button>
+  <button data-diff="1">Normal</button><button class="hard" data-diff="2">Hard</button></div>
+  <div class="btns" style="margin-top:20px"><button class="ghost" id="b9">Back</button></div>`;
   card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)});$('b9').onclick=menu;card.querySelector(`[data-diff="${diff}"]`).focus()}
 // 도움말: 컨셉 + 조작 (터치 기기면 터치 조작, 아니면 키보드)
 function help(){const rows=L=>L.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
@@ -530,7 +543,7 @@ async function shareResult(h,label,text,back){const blob=await shareImage(h,labe
   $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
-  if(h>r.h){r.h=h;nb=true}saveRec();
+  if(h>r.h){r.h=h;nb=true}saveRec();logRun(h);
   const share=`Heads Down (${MODE[diff]}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
   ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
