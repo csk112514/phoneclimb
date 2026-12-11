@@ -1,6 +1,6 @@
 # Heads Down
 
-폰만 보고 걷는 스몸비가 물이 차오르는 밤의 빌딩을 올라가는 3D 브라우저 게임이에요. 게임 화면은 영어예요.
+폰만 보고 걷는 스몸비가 물이 차오르는 밤의 빌딩을 올라가는 3D 브라우저 게임이에요. 영어권 사용자 대상이라 게임과 사이트의 모든 화면은 영어예요.
 3D 등반 점프와 화면 속 폰 미니게임을 동시에 해야 해요.
 
 - 사이트: https://csk112514.github.io/phoneclimb/
@@ -18,25 +18,9 @@
 | `/about/` 소개 | `src/pages/about.astro` |
 | `/privacy/` 개인정보처리방침 | `src/pages/privacy.astro` |
 | `/contact/` 문의 | `src/pages/contact.astro` |
-| `/blog/` 블로그 목록, `/blog/글이름/` 글 | `src/content/blog/*.md` |
 
 모든 페이지(게임 제외)는 `src/layouts/Base.astro` 레이아웃(머리글, 바닥글)과 `src/styles/site.css`를 같이 써요.
 새 페이지는 `src/pages/`에 `.astro` 파일을 하나 추가하면 돼요.
-
-### 블로그 글 쓰기
-
-`src/content/blog/`에 마크다운 파일을 하나 만들면 `/blog/파일이름/` 페이지가 생기고 목록과 첫 화면에 자동으로 올라가요.
-
-```md
----
-title: 글 제목
-description: 목록과 검색 결과에 보일 한 줄 요약
-date: 2026-12-20
-draft: false   # true면 공개하지 않음
----
-
-본문을 마크다운으로 써요.
-```
 
 ## 게임 폴더 구조
 
