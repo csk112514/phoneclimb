@@ -68,6 +68,7 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 .meta { color: var(--dim); font-size: 15px; margin: -14px 0 32px; }
 
 
+.ad-slot { max-width: 970px; margin: 0 auto; padding: 24px 20px; min-height: 130px; }
 .foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--dim); font-size: 14px; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 8px; }
 .foot a { color: var(--dim); text-decoration: none; }
