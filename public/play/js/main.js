@@ -517,7 +517,7 @@ function settings(back){
 // ---------- 결과 공유: 난이도·기록을 그린 카드 이미지 + 사이트 링크 ----------
 const SITE=new URL('..',location.href).href; // 사이트 첫 화면 (도메인이 바뀌어도 그대로 맞음)
 async function shareImage(info){return cardBlob(await drawCard(info))}
-async function shareResult(info,text,back){const blob=await shareImage(info),file=new File([blob],'heads-down.jpg',{type:'image/jpeg'});
+async function shareResult(info,text,back){const blob=await shareImage(info),file=new File([blob],'heads-down.png',{type:'image/png'});
   // 폰처럼 이미지 공유가 되는 곳은 바로 공유 창을 띄운다
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});return}catch(e){if(e.name==='AbortError')return}}
   // 안 되면 카드 이미지와 링크를 보여 주고 복사/저장 버튼을 준다
@@ -525,7 +525,7 @@ async function shareResult(info,text,back){const blob=await shareImage(info),fil
   <input id="slink" readonly value="${SITE}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#0c0a24;color:#fff;font:15px monospace;margin:0 0 16px">
   <div class="btns"><button id="s1">Copy link</button><button class="alt" id="s2">Save image</button><button class="alt" id="s3">Back</button></div>`;
   $('s1').onclick=()=>{navigator.clipboard?.writeText(text+' '+SITE).then(()=>toast('Link copied'),()=>{$('slink').select();toast('Press Ctrl+C to copy')})};
-  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.jpg';l.click()};
+  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.png';l.click()};
   $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이

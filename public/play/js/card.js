@@ -46,5 +46,5 @@ export async function drawCard(o){
 
   return c}
 
-// JPEG: PNG(약 1.3MB)보다 훨씬 가볍고, 어차피 SNS가 다시 압축한다
-export function cardBlob(c){return new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
+// PNG: 단색 배경이라 약 90KB로 JPEG와 크기가 비슷하고, 글자 테두리에 압축 얼룩이 생기지 않는다
+export function cardBlob(c){return new Promise(r=>c.toBlob(r,'image/png'))}
