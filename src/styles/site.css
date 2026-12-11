@@ -85,3 +85,15 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 @media (max-width: 380px) {
   .top nav a:not(.play-s) { padding: 6px 5px; }
 }
+
+.brand { border-bottom: 1px solid var(--line); }
+.brand .wrap { padding-top: 64px; padding-bottom: 48px; text-align: center; }
+.brand h1 { font: clamp(48px, 10vw, 84px)/1 var(--logo); margin: 0 0 12px; color: #fff; }
+.brand p { font-size: 20px; font-weight: 700; margin: 0; color: var(--dim); }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.game { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
+.game:hover { transform: translateY(-3px); border-color: var(--neon); }
+.game img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.game-body { padding: 16px 20px 20px; }
+.game-body h2 { font: 28px/1.1 var(--logo); text-align: left; margin: 0 0 6px; color: #fff; }
+.game-body p { margin: 0; color: var(--dim); font-size: 16px; }

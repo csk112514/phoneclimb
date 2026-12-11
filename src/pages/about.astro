@@ -2,14 +2,17 @@
 import Base from '../layouts/Base.astro';
 import { url } from '../url';
 ---
-<Base title="About" description="About Heads Down, a free 3D browser game.">
+<Base title="About" description="About Odd Lemma, a small studio making free browser games.">
   <div class="wrap narrow page prose">
     <h1>About</h1>
-    <p><strong>Heads Down</strong> is a free web game made by an independent developer. It started with a simple idea: what if the people who walk around glued to their phones had to climb out of a flooding city, without ever looking up?</p>
-    <p>You guide the hero up a tower to the rooftop charger while the water rises below. The hero never puts the phone down, so you play a 3D platformer and a phone minigame at the same time. Juggling both is the heart of the game.</p>
+    <p><strong>Odd Lemma</strong> makes small, free games that run in your browser. No download, no sign-in.</p>
+
+    <h2>Heads Down</h2>
+    <p>Climb a flooding tower to the rooftop charger without ever looking up from your phone. A 3D platformer and a phone minigame, played at the same time.</p>
+    <p><a href={url('heads-down/')}>Heads Down</a></p>
 
     <h2>How it's made</h2>
-    <p>The game is built with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> and runs entirely in your browser as a static site, with no game server. Your records and settings are stored only in your own browser.</p>
+    <p>The games run entirely in your browser as a static site, with no game server. Records and settings stay in your own browser.</p>
 
     <h2>Credits</h2>
     <ul>
@@ -20,6 +23,5 @@ import { url } from '../url';
 
     <h2>Get in touch</h2>
     <p>Found a bug or have an idea? Visit the <a href={url('contact/')}>contact page</a>.</p>
-    <p><a class="btn" href={url('play/')}>Play Now</a></p>
   </div>
 </Base>
