@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {loadModels,cloneStatic,tint,repaintSwatch} from './assets.js';
 import {makeHero} from './hero.js';
+import {drawCard,cardBlob} from './card.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 let MD;
 try{MD=await loadModels(k=>{const m=document.getElementById('lmsg');if(m)m.textContent='Loading... '+Math.round(k*100)+'%'})}
@@ -234,7 +235,7 @@ const PR=.3,PH=1.6,G=24,JV=9.2,SPD=6.5,FALL=9;
 const COYOTE=.12,JBUF=.15,HANG_V=3,HANG_G=.55;
 const P=new THREE.Vector3(),hv=new THREE.Vector2(),kn=new THREE.Vector2();
 let tHeld=false,vy=0,onG=false,gr=null,airTop=0,coyote=0,jbuf=0,face=0,walk=0,knockCd=0;
-let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0,cleared=false,endT=0;
+let fp=SET.fp,fpPitch=-.3,state='menu',cd=0,runT=0,cpIdx=-1,yaw=0,camH=3.4,lastManual=-9,clock=0,diff=1,deaths=0,maxH=0,cleared=false,endT=0,clearT=0;
 const keys={},joy={x:0,y:0},gp={x:0,y:0,cx:0,a:false,b:false,st:false};let tut=null,tutDone=false,crumbleSeen=false;
 try{tutDone=localStorage.getItem('smombie-tut')==='1'}catch(e){}
 const DIFF=[{sp:98,gap:190,var:120,acc:.8,max:25,end:70,endRate:1.2,cap:210},{sp:120,gap:160,var:110,acc:1.5,max:45,end:80,endRate:1.5,cap:250},{sp:120,gap:160,var:110,acc:1.5,max:45,end:80,endRate:1.5,cap:250}]; // 어려움: 폰 게임은 보통과 같고 물만 빠름
@@ -488,7 +489,7 @@ function tutTick(dt){if(!tut)return;tut.t+=dt;
   else if(tut.step===3&&tut.t>3.5){tut=null;tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}tutShow()}}
 function start(fromCp){bgmI=0;
   ensureAudio();
-  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0;cleared=false;endT=0}else cleared=cpIdx>=0&&plats[cpIdx].i>=N;
+  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0;cleared=false;endT=0;clearT=0}else cleared=cpIdx>=0&&plats[cpIdx].i>=N;
   tut=!fromCp&&!tutDone?{step:0,t:0}:null;if(tut){tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}}crumbleSeen=false;
   const s=cpIdx>=0?plats[cpIdx]:null;
   if(s)P.set(s.c.x,s.c.y+s.hy,s.c.z);else{const b=plats[0];P.set(b.c.x,b.c.y+b.hy,b.c.z)}
@@ -512,26 +513,18 @@ function settings(back){
     $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};
     $('s_back').onclick=back;$('s_back').focus()};
   ov.hidden=false;draw()}
-// ---------- 결과 공유: 게임 장면 스크린샷 + 기록 + 사이트 링크 ----------
+// ---------- 결과 공유: 난이도·기록을 그린 카드 이미지 + 사이트 링크 ----------
 const SITE=new URL('..',location.href).href; // 사이트 첫 화면 (도메인이 바뀌어도 그대로 맞음)
-function shareImage(h,label){renderer.render(scene,cam); // 그린 직후에 읽어야 빈 화면이 아니다
-  const src=renderer.domElement,W=1200,H=675,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const k=Math.max(W/src.width,H/src.height);x.drawImage(src,(W-src.width*k)/2,(H-src.height*k)/2,src.width*k,src.height*k);
-  const g=x.createLinearGradient(0,H-230,0,H);g.addColorStop(0,'#0a081e00');g.addColorStop(1,'#0a081ee6');x.fillStyle=g;x.fillRect(0,H-230,W,230);
-  x.fillStyle='#fff';x.font='64px "Black Han Sans",sans-serif';x.fillText('Heads Down',48,H-110);
-  x.font='700 34px "Noto Sans KR",sans-serif';x.fillStyle='#7dffb0';x.fillText(label,48,H-58);
-  x.font='26px "Noto Sans KR",sans-serif';x.fillStyle='#ffffffb0';x.textAlign='right';x.fillText(SITE.replace('https://',''),W-48,H-58);
-  x.font='72px "Black Han Sans",sans-serif';x.fillStyle='#fff';x.fillText(h+'m',W-48,H-110);
-  return new Promise(r=>c.toBlob(r,'image/png'))}
-async function shareResult(h,label,text,back){const blob=await shareImage(h,label),file=new File([blob],'heads-down.png',{type:'image/png'});
+async function shareImage(info){return cardBlob(await drawCard({...info,site:SITE.replace(/^https?:\/\//,'').replace(/\/$/,'')}))}
+async function shareResult(info,text,back){const blob=await shareImage(info),file=new File([blob],'heads-down.jpg',{type:'image/jpeg'});
   // 폰처럼 이미지 공유가 되는 곳은 바로 공유 창을 띄운다
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});return}catch(e){if(e.name==='AbortError')return}}
-  // 안 되면 스크린샷과 링크를 보여 주고 복사/저장 버튼을 준다
-  const url=URL.createObjectURL(blob);card.innerHTML=`<h2>Share</h2><img src="${url}" alt="Result screenshot" style="width:100%;border-radius:12px;margin:0 0 12px">
+  // 안 되면 카드 이미지와 링크를 보여 주고 복사/저장 버튼을 준다
+  const url=URL.createObjectURL(blob);card.innerHTML=`<h2>Share</h2><img src="${url}" alt="Result card" style="display:block;max-width:100%;max-height:46vh;margin:0 auto 12px;border-radius:12px">
   <input id="slink" readonly value="${SITE}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#0c0a24;color:#fff;font:15px monospace;margin:0 0 16px">
   <div class="btns"><button id="s1">Copy link</button><button class="alt" id="s2">Save image</button><button class="alt" id="s3">Back</button></div>`;
   $('s1').onclick=()=>{navigator.clipboard?.writeText(text+' '+SITE).then(()=>toast('Link copied'),()=>{$('slink').select();toast('Press Ctrl+C to copy')})};
-  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.png';l.click()};
+  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.jpg';l.click()};
   $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
@@ -542,12 +535,12 @@ function result(why){
   <div class="btns">${cpIdx>=0?'<button id="b1">From checkpoint</button>':''}<button${cpIdx>=0?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Share</button><button class="alt" id="b3">Menu</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
-  const label=`${MODE[diff]} · ${cleared?'Charged up':'Climbed'} · ${fmt(runT)}`;$('b4').onclick=()=>shareResult(h,label,share,()=>result(why))}
+  const info={mode:MODE[diff],diff,h,time:fmt(runT),cleared,clearTime:fmt(clearT||r.t||runT),best:r.h,newBest:nb,top:Math.round(topY)};$('b4').onclick=()=>shareResult(info,share,()=>result(why))}
 function die(why,sfx,delay=0){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();
   clearTimeout(dieT);if(delay)dieT=setTimeout(()=>{if(state==='over')result(why)},delay);else result(why)}
 function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;cleared=false;endT=0;wY=-3;wOn=false;wShow=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
 // 옥상 충전 패드: 클리어 시간을 기록하고 무한 모드로 이어 간다
-function charge(){cleared=true;endT=0;const r=rec[diff];if(!r.t||runT<r.t)r.t=runT;saveRec();
+function charge(){cleared=true;clearT=runT;endT=0;const r=rec[diff];if(!r.t||runT<r.t)r.t=runT;saveRec();
   beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);toast(`Fully charged in ${fmt(runT)}! Keep climbing`)}
 
 // ---------- 차오르는 물 ----------
