@@ -116,3 +116,10 @@ button.ghost{background:transparent;border:2px solid #ffffff55;color:#fff}
 #pbtn{position:fixed;right:calc(var(--side) + 12px);top:12px;width:34px;height:34px;min-height:0;padding:0;border-radius:9px;font:700 13px/34px system-ui,sans-serif;letter-spacing:-1px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none;opacity:.75;z-index:5}
 #pbtn:hover{opacity:1;background:rgba(255,255,255,.28)}
 body.boxed #pbtn{right:calc(100vw - var(--gx) - var(--gw) + 12px);top:calc(var(--gy) + 12px)}
+.rbox{display:flex;flex-direction:column;gap:10px;margin:4px 0 20px;text-align:left}
+.rrow{display:grid;grid-template-columns:1.1fr 1fr 1fr .7fr;align-items:center;gap:8px;background:#0c0a24b3;border:1px solid #ffffff1f;border-left:5px solid var(--pink);border-radius:12px;padding:12px 14px}
+.rd0{border-left-color:var(--cyan)}.rd2{border-left-color:#ff5a4f}
+.rn{font-weight:900;font-size:17px;color:#fff}
+.rrow div{text-align:center}.rrow small{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#c9c2ff}
+.rrow div b{display:block;font:400 24px/1.2 "Black Han Sans",sans-serif;color:#fff;white-space:nowrap}
+@media (max-width:420px){.rrow{padding:10px;gap:6px}.rn{font-size:15px}.rrow div b{font-size:21px}}
