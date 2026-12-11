@@ -36,7 +36,7 @@ Both are subset to Latin characters only.
 
 Website (Odd Lemma) font, Latin subset from Fontsource, in `public/fonts/`:
 
-- Geist, Copyright 2024 The Geist Project Authors
+- Space Grotesk, Copyright 2020 The Space Grotesk Project Authors
 
 ## Everything else
 
