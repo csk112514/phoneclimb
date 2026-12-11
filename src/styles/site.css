@@ -1,20 +1,20 @@
 :root {
-  --bg: #0a0a0a;
-  --bg2: #141414;
-  --card: #141414;
-  --line: #ffffff1f;
-  --text: #ededed;
-  --dim: #9a9a9a;
-  --head: #ffffff;
-  --neon: #d4ff3a;
-  --on-neon: #0a0a0a;
-  --pink: #ff5fa2;
-  --top-bg: #0a0a0ae6;
-  --soft: #ffffff12;
-  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --bg: #f4f2ee;
+  --bg2: #ebe8e2;
+  --card: #ffffff;
+  --line: #1111111a;
+  --text: #151515;
+  --dim: #6e6a64;
+  --head: #111111;
+  --neon: #ff4f1f;
+  --on-neon: #ffffff;
+  --pink: #ff4f1f;
+  --top-bg: #f4f2eee6;
+  --soft: #1111110d;
+  --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --logo: var(--sans);
 }
-h1, h2, h3 { font-family: var(--logo); font-weight: 600; letter-spacing: -.035em; }
+h1, h2, h3 { font-family: var(--logo); font-weight: 600; letter-spacing: -.03em; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.75 var(--sans); overflow-wrap: break-word; }
@@ -93,12 +93,11 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 }
 
 .brand { border-bottom: 1px solid var(--line); }
-.brand .wrap { padding-top: 64px; padding-bottom: 48px; text-align: center; }
-.brand h1 { font: 600 clamp(40px, 8vw, 72px)/1 var(--logo); letter-spacing: -.04em; margin: 0 0 12px; color: var(--head); }
-.brand p { font-size: 18px; font-weight: 400; margin: 0; color: var(--dim); }
+.brand .wrap { padding-top: 64px; padding-bottom: 56px; text-align: center; }
+.brand h1 { font: 600 clamp(40px, 8vw, 72px)/1 var(--logo); letter-spacing: -.04em; margin: 0; color: var(--head); }
 .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .game { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
-.game:hover { transform: translateY(-2px); border-color: #ffffff4d; }
+.game:hover { transform: translateY(-2px); border-color: #11111140; }
 .game img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .game-body { padding: 16px 20px 20px; }
 .game-body h2 { font: 600 22px/1.15 var(--logo); text-align: left; margin: 0 0 6px; color: var(--head); }
