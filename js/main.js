@@ -242,10 +242,17 @@ let ac=null,mg=null;
 function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.connect(ac.destination)}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();loadSplash();applyVol()}
 function applyVol(){if(mg)mg.gain.value=SET.snd?SET.vol:0}
 function beep(f,d,type='square',v=.05){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(mg);o.start();o.stop(ac.currentTime+d)}
-// ---------- 배경음악 (Web Audio 시퀀서, 128BPM, 8마디 루프) ----------
-let bgmOut=null,drumBus=null,musBus=null,noiseB=null,bgmNext=0,bgmI=0;const BPM=128,S16=60/BPM/4;
-const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BR=[45,41,36,43],mf=n=>440*2**((n-69)/12);
-const LEADP=[0,-1,1,2,-1,1,0,-1,2,-1,1,-1,3,2,1,-1],LEADP2=[3,-1,2,-1,1,2,-1,0,1,-1,2,-1,3,-1,2,1];
+// ---------- 배경음악 (Web Audio 시퀀서, 150BPM 장조 댄스 비트) ----------
+// 구성: 처음 4마디 인트로(드럼+베이스+아르페지오) → 멜로디 A 4마디 → B 4마디 → A(한 옥타브 겹침) 4마디, 이후 A·B·A' 12마디 반복.
+// 4마디마다 끝에서 스네어 롤 필인. 파일 없이 코드로 만들어서 라이선스 걱정이 없다.
+let bgmOut=null,drumBus=null,musBus=null,noiseB=null,bgmNext=0,bgmI=0;const BPM=150,S16=60/BPM/4;
+// 코드 진행 C - G - Am - F (I-V-vi-IV)
+const CH=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],BR=[36,31,33,29],mf=n=>440*2**((n-69)/12);
+const _=-1,MEL_A=[[76,_,76,_,79,_,76,_,74,_,72,_,74,_,76,_],[74,_,74,_,79,_,74,_,71,_,74,_,79,_,_,_],
+  [72,_,72,_,76,_,72,_,76,_,79,_,81,_,79,_],[77,_,76,_,74,_,72,_,74,_,_,_,72,74,76,79]],
+ MEL_B=[[84,_,79,_,76,_,79,_,84,_,83,_,81,_,79,_],[83,_,79,_,74,_,79,_,83,_,84,_,86,_,83,_],
+  [81,_,76,_,72,_,76,_,81,_,83,_,84,_,81,_],[77,_,81,_,84,_,81,_,79,_,77,_,76,_,74,_]],
+ ARP=[0,1,2,1,0,1,2,3,0,1,2,1,0,2,1,3];
 // 물에 빠지는 소리 "풍덩": 짧은 물 튀는 소리 + 낮고 둥근 "풍"(음이 아래에서 위로 휘는 저음) + 가라앉으며 올라오는 보글보글 거품.
 // "첨벙": 실제 물 튀는 녹음(CC0, assets/sfx/splash.wav)을 작게 튼다. 파일을 못 불러오면 아래 합성음으로 대신한다.
 let splashBuf=null,splashReq=false;
@@ -269,19 +276,25 @@ function vo(t,f,d,type,v,cut,bus=musBus){const o=ac.createOscillator(),g=ac.crea
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(g).connect(bus);o.start(t);o.stop(t+d+.03)}
 function nz(t,d,v,type,f){const s=ac.createBufferSource();s.buffer=noiseB;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=ac.createGain();
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(drumBus);s.start(t,Math.random()*.4);s.stop(t+d+.03)}
-function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);
-  g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(g).connect(drumBus);o.start(t);o.stop(t+.34);
-  const m=musBus.gain;m.cancelScheduledValues(t);m.setValueAtTime(.45,t);m.linearRampToValueAtTime(1,t+.2)}
-function bgmStep(s,t){const bar=(s>>4)%8,st=s%16,ch=bar%4,B=bar>=4,c=CH[ch];
-  if(st%4===0&&!(bar===7&&st>=12))kick(t);
-  if(st===4||st===12){nz(t,.16,.55,'bandpass',1700);nz(t,.05,.3,'highpass',3000)}
-  if(st%2===1)nz(t,.045,.3,'highpass',7500);else if(B)nz(t,.03,.1,'highpass',9000);
-  if(st===0&&(bar===0||bar===4))nz(t,1.3,.22,'highpass',5000);
-  if(bar===7&&st>=8)nz(t,.08,.2+(st-8)*.06,'bandpass',1500+st*80);
-  if(st%2===0)vo(t,mf(BR[ch]+(st%4===2?12:0)),S16*1.7,'sawtooth',.38,1100);
-  if(st%4===2||(B&&st===15))for(const n of c)vo(t,mf(n+12),S16*1.6,'square',.07,2600);
-  if(B){const p=(bar%2?LEADP2:LEADP)[st];if(p>=0){const n=(p===3?c[0]+12:c[p])+12;vo(t,mf(n),S16*1.9,'square',.1,4200);vo(t,mf(n+12),S16*1.2,'triangle',.05)}}
-  else if(st===0||st===6||st===10)vo(t,mf(c[2]+12),S16*3,'triangle',.08)}
+function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(48,t+.09);
+  g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(g).connect(drumBus);o.start(t);o.stop(t+.28);
+  const m=musBus.gain;m.cancelScheduledValues(t);m.setValueAtTime(.5,t);m.linearRampToValueAtTime(1,t+.16)}
+function bgmStep(s,t){const ab=s>>4,intro=ab<4,bar=intro?ab:(ab-4)%12,st=s%16,ch=bar%4,c=CH[ch],fill=ch===3&&st>=12;
+  const sec=intro?0:bar<4?1:bar<8?2:3; // 0 인트로, 1 A, 2 B, 3 A'
+  // 드럼: 4박 킥, 2·4박 클랩, 엇박 오픈하이햇, 16분 클로즈드 하이햇
+  if(st%4===0&&!(fill&&sec))kick(t);
+  if(st===4||st===12){nz(t,.14,.5,'bandpass',1800);nz(t,.05,.28,'highpass',3200)}
+  if(st%4===2)nz(t,.11,.22,'highpass',7000);else nz(t,.03,st%2?.16:.09,'highpass',9000);
+  if(st===0&&ch===0&&sec)nz(t,1.1,.2,'highpass',5000);
+  if(fill)nz(t,.07,.18+(st-12)*.08,'bandpass',1500+(st-12)*300);
+  // 베이스: 8분음표 옥타브 통통
+  if(st%2===0)vo(t,mf(BR[ch]+(st%4===2?12:0)),S16*1.6,'sawtooth',.36,1300);
+  // 16분 아르페지오 (가볍게 삼각파)
+  const ar=ARP[st];vo(t,mf((ar===3?c[0]+12:c[ar])+12),S16*.9,'triangle',sec?.05:.07);
+  // 엇박 코드 스탭
+  if(st%4===2&&sec)for(const n of c)vo(t,mf(n),S16*1.3,'square',.045,2400);
+  // 멜로디
+  if(sec){const n=(sec===2?MEL_B:MEL_A)[ch][st];if(n>=0){vo(t,mf(n),S16*1.8,'square',.09,4500);if(sec===3)vo(t,mf(n+12),S16*1.4,'triangle',.05)}}}
 setInterval(()=>{if(!ac||!SET.bgm||!(state==='play'||state==='count')){bgmNext=0;return}if(!bgmOut)bgmInit();
   if(bgmNext<ac.currentTime)bgmNext=ac.currentTime+.06;while(bgmNext<ac.currentTime+.15){bgmStep(bgmI,bgmNext);bgmI++;bgmNext+=S16}},25);
 
