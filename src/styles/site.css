@@ -119,3 +119,9 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
   .feature { grid-template-columns: 1fr; }
   .feature-body { padding: 22px 20px 24px; }
 }
+
+.brand .wrap { position: relative; }
+.brand-note { position: absolute; right: 20px; bottom: 14px; margin: 0; font-size: 14px; color: var(--dim); letter-spacing: .01em; }
+@media (max-width: 560px) {
+  .brand-note { position: static; margin-top: 12px; }
+}
