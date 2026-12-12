@@ -1,0 +1,14 @@
+---
+// 게임이 잘 돌아가는 기기 표시 (반투명 아이콘). desktop: 키보드·마우스, mobile: 터치
+interface Props { list: ('desktop' | 'mobile')[]; }
+const { list } = Astro.props;
+const label = { desktop: 'Desktop', mobile: 'Mobile' };
+---
+<span class="platforms" aria-label={list.map((p) => label[p]).join(', ')}>
+  {list.includes('desktop') && (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><title>Desktop</title><rect x="2.5" y="4" width="19" height="12.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 20.5h7M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  )}
+  {list.includes('mobile') && (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><title>Mobile</title><rect x="6.5" y="2" width="11" height="20" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18.3" r="1.1" fill="currentColor"/></svg>
+  )}
+</span>
