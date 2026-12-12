@@ -103,7 +103,6 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 .game-body h2 { font: 600 22px/1.15 var(--logo); text-align: left; margin: 0 0 6px; color: var(--head); }
 .game-body p { margin: 0; color: var(--dim); font-size: 16px; }
 
-.tagline { margin: 14px 0 0; font-size: 19px; color: var(--dim); }
 
 .feature-block { padding-top: 40px; }
 .feature { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0; background: #17112e; border-radius: 18px; overflow: hidden; color: #fff; box-shadow: 0 20px 50px -24px #1a1440aa; }
