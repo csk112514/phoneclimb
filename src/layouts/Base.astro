@@ -1,6 +1,7 @@
 ---
 import '../styles/site.css';
 import { url } from '../url';
+import Logo from '../components/Logo.astro';
 import { ADSENSE_CLIENT } from '../ads';
 
 interface Props { title?: string; description?: string; play?: string; }
@@ -45,7 +46,7 @@ const nav = [
 <body>
   <header class="top">
     <div class="wrap bar">
-      <a class="logo" href={url()}>Odd Lemma</a>
+      <a class="logo" href={url()} aria-label="Odd Lemma"><Logo /></a>
       <nav>
         {nav.map((n) => <a href={n.href} class={path.startsWith(n.href) ? 'on' : ''}>{n.label}</a>)}
         {play && <a class="play-s" href={url(play)}>Play</a>}
