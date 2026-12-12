@@ -630,7 +630,8 @@ function updatePlayer(dt){
     for(const b of plats)if(Math.abs(b.c.y-P.y)<3)boxHit(b,prevY);
     const d=Math.hypot(P.x,P.z);
     if(d<TR+PR&&P.y<topY&&P.y+PH>0){if(prevY>=topY-.06&&d<TR+.15){P.y=topY;vy=0;onG=true;gr='roof'}else{const q=(TR+PR)/(d||1);P.x*=q;P.z*=q}}
-    else if(P.y+PH>topY&&d<TR2+PR){const q=(TR2+PR)/(d||1);P.x*=q;P.z*=q}}
+    // 옥상 위 좁은 탑: 옥상에 내려앉은 스텝에도 밀어낸다 (예전엔 else라서 옥상에서 탑 안으로 걸어 들어갈 수 있었다)
+    const d2=Math.hypot(P.x,P.z);if(P.y+PH>topY&&d2<TR2+PR){const q=(TR2+PR)/(d2||1);P.x*=q;P.z*=q}}
   if(!onG)airTop=Math.max(airTop,P.y);
   else{if(!wasG&&airTop-P.y>FALL)return die(`Fell ${Math.round(airTop-P.y)}m. The screen is cracked too.`);if(!wasG&&airTop-P.y>.8)beep(110,.07,'sine',.06);airTop=P.y}
   $('warn').style.opacity=!onG&&airTop-P.y>FALL*.55?Math.min(1,(airTop-P.y)/FALL):0;
@@ -662,8 +663,16 @@ function updateCam(dt,snap){
   if(clock-lastManual>1.6&&state==='play'){let d=autoYaw()-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,1.6*dt)}
   const dist=7.5;let vx=Math.sin(yaw)*dist,vz=Math.cos(yaw)*dist,t=1;
   const up=P.y>topY-.2,a=vx*vx+vz*vz,b=2*(P.x*vx+P.z*vz),c=P.x*P.x+P.z*P.z-((up?TR2:TR)+.4)**2,disc=b*b-4*a*c;
-  if((up||P.y+camH<topY+.5)&&disc>0){const t1=(-b-Math.sqrt(disc))/(2*a);if(t1>0&&t1<1)t=Math.max(.15,t1*.95)}
-  const tgt=new THREE.Vector3(P.x+vx*t,P.y+camH*(.5+t*.5),P.z+vz*t);
+  const clip=up||P.y+camH<topY+.5;let cx=P.x+vx,cz=P.z+vz,ch=1;
+  // 탑에 가리면 카메라를 당겨 온다. 단, 탑에 바짝 붙은 상태(탑 반지름+0.4 안쪽이거나 2m 안에서 가림)에서는
+  // 예전엔 카메라가 탑 안으로 들어가 탑 너머로 물에 잠긴 것처럼 보였다 → 이때는 탑 벽을 따라 옆으로 비켜 선다.
+  if(clip&&disc>0){const t1=(-b-Math.sqrt(disc))/(2*a);
+    if(c>=0&&t1>0&&t1<1&&t1*dist>=2.2){t=t1*.95;cx=P.x+vx*t;cz=P.z+vz*t;ch=.5+t*.5}
+    else if((c<0&&b<0)||(t1>0&&t1<1)){const d=Math.hypot(P.x,P.z)||1,nx=P.x/d,nz=P.z/d,dot=vx*nx+vz*nz;
+      let ox=vx-nx*dot,oz=vz-nz*dot,L=Math.hypot(ox,oz);if(L<.01){ox=-nz;oz=nx;L=1}
+      cx=P.x+ox/L*dist*.5+nx*.6;cz=P.z+oz/L*dist*.5+nz*.6;ch=.75}}
+  if(clip){const R=(up?TR2:TR)+.4,cr=Math.hypot(cx,cz);if(cr<R){const q=R/(cr||1);cx*=q;cz*=q}}
+  const tgt=new THREE.Vector3(cx,P.y+camH*ch,cz);
   if(snap)camPos.copy(tgt);else camPos.lerp(tgt,Math.min(1,10*dt));
   cam.position.copy(camPos);if(shake)cam.position.add(new THREE.Vector3((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake));look.set(P.x,P.y+1.2,P.z);cam.lookAt(look)}
 
