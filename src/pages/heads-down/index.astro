@@ -5,7 +5,7 @@ import Ad from '../../components/Ad.astro';
 ---
 <Base title="Heads Down" description="A free 3D browser game: climb a flooding night-time tower without ever looking up from your phone. No download, play instantly." play="heads-down/play/">
   <section class="hero">
-    <img src={url('og.jpg')} alt="" />
+    <video src={url('heads-down/clip.mp4')} poster={url('og.jpg')} autoplay muted loop playsinline preload="metadata"></video>
     <div class="wrap">
       <h1>Heads Down</h1>
       <p>Eyes on the phone. Water rising. Climb.</p>
@@ -33,6 +33,7 @@ import Ad from '../../components/Ad.astro';
         <tr><td>Jump</td><td><kbd>Space</kbd></td></tr>
         <tr><td>Phone jump</td><td><kbd>↑</kbd> <kbd>J</kbd></td></tr>
         <tr><td>Camera</td><td><kbd>←</kbd><kbd>→</kbd></td></tr>
+        <tr><td>Touch</td><td><kbd>Stick</kbd><kbd>Jump</kbd><kbd>Phone</kbd></td></tr>
       </table>
     </div>
   </section>
