@@ -251,6 +251,8 @@ function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudi
 for(const ev of['pointerup','keydown'])addEventListener(ev,()=>{ensureAudio();if(ac){if(!bgmOut)bgmInit();initRumble()}},{once:true});
 function applyVol(){if(mg)mg.gain.value=SET.snd?SET.vol:0}
 function beep(f,d,type='square',v=.05){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(mg);o.start();o.stop(ac.currentTime+d)}
+// 위로 휘는 짧은 음(점프용). beep보다 귀에 잘 띄도록 음높이를 끌어올린다.
+function sweep(f0,f1,d,type,v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.7);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mg);o.start(t);o.stop(t+d+.02)}
 // ---------- 배경음악 (Web Audio 시퀀서, 150BPM 장조 댄스 비트) ----------
 // 구성: 처음 4마디 인트로(드럼+베이스+아르페지오) → 멜로디 A 4마디 → B 4마디 → A(한 옥타브 겹침) 4마디, 이후 A·B·A' 12마디 반복.
 // 4마디마다 끝에서 스네어 롤 필인. 파일 없이 코드로 만들어서 라이선스 걱정이 없다.
@@ -278,7 +280,7 @@ function splashSynth(){const t=ac.currentTime+.01,R=ac.sampleRate;
   tone(t+.02,90,240,.32,.12);tone(t+.02,180,480,.22,.03,'triangle');
   // "덩" 뒤 보글보글: 크고 낮은 거품부터 작은 거품으로
   for(let i=0;i<7;i++){const bt=t+.2+i*.07+Math.random()*.04,f0=260+i*60+Math.random()*80;tone(bt,f0,f0*1.9,.06,.05*(1-i/8))}}
-function bgmInit(){bgmOut=ac.createGain();bgmOut.gain.value=.16;bgmOut.connect(mg);drumBus=ac.createGain();drumBus.connect(bgmOut);musBus=ac.createGain();musBus.gain.value=1;musBus.connect(bgmOut);
+function bgmInit(){bgmOut=ac.createGain();bgmOut.gain.value=.12;bgmOut.connect(mg);drumBus=ac.createGain();drumBus.connect(bgmOut);musBus=ac.createGain();musBus.gain.value=1;musBus.connect(bgmOut);
   const L=ac.sampleRate*.6|0,b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.random()*2-1;noiseB=b}
 function vo(t,f,d,type,v,cut,bus=musBus){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;let n=o;
   if(cut){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.Q.value=4;fl.frequency.setValueAtTime(cut,t);fl.frequency.exponentialRampToValueAtTime(cut*.35,t+d);o.connect(fl);n=fl}
@@ -332,7 +334,7 @@ function phoneCrash(o){pcrash={at:performance.now(),o};$('phone').classList.add(
 function crashSfx(){beep(260,.09,'square',.09);setTimeout(()=>beep(120,.45,'sawtooth',.08),70)}
 function flap(){if(state==='play'){jb=.22;if(tut&&tut.step===2)tutNext()}}
 function phoneUpdate(dt){const D=DIFF[diff];
-  jb-=dt;if(jb>0&&run.g){run.vy=-400;run.g=false;jb=0;beep(700,.07,'triangle',.04)}
+  jb-=dt;if(jb>0&&run.g){run.vy=-400;run.g=false;jb=0;sweep(600,1100,.09,'triangle',.12)}
   run.vy+=1150*dt;run.y+=run.vy*dt;if(run.y>=GY){if(!run.g)run.land=.14;run.y=GY;run.vy=0;run.g=true}run.land=Math.max(0,run.land-dt);run.t+=dt;
   if(tut&&tut.step<2)return;
   const sp=Math.min(D.cap,D.sp+Math.min(pscore*D.acc,D.max)+Math.min(Math.max(0,P.y),topY)/topY*15+(cleared?Math.min(D.end,endT*D.endRate):0));
@@ -341,7 +343,7 @@ function phoneUpdate(dt){const D=DIFF[diff];
   if(!lastO||lastO.x<W-Math.max(D.gap+Math.random()*D.var,phoneGap(sp)+Math.random()*40)){const t=OBS[Math.random()<(diff?.45:.3)?(diff&&Math.random()<.4?2:1):0];obs.push({x:W+20+Math.random()*30,...t})}
   if(obs.length&&obs[0].x<-40)obs.shift();
   for(const o of obs){
-    if(!o.pass&&o.x+o.w<BX-7){o.pass=true;pscore++;beep(1320,.06,'sine',.04)}
+    if(!o.pass&&o.x+o.w<BX-7){o.pass=true;pscore++;beep(1320,.06,'sine',.07)}
     if(BX+5>o.x+5&&BX-5<o.x+o.w-5&&run.y>GY-o.h+8){phoneCrash(o);return die('The kid in your phone tripped over an obstacle.',crashSfx,900)}}}
 function drawObs(g,o){const b=GY;g.lineWidth=2;g.strokeStyle=INK;g.lineJoin='round';
   if(o.k==='bin'){const x=o.x,t=b-o.h;g.fillStyle='#6c7cf0';g.beginPath();g.roundRect(x,t+4,o.w,o.h-4,[2,2,5,5]);g.fill();g.stroke();
@@ -485,7 +487,7 @@ function resetCrumble(){for(const b of plats)if(b.kind==='crumble'){b.gone=false
 const TUT_K=[['Walk with W A S D','Movement follows the camera'],['Press Space to jump!','Hop up to the next platform'],['Press ↑ or J to make the kid in your phone jump','You can also click the phone'],['The water is rising. Climb!','Keep an eye on the phone game too']];
 const TUT_T=[['Drag the left circle to walk',''],['Tap the jump button',''],['Tap the blue phone button','The kid in your phone jumps'],['The water is rising. Climb!','Keep an eye on the phone game too']];
 function tutShow(){const el=$('tut');if(!tut||state==='menu'){el.hidden=true;return}const L=(isTouch?TUT_T:TUT_K)[tut.step];el.hidden=false;el.innerHTML=L[0]+(L[1]?`<small>${L[1]}</small>`:'')}
-function tutNext(){tut.step++;tut.t=0;beep(880,.08,'triangle',.04);tutShow()}
+function tutNext(){tut.step++;tut.t=0;beep(880,.08,'triangle',.07);tutShow()}
 function tutTick(dt){if(!tut)return;tut.t+=dt;
   if(tut.step===0){if(Math.hypot(hv.x,hv.y)>2.5)tut.m=(tut.m||0)+dt;if(tut.m>.6)tutNext()}
   else if(tut.step===3&&tut.t>3.5){tut=null;tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}tutShow()}}
@@ -610,7 +612,7 @@ function updateWorld(dt){
   for(const b of plats){if(b.kind!=='crumble')continue;
     if(b.gone){b.fy+=dt;b.mesh.position.set(b.base.x,b.base.y-b.fy*b.fy*7,b.base.z);b.mesh.visible=b.fy<1.4;if(b.fy>4){b.gone=false;b.ct=0;b.mesh.visible=true;b.mesh.position.copy(b.base)}}
     else{if(state==='play'&&onG&&gr===b)b.ct+=dt;else b.ct=Math.max(0,b.ct-dt*.5);const sh=b.ct*.08;b.mesh.position.set(b.base.x+(Math.random()-.5)*sh,b.base.y,b.base.z+(Math.random()-.5)*sh);
-      if(b.ct>.8){b.gone=true;b.fy=0;if(gr===b){onG=false;gr=null}beep(150,.25,'square',.04)}}}
+      if(b.ct>.8){b.gone=true;b.fy=0;if(gr===b){onG=false;gr=null}beep(150,.25,'square',.06)}}}
   const carsOn=wY<.6;
   for(const c of cars){c.g.visible=carsOn;c.a+=c.s*dt/ (c.r/18);c.g.position.set(Math.cos(c.a)*c.r,0,Math.sin(c.a)*c.r);c.g.rotation.y=-c.a+(c.s>0?Math.PI:0)}
   bolt.rotation.y+=dt*1.5;bolt.position.y=topY+2+Math.sin(clock*2)*.2;bolt.visible=beam.visible=!cleared}
@@ -621,7 +623,7 @@ function updatePlayer(dt){
   const tx=mx*SPD*mag,tz=mz*SPD*mag,k=Math.min(1,(onG?(tx*hv.x+tz*hv.y>=hv.x*hv.x+hv.y*hv.y-.01&&mag>0?36:16):6)*dt);hv.x+=(tx-hv.x)*k;hv.y+=(tz-hv.y)*k;
   kn.multiplyScalar(Math.max(0,1-2.5*dt));knockCd-=dt;
   coyote=onG?COYOTE:coyote-dt;jbuf-=dt;
-  if(jbuf>0&&coyote>0){vy=JV;onG=false;coyote=0;jbuf=0;gr=null;beep(520,.08,'square',.03);if(tut&&tut.step===1)tutNext()}
+  if(jbuf>0&&coyote>0){vy=JV;onG=false;coyote=0;jbuf=0;gr=null;sweep(380,760,.12,'square',.09);if(tut&&tut.step===1)tutNext()}
   const wasG=onG;const S=4,h=dt/S,held=keys.Space||tHeld||gp.a;
   for(let s=0;s<S;s++){
     const prevY=P.y;vy=Math.max(vy-G*(held&&Math.abs(vy)<HANG_V?HANG_G:1)*h,-40);
