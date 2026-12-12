@@ -4,13 +4,15 @@ import { url } from '../url';
 import Logo from '../components/Logo.astro';
 import { ADSENSE_CLIENT } from '../ads';
 
-interface Props { title?: string; description?: string; play?: string; }
+interface Props { title?: string; description?: string; play?: string; noindex?: boolean; }
 const SITE_NAME = 'Odd Lemma';
-const { title, description = 'Odd Lemma makes free browser games. No download, play instantly.', play } = Astro.props;
+const { title, description = 'Odd Lemma makes free browser games. No download, play instantly.', play, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} - Free Browser Games`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(url('og.jpg'), Astro.site);
 const path = Astro.url.pathname;
+// 홈에서만: 구글 검색 결과에 사이트 이름을 'Odd Lemma'로 보여주기 위한 구조화 데이터
+const siteJsonLd = path === url() ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: 'OdL', url: new URL(url(), Astro.site).href }) : '';
 // SNS 계정 주소. 계정을 만들면 url만 채우면 바닥글에 링크가 나온다 (비어 있으면 안 보임).
 const social = [
   { label: 'TikTok', url: '' },
@@ -30,7 +32,7 @@ const nav = [
   <meta name="theme-color" content="#f4f2ee" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
   <link rel="icon" href={url('favicon.ico')} sizes="48x48" />
   <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
   <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
@@ -42,7 +44,13 @@ const nav = [
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  {siteJsonLd && <script type="application/ld+json" set:html={siteJsonLd} />}
   <link rel="preload" href={url('fonts/SpaceGrotesk.woff2')} as="font" type="font/woff2" crossorigin />
   <style is:global set:html={`@font-face{font-family:"Space Grotesk";src:url(${url('fonts/SpaceGrotesk.woff2')}) format("woff2");font-weight:300 700;font-display:swap}@font-face{font-family:"Fredoka";src:url(${url('fonts/Fredoka-400.woff2')}) format("woff2");font-weight:400;font-display:swap}`}></style>
   {ADSENSE_CLIENT && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous"></script>}

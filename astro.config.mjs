@@ -11,5 +11,8 @@ export default defineConfig({
   site: cname ? `https://${cname}` : 'https://csk112514.github.io',
   base: cname ? '/' : '/phoneclimb',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap({
+    // 게임 플레이 페이지는 public/ 안의 정적 HTML이라 자동 수집이 안 되므로 직접 추가
+    customPages: [`${cname ? `https://${cname}` : 'https://csk112514.github.io/phoneclimb'}/heads-down/play/`],
+  })],
 });
