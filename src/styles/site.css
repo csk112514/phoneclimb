@@ -94,7 +94,7 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 
 .brand { border-bottom: 1px solid var(--line); }
 .brand .wrap { padding-top: 56px; padding-bottom: 44px; text-align: center; }
-.brand h1 { font: 600 clamp(40px, 8vw, 72px)/1 "Fredoka", var(--sans); letter-spacing: -.01em; margin: 0; color: var(--head); }
+.brand h1 { font: 400 clamp(40px, 8vw, 72px)/1 "Fredoka", var(--sans); letter-spacing: -.01em; margin: 0; color: var(--head); }
 .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .game { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
 .game:hover { transform: translateY(-2px); border-color: #11111140; }
