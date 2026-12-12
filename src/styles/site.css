@@ -126,6 +126,7 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
   .brand-note { position: static; margin-top: 12px; }
 }
 
-.game-media { position: relative; }
-.platforms { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; padding: 6px 9px; border-radius: 999px; background: #0d0a2299; color: #ffffffd9; backdrop-filter: blur(4px); pointer-events: none; }
-.platforms svg { display: block; }
+.feature-body, .game-body { position: relative; }
+.platforms { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; color: #ffffff59; pointer-events: none; }
+.game-body .platforms { top: 16px; right: 16px; color: var(--dim); opacity: .55; }
+.platforms svg { display: block; width: 20px; height: 20px; }

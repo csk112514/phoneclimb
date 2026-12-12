@@ -27,9 +27,9 @@ const [featured, ...rest] = games;
           {featured.video
             ? <video src={url(featured.video)} poster={url(featured.image)} autoplay muted loop playsinline preload="metadata"></video>
             : <img src={url(featured.image)} alt="" />}
-          {featured.platforms && <Platforms list={featured.platforms} />}
         </a>
         <div class="feature-body">
+          {featured.platforms && <Platforms list={featured.platforms} />}
           <h2>{featured.name}</h2>
           <p>{featured.line}</p>
           <div class="feature-btns">
@@ -43,11 +43,9 @@ const [featured, ...rest] = games;
         <div class="games">
           {rest.map((g) => (
             <a class="game" href={url(`${g.slug}/`)}>
-              <div class="game-media">
-                <img src={url(g.image)} alt="" loading="lazy" />
-                {g.platforms && <Platforms list={g.platforms} />}
-              </div>
+              <img src={url(g.image)} alt="" loading="lazy" />
               <div class="game-body">
+                {g.platforms && <Platforms list={g.platforms} />}
                 <h2>{g.name}</h2>
                 <p>{g.line}</p>
               </div>
