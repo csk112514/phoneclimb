@@ -125,3 +125,8 @@ kbd { display: inline-block; white-space: nowrap; min-width: 26px; padding: 1px 
 @media (max-width: 560px) {
   .brand-note { position: static; margin-top: 12px; }
 }
+
+.feature-body, .game-body { position: relative; }
+.platforms { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; color: #ffffff59; pointer-events: none; }
+.game-body .platforms { top: 16px; right: 16px; color: var(--dim); opacity: .55; }
+.platforms svg { display: block; width: 20px; height: 20px; }
