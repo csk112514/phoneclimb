@@ -1,0 +1,163 @@
+[
+ {
+  "name": "01_cant_look_up",
+  "segments": [
+   {
+    "src": "full3",
+    "start": 1.3,
+    "end": 15.0
+   }
+  ],
+  "captions": [
+   {
+    "text": "i made a game where you\ncan't look up from your phone",
+    "from": 0,
+    "y": 230
+   },
+   {
+    "text": "the water doesn't wait btw",
+    "from": 6.5,
+    "y": 470,
+    "size": 52
+   }
+  ]
+ },
+ {
+  "name": "02_looked_up_for_one_second",
+  "segments": [
+   {
+    "src": "trip7",
+    "start": 0.5,
+    "end": 5.1,
+    "hold": 1.0
+   },
+   {
+    "src": "trip7",
+    "start": 5.1334,
+    "end": 6.6
+   }
+  ],
+  "captions": [
+   {
+    "text": "pov: you looked up\nfor one second",
+    "from": 0,
+    "y": 250
+   }
+  ]
+ },
+ {
+  "name": "03_the_water",
+  "segments": [
+   {
+    "src": "full3",
+    "start": 41.5,
+    "end": 53.6,
+    "hold": 0.7
+   },
+   {
+    "src": "full3",
+    "start": 53.7,
+    "end": 55.0
+   }
+  ],
+  "captions": [
+   {
+    "text": "stuck on this bar\nfor 20 seconds",
+    "from": 0,
+    "to": 6.5,
+    "y": 230
+   },
+   {
+    "text": "meanwhile the water:",
+    "from": 6.5,
+    "y": 230
+   }
+  ]
+ },
+ {
+  "name": "04_ways_to_lose",
+  "segments": [
+   {
+    "src": "trip7",
+    "start": 2.6,
+    "end": 5.1,
+    "hold": 0.7
+   },
+   {
+    "src": "fall5",
+    "start": 3.6,
+    "end": 6.2,
+    "hold": 0.6
+   },
+   {
+    "src": "full3",
+    "start": 50.7,
+    "end": 53.6,
+    "hold": 0.7
+   }
+  ],
+  "captions": [
+   {
+    "text": "ways to lose in my game",
+    "from": 0,
+    "y": 230
+   },
+   {
+    "text": "1. the kid in your phone trips",
+    "from": 0,
+    "to": 3.2,
+    "y": 360,
+    "size": 50
+   },
+   {
+    "text": "2. you walk off",
+    "from": 3.2,
+    "to": 6.4,
+    "y": 360,
+    "size": 50
+   },
+   {
+    "text": "3. the water",
+    "from": 6.4,
+    "y": 360,
+    "size": 50
+   }
+  ]
+ },
+ {
+  "name": "05_how_high",
+  "segments": [
+   {
+    "src": "full3",
+    "start": 1.3,
+    "end": 26.0,
+    "speed": 2
+   },
+   {
+    "src": "full3",
+    "start": 50.6,
+    "end": 53.6,
+    "hold": 0.5
+   },
+   {
+    "src": "full3",
+    "start": 53.7,
+    "end": 55.5
+   }
+  ],
+  "captions": [
+   {
+    "text": "how high can you climb\nwithout looking up",
+    "from": 0,
+    "to": 15.8,
+    "y": 230
+   },
+   {
+    "text": "38m. your turn",
+    "from": 15.8,
+    "y": 230,
+    "size": 64
+   }
+  ]
+ }
+]
