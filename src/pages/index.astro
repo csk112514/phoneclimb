@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import { url } from '../url';
 import Ad from '../components/Ad.astro';
 
-// 게임 목록. 새 게임을 만들면 여기에 한 줄 추가한다.
+// 게임 목록. 새 게임을 만들면 여기에 한 줄 추가한다. 첫 번째 게임이 첫 화면 큰 칸에 나온다.
+// video: public/ 아래 짧은 플레이 영상(소리 없음, 반복). 없으면 image만 보여 준다.
 const games = [
-  { slug: 'heads-down', name: 'Heads Down', line: 'Eyes on the phone. Water rising. Climb.', image: 'og.jpg' },
+  { slug: 'heads-down', name: 'Heads Down', line: 'Eyes on the phone. Water rising. Climb.', image: 'og.jpg', video: 'heads-down/clip.mp4' },
 ];
+const [featured, ...rest] = games;
 ---
 <Base>
   <section class="brand">
@@ -15,19 +17,37 @@ const games = [
     </div>
   </section>
 
-  <section class="block">
+  <section class="block feature-block">
     <div class="wrap">
-      <div class="games">
-        {games.map((g) => (
-          <a class="game" href={url(`${g.slug}/`)}>
-            <img src={url(g.image)} alt="" loading="lazy" />
-            <div class="game-body">
-              <h2>{g.name}</h2>
-              <p>{g.line}</p>
-            </div>
-          </a>
-        ))}
+      <div class="feature">
+        <a class="feature-media" href={url(`${featured.slug}/`)} aria-label={featured.name}>
+          {featured.video
+            ? <video src={url(featured.video)} poster={url(featured.image)} autoplay muted loop playsinline preload="metadata"></video>
+            : <img src={url(featured.image)} alt="" />}
+        </a>
+        <div class="feature-body">
+          <h2>{featured.name}</h2>
+          <p>{featured.line}</p>
+          <div class="feature-btns">
+            <a class="btn" href={url(`${featured.slug}/play/`)}>Play</a>
+            <a class="btn ghost" href={url(`${featured.slug}/`)}>About the game</a>
+          </div>
+        </div>
       </div>
+
+      {rest.length > 0 && (
+        <div class="games">
+          {rest.map((g) => (
+            <a class="game" href={url(`${g.slug}/`)}>
+              <img src={url(g.image)} alt="" loading="lazy" />
+              <div class="game-body">
+                <h2>{g.name}</h2>
+                <p>{g.line}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   </section>
 
