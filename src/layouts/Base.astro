@@ -10,6 +10,12 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} - Free Brows
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(url('og.jpg'), Astro.site);
 const path = Astro.url.pathname;
+// SNS 계정 주소. 계정을 만들면 url만 채우면 바닥글에 링크가 나온다 (비어 있으면 안 보임).
+const social = [
+  { label: 'TikTok', url: '' },
+  { label: 'YouTube', url: '' },
+  { label: 'Instagram', url: '' },
+].filter((s) => s.url);
 const nav = [
   { href: url('about/'), label: 'About' },
   { href: url('contact/'), label: 'Contact' },
@@ -53,6 +59,7 @@ const nav = [
         <a href={url('about/')}>About</a>
         <a href={url('privacy/')}>Privacy Policy</a>
         <a href={url('contact/')}>Contact</a>
+        {social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label}</a>)}
       </nav>
       <p>© {new Date().getFullYear()} Odd Lemma</p>
     </div>
