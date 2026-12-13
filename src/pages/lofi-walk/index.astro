@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Lofi Walk" description="A free lofi music browser game: walk through a pixel city at dusk, pick a vibe every bar, and download the song you made. No download, play instantly." play="lofi-walk/play/">
+  <section class="hero">
+    <img src={url('lofi-walk/cover.jpg')} alt="" style="image-rendering: pixelated" />
+    <div class="wrap">
+      <h1>Lofi Walk</h1>
+      <p>Take a walk. Pick a vibe. Keep the song.</p>
+      <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
+    </div>
+  </section>
+
+  <Ad name="gameTop" />
+
+  <section class="block">
+    <div class="wrap">
+      <div class="grid">
+        <div class="tile"><h3>A vibe every bar</h3><p>Cozy, Mellow, Spark, Dreamy, Twist.</p></div>
+        <div class="tile"><h3>She dances to it</h3><p>Sway, glide, spin, hop, moonwalk.</p></div>
+        <div class="tile"><h3>Keep the song</h3><p>Reach the café. Download your MP3.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Controls</h2>
+      <table class="keys">
+        <tr><td>Pick a vibe</td><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></td></tr>
+        <tr><td>Start / Pause</td><td><kbd>Space</kbd></td></tr>
+        <tr><td>Sound</td><td><kbd>M</kbd></td></tr>
+        <tr><td>Mouse / Touch</td><td><kbd>Click</kbd><kbd>Tap</kbd></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <Ad name="gameBottom" />
+
+  <section class="block center">
+    <div class="wrap">
+      <h2>Free. No download.</h2>
+      <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
+    </div>
+  </section>
+</Base>
