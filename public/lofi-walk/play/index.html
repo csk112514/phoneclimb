@@ -276,17 +276,17 @@ function makeMelody(song, b, ch){
    ===================================================================== */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
-const MIX = {keys:3.4, bass:.28, drum:.85, bell:3.6};
+const MIX = {keys:.55, bass:.28, drum:.85, bell:.4};
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
   E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
   const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25; comp.connect(E.mute);
+  comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25; const makeup = ctx.createGain(); makeup.gain.value = 1.5; comp.connect(makeup); makeup.connect(E.mute);
   const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 7800; warm.connect(comp);
   const sat = ctx.createWaveShaper(), curve = new Float32Array(1024);
   for (let i = 0; i < 1024; i++){ const x = i / 1023 * 2 - 1; curve[i] = Math.tanh(1.6 * x) / Math.tanh(1.6); }
   sat.curve = curve; sat.connect(warm);
-  E.master = ctx.createGain(); E.master.gain.value = .68; E.master.connect(sat);
+  E.master = ctx.createGain(); E.master.gain.value = .45; E.master.connect(sat);
   // reverb from a generated impulse
   const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); let y = 0; for (let i = 0; i < len; i++){ y = y * .5 + (r() * 2 - 1) * .5; d[i] = y * Math.pow(1 - i / len, 3); } }
@@ -296,7 +296,7 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2600, MIX.keys); E.bass = bus(420, MIX.bass); E.drum = bus(5200, MIX.drum); E.bell = bus(4200, MIX.bell);
+  E.keys = bus(2200, MIX.keys); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(4200, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
   send(E.keys, .32); send(E.bell, .6);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
@@ -306,6 +306,7 @@ function makeEngine(ctx, seed){
   // pitch: tape wobble (slow LFO) + a bend source for the final tape stop
   E.pitch = ctx.createConstantSource(); E.pitch.offset.value = 0; E.pitch.start(0);
   const lfo = ctx.createOscillator(); lfo.frequency.value = .5; E.wob = ctx.createGain(); E.wob.gain.value = 9; lfo.connect(E.wob); lfo.start(0);
+  const tl = ctx.createOscillator(); tl.frequency.value = 3.2; E.trem = ctx.createGain(); E.trem.gain.value = .18; tl.connect(E.trem); tl.start(0);
   E.ep = ctx.createPeriodicWave(new Float32Array(6), new Float32Array([0, 1, .22, .05, .02, .006]));
   return E;
 }
@@ -360,26 +361,45 @@ function piano(E, midi, t, vel, len, bus, pan, rel = .35){
   const c = E.ctx, src = c.createBufferSource(), g = c.createGain();
   src.buffer = PIANO.buf.get(best); src.playbackRate.value = Math.pow(2, (midi - best) / 12);
   if (src.detune){ E.pitch.connect(src.detune); E.wob.connect(src.detune); }
-  g.gain.setValueAtTime(vel, t); g.gain.setTargetAtTime(0, t + len, rel);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .012); g.gain.setTargetAtTime(0, t + len, rel);
   let out = g;
   if (pan && c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
   src.connect(g); out.connect(bus); src.start(t); src.stop(t + len + rel * 7);
   src.onended = () => { if (src.detune){ try { E.pitch.disconnect(src.detune); } catch(e){} try { E.wob.disconnect(src.detune); } catch(e){} } g.disconnect(); if (out !== g) out.disconnect(); };
 }
-function chordHit(E, v, t, len, vel){
-  const n = v.upper.length;
+// part: 'all', 'low' (bottom two notes) or 'high' (top two). roll: seconds between notes.
+/* soft electric piano: two-operator FM (tine that fades fast into a round sine body) + slow stereo tremolo.
+   Synthesized, so no pitch-shifted samples and no hammer noise. */
+function ep(E, midi, t, vel, len, bus, pan = 0, bright = 1){
+  const c = E.ctx, f = mtof(midi), car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+  car.frequency.value = f; mod.frequency.value = f;
+  const hiCut = Math.max(.35, 1 - (midi - 60) / 40), idx = f * .9 * vel * bright * hiCut;   // higher notes, softer tine
+  mg.gain.setValueAtTime(idx, t); mg.gain.setTargetAtTime(f * .12 * bright, t, .09);
+  mod.connect(mg); mg.connect(car.frequency);
+  for (const o of [car, mod]){ E.pitch.connect(o.detune); E.wob.connect(o.detune); }
+  const a = .3 * vel, rel = .45;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .006);
+  g.gain.setTargetAtTime(a * .35, t + .006, .9); g.gain.setTargetAtTime(0, t + len, rel);
+  let out = g;
+  if (c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = pan; E.trem.connect(p.pan); g.connect(p); out = p; }
+  car.connect(g); out.connect(bus);
+  const end = t + len + rel * 6; car.start(t); mod.start(t); car.stop(end); mod.stop(end);
+  car.onended = () => { for (const o of [car, mod]){ try { E.pitch.disconnect(o.detune); } catch(e){} try { E.wob.disconnect(o.detune); } catch(e){} }
+    mg.disconnect(); g.disconnect(); if (out !== g){ try { E.trem.disconnect(out.pan); } catch(e){} out.disconnect(); } };
+}
+function chordHit(E, v, t, len, vel, part = 'all', roll = .03){
+  const n = v.upper.length, lo = part === 'high' ? n - 2 : 0, hi = part === 'low' ? 2 : n;
   v.upper.forEach((m, i) => {
-    const tt = t + i * (PIANO.buf ? .022 : .014), pan = n > 1 ? -.25 + .5 * i / (n - 1) : 0;
-    if (PIANO.buf){ piano(E, m, tt, vel * (.3 - i * .02), len, E.keys, pan); return; }
-    tone(E, E.ep, m, tt, vel * .15, len, E.keys, {pan});
-    tone(E, 'sine', m + 24, tt, vel * .01, .04, E.keys, {a:.002, dec:.05, sus:0, rel:.05});   // tiny tine
+    if (i < lo || i >= hi) return;
+    const tt = t + (i - lo) * roll, pan = n > 1 ? -.25 + .5 * i / (n - 1) : 0;
+    ep(E, m, tt, vel * (1 - i * .07), len, E.keys, pan);
   });
 }
 function bassNote(E, m, t, len, vel){
   tone(E, 'triangle', m, t, vel * .26, len, E.bass, {a:.02, dec:.5, sus:.7, rel:.08, wob:false});
   tone(E, 'sine', m, t, vel * .24, len, E.bass, {a:.02, dec:.5, sus:.75, rel:.08, wob:false});
 }
-function bell(E, m, t, vel, pan){ if (PIANO.buf) return piano(E, m, t, vel * .2, .9, E.bell, pan, .5); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
+function bell(E, m, t, vel, pan){ return ep(E, m, t, vel * .7, .5, E.bell, pan, 1.3); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
 function duck(E, t){
   [[E.keys.duck, .72], [E.bass.duck, .82]].forEach(([g, d]) => { g.gain.setTargetAtTime(d, t, .008); g.gain.setTargetAtTime(1, t + .05, .16); });
 }
@@ -416,6 +436,19 @@ function tapeStop(E, t){
   E.pitch.offset.setValueAtTime(0, t); E.pitch.offset.linearRampToValueAtTime(-1400, t + 1.5);
   [E.keys, E.bass, E.bell].forEach(g => { g.gain.setValueAtTime(g.gain.value, t + .5); g.gain.linearRampToValueAtTime(0, t + 1.6); });
 }
+// keyboard comping: one pattern per bar, lots of air. [step, length in steps, velocity, part, roll]
+const COMP = [   // one chord per bar; only where it lands and how long it rings change
+  [[0, 15, 1, 'all', .012]],     // on the one, let it ring
+  [[0, 8, .9, 'all', .012]],     // on the one, then silence
+  [[2, 13, .9, 'all', .015]],    // lay back: let the bass land first
+  [[0, 11, .85, 'all', .012]],
+];
+function compFor(song, b){
+  if (b < 2) return 0;
+  let c = hash(song.seed, 900 + b) % COMP.length; const prev = compFor(song, b - 1);
+  if (c === prev) c = (c + 1 + hash(song.seed, 950 + b) % (COMP.length - 1)) % COMP.length;   // never the same twice in a row
+  return c;
+}
 // one 16th-note step of the song. Live playback and the MP3 render both call this.
 function scheduleStep(E, song, b, s, t){
   const bar = song.bars[b]; if (!bar) return;
@@ -428,22 +461,14 @@ function scheduleStep(E, song, b, s, t){
     return;
   }
   const r = rng(hash(song.seed, b * 16 + s)), tt = t + (s % 4 === 2 ? STEP * .3 : s % 2 === 1 ? STEP * .18 : 0);   // lazy swing
-  const vari = hash(song.seed, 900 + b) % 3, v = bar.voicing, held = bar.changed ? 1 : .8;
+  const v = bar.voicing, held = bar.changed ? 1 : .8;
   // drums
   if (s === 0 || s === 10) kick(E, tt, s === 0 ? 1 : .85);
-  if (s === 3 && b % 2 === 1 && r() < .5) kick(E, tt, .55);
   if (s === 4 || s === 12) snare(E, tt, 1);
-  if (s === 15 && b % 2 === 1) snare(E, tt, .25);
-  if (s === 14 && b % 4 === 3) snare(E, tt, .35);
   if (s % 2 === 0) hat(E, tt, (s % 4 === 0 ? .9 : .6) * (.85 + r() * .3));
-  else if (r() < .18) hat(E, tt, .3);
   // keys
-  if (vari === 2){ if (s === 0) chordHit(E, v, tt, STEP * 15, .95 * held); }
-  else {
-    if (s === 0) chordHit(E, v, tt, STEP * (vari === 1 ? 6 : 9.6), held);
-    if (vari === 1 && s === 6) chordHit(E, v, tt, STEP * 3.5, .5);
-    if (s === 10) chordHit(E, v, tt, STEP * 5.6, .55);
-  }
+  const kt = tt + .018;   // keys sit a little behind the beat
+  for (const [st, len, vel, part, roll] of COMP[compFor(song, b)]) if (st === s) chordHit(E, v, kt, STEP * len, vel * held, part, roll);
   // bass
   if (s === 0) bassNote(E, v.bass, tt, STEP * 9, 1);
   if (s === 10) bassNote(E, v.bass + (hash(song.seed, 700 + b) % 4 === 0 ? 12 : 0), tt, STEP * 5.5, .8);
