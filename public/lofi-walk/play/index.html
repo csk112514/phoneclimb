@@ -310,7 +310,7 @@ function makeMelody(song, b, ch){
    ===================================================================== */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
-const MIX = {keys:.55, bass:.34, drum:.85, bell:.06, pad:.7};
+const MIX = {keys:.6, bass:.34, drum:.85, bell:.06, pad:.7};
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
   E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
@@ -332,7 +332,7 @@ function makeEngine(ctx, seed){
   };
   E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(750, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
-  send(E.keys, .18); send(E.bell, .5); send(E.pad, .45);
+  send(E.keys, .24); send(E.bell, .5); send(E.pad, .45);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
   const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
@@ -417,7 +417,7 @@ function ep(E, midi, t, vel, len, bus, pan = 0, bright = 1, vib = 0){
     vg.gain.setValueAtTime(0, t); vg.gain.setValueAtTime(0, t + .18); vg.gain.linearRampToValueAtTime(vib, t + .7);
     vl.connect(vg); vg.connect(car.detune); vg.connect(mod.detune);
   }
-  const a = .3 * vel, rel = .28;
+  const a = .3 * vel, rel = .36;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .006);
   g.gain.setTargetAtTime(a * .35, t + .006, .9); g.gain.setTargetAtTime(0, t + len, rel);
   let out = g;
@@ -436,8 +436,11 @@ function chordHit(E, v, t, len, vel, part = 'all', roll = .03){
   const n = v.upper.length, lo = part === 'high' ? n - 2 : 0, hi = part === 'low' ? 2 : n;
   v.upper.forEach((m, i) => {
     if (i < lo || i >= hi) return;
-    const tt = t + (i - lo) * roll, pan = n > 1 ? -.25 + .5 * i / (n - 1) : 0;
-    ep(E, m, tt, vel * (1 - i * .07), len, E.keys, pan);
+    // keep the notes apart a little: a touch more roll, wider spread, and fewer overtones on the lower notes
+    // (low-note harmonics are what smear into the notes above them)
+    const tt = t + (i - lo) * Math.max(roll, .022), pan = n > 1 ? -.38 + .76 * i / (n - 1) : 0;
+    const bright = n > 1 ? .5 + .35 * i / (n - 1) : .7;
+    ep(E, m, tt, vel * (.9 - i * .04), len, E.keys, pan, bright);
   });
 }
 function bassNote(E, m, t, len, vel, high = false){   // plucked: falls away instead of humming at one level
@@ -502,10 +505,10 @@ function tapeStop(E, t){
 }
 // keyboard comping: one pattern per bar, lots of air. [step, length in steps, velocity, part, roll]
 const COMP = [   // one chord per bar; only where it lands and how long it rings change
-  [[0, 10, 1, 'all', .012]],     // on the one, ring for most of the bar
-  [[0, 7, .9, 'all', .012]],     // on the one, then silence
-  [[2, 9, .9, 'all', .015]],     // lay back: let the bass land first
-  [[0, 8, .85, 'all', .012]],
+  [[0, 13, 1, 'all', .012]],     // on the one, ring for most of the bar
+  [[0, 11, .9, 'all', .012]],    // on the one, a little shorter
+  [[2, 12, .9, 'all', .015]],    // lay back: let the bass land first
+  [[0, 12, .85, 'all', .012]],
 ];
 function compFor(song, b){
   if (b < 2) return 0;
