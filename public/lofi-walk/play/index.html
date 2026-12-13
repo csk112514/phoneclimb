@@ -296,7 +296,7 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(4200, MIX.bell);
+  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(3000, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
   send(E.keys, .32); send(E.bell, .6); send(E.pad, .8);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
@@ -413,7 +413,7 @@ function vibes(E, midi, t, vel, pan = 0){
   const trem = c.createOscillator(), tg = c.createGain(), amp = c.createGain(); trem.frequency.value = 5.2; tg.gain.value = .12; amp.gain.value = .88;
   trem.connect(tg); tg.connect(amp.gain); amp.connect(out); vib.connect(vd);
   const nodes = [vib, trem];
-  for (const [ratio, lvl, dec] of [[1, .32, .9], [3.95, .07, .18], [9.9, .025, .05]]){
+  for (const [ratio, lvl, dec] of [[1, .32, .9], [3.95, .045, .15], [9.9, .01, .04]]){
     const o = c.createOscillator(), g = c.createGain();
     o.frequency.value = f * ratio; vd.connect(o.detune); E.pitch.connect(o.detune);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + .003); g.gain.setTargetAtTime(0, t + .003, dec);
