@@ -919,7 +919,7 @@ function drawSprite(fn){
   OUTL = null; fn();
 }
 /* drawn walk cycle: WALK.N frames in 48×66 cells, feet on row 64, facing right. Until it loads (or if it fails) the coded sprite is used. */
-const WALK = {img: new Image(), ok: false, CW: 48, CH: 66, N: 6, STAND: 1, STRIDE: 20};   // N frames = two steps; STAND = feet-together frame; STRIDE = px the ground moves per step, so the planted foot stays put
+const WALK = {img: new Image(), ok: false, CW: 48, CH: 66, N: 14, STAND: 6, STRIDE: 20};   // N frames = two steps; STAND = feet-together frame; STRIDE = px the ground moves per step, so the planted foot stays put
 WALK.img.onload = () => { WALK.ok = true; }; WALK.img.src = 'walk.png';
 function drawWalkFrame(i, dx, by){ g.drawImage(WALK.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65 + by, WALK.CW, WALK.CH); }
 function drawWalker(t, dist, beat){
