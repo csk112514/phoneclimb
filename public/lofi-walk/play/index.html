@@ -276,7 +276,7 @@ function makeMelody(song, b, ch){
    ===================================================================== */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
-const MIX = {keys:.55, bass:.28, drum:.85, bell:.4, pad:1};
+const MIX = {keys:.55, bass:.28, drum:.85, bell:.33, pad:1};
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
   E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
@@ -296,7 +296,7 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(4200, MIX.bell);
+  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(3000, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
   send(E.keys, .32); send(E.bell, .6); send(E.pad, .8);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
@@ -404,7 +404,25 @@ function bassNote(E, m, t, len, vel){
   tone(E, 'triangle', m, t, vel * .26, len, E.bass, {a:.02, dec:.5, sus:.7, rel:.08, wob:false});
   tone(E, 'sine', m, t, vel * .24, len, E.bass, {a:.02, dec:.5, sus:.75, rel:.08, wob:false});
 }
-function bell(E, m, t, vel, pan){ return ep(E, m, t, vel * .7, .5, E.bell, pan, 1.3); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
+/* vibraphone: a sine bar with its 4th and 10th partials, a soft mallet tick, gentle pitch vibrato and motor tremolo */
+function vibes(E, midi, t, vel, pan = 0){
+  const c = E.ctx, f = mtof(midi), out = c.createGain(), dur = 2.2;
+  out.gain.value = vel;
+  if (c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = pan; out.connect(p); p.connect(E.bell); } else out.connect(E.bell);
+  const vib = c.createOscillator(), vd = c.createGain(); vib.frequency.value = 5.2; vd.gain.value = 7;   // ±7 cents
+  const trem = c.createOscillator(), tg = c.createGain(), amp = c.createGain(); trem.frequency.value = 5.2; tg.gain.value = .12; amp.gain.value = .88;
+  trem.connect(tg); tg.connect(amp.gain); amp.connect(out); vib.connect(vd);
+  const nodes = [vib, trem];
+  for (const [ratio, lvl, dec] of [[1, .32, .9], [3.95, .045, .15], [9.9, .01, .04]]){
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = f * ratio; vd.connect(o.detune); E.pitch.connect(o.detune);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + .003); g.gain.setTargetAtTime(0, t + .003, dec);
+    o.connect(g); g.connect(amp); nodes.push(o);
+  }
+  for (const n of nodes){ n.start(t); n.stop(t + dur); }
+  nodes[2].onended = () => { for (const n of nodes.slice(2)){ try { E.pitch.disconnect(n.detune); } catch(e){} } for (const n of nodes) n.disconnect(); out.disconnect(); };
+}
+function bell(E, m, t, vel, pan){ return vibes(E, m, t, vel, pan); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
 function duck(E, t){
   [[E.keys.duck, .72], [E.bass.duck, .82]].forEach(([g, d]) => { g.gain.setTargetAtTime(d, t, .008); g.gain.setTargetAtTime(1, t + .05, .16); });
 }
