@@ -296,7 +296,7 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2200, MIX.keys); E.bass = bus(420, MIX.bass); E.drum = bus(5200, MIX.drum); E.bell = bus(4200, MIX.bell);
+  E.keys = bus(2200, MIX.keys); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(4200, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
   send(E.keys, .32); send(E.bell, .6);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
@@ -437,12 +437,11 @@ function tapeStop(E, t){
   [E.keys, E.bass, E.bell].forEach(g => { g.gain.setValueAtTime(g.gain.value, t + .5); g.gain.linearRampToValueAtTime(0, t + 1.6); });
 }
 // keyboard comping: one pattern per bar, lots of air. [step, length in steps, velocity, part, roll]
-const COMP = [
-  [[0, 15, 1, 'all', .035]],                                          // one chord, let it ring
-  [[0, 6, 1, 'all', .03], [11, 4, .45, 'high', .05]],                 // chord, breathe, a soft answer up top
-  [[0, 3, .9, 'all', .025], [7, 7, .7, 'all', .03]],                  // short stab, then the swung 'and' of 2
-  [[0, 8, .85, 'low', .06], [3, 9, .6, 'high', .07]],                 // broken: bottom, then top
-  [[2, 12, .9, 'all', .045]],                                         // lay back: let the bass land first
+const COMP = [   // one chord per bar; only where it lands and how long it rings change
+  [[0, 15, 1, 'all', .012]],     // on the one, let it ring
+  [[0, 8, .9, 'all', .012]],     // on the one, then silence
+  [[2, 13, .9, 'all', .015]],    // lay back: let the bass land first
+  [[0, 11, .85, 'all', .012]],
 ];
 function compFor(song, b){
   if (b < 2) return 0;
@@ -465,12 +464,8 @@ function scheduleStep(E, song, b, s, t){
   const v = bar.voicing, held = bar.changed ? 1 : .8;
   // drums
   if (s === 0 || s === 10) kick(E, tt, s === 0 ? 1 : .85);
-  if (s === 3 && b % 2 === 1 && r() < .5) kick(E, tt, .55);
   if (s === 4 || s === 12) snare(E, tt, 1);
-  if (s === 15 && b % 2 === 1) snare(E, tt, .25);
-  if (s === 14 && b % 4 === 3) snare(E, tt, .35);
   if (s % 2 === 0) hat(E, tt, (s % 4 === 0 ? .9 : .6) * (.85 + r() * .3));
-  else if (r() < .18) hat(E, tt, .3);
   // keys
   const kt = tt + .018;   // keys sit a little behind the beat
   for (const [st, len, vel, part, roll] of COMP[compFor(song, b)]) if (st === s) chordHit(E, v, kt, STEP * len, vel * held, part, roll);
