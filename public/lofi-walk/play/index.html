@@ -918,8 +918,8 @@ function drawSprite(fn){
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]){ g.translate(ox, oy); fn(); g.translate(-ox, -oy); }
   OUTL = null; fn();
 }
-/* drawn walk cycle: 8 frames in 48×66 cells, feet on row 64, facing right. Until it loads (or if it fails) the coded sprite is used. */
-const WALK = {img: new Image(), ok: false, CW: 48, CH: 66, STRIDE: 20};   // STRIDE: px the ground moves per step (4 frames), so the planted foot stays put
+/* drawn walk cycle: WALK.N frames in 48×66 cells, feet on row 64, facing right. Until it loads (or if it fails) the coded sprite is used. */
+const WALK = {img: new Image(), ok: false, CW: 48, CH: 66, N: 6, STAND: 1, STRIDE: 20};   // N frames = two steps; STAND = feet-together frame; STRIDE = px the ground moves per step, so the planted foot stays put
 WALK.img.onload = () => { WALK.ok = true; }; WALK.img.src = 'walk.png';
 function drawWalkFrame(i, dx, by){ g.drawImage(WALK.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65 + by, WALK.CW, WALK.CH); }
 function drawWalker(t, dist, beat){
@@ -945,7 +945,7 @@ function drawWalker(t, dist, beat){
   R(x - 11 - (lift / 3 | 0), GROUND + 1, 22 + (lift / 1.5 | 0), 3, 'rgba(0,0,0,.35)');
   g.save(); g.translate(Math.round(x), GROUND + 1 + lift); g.scale(flip ? -1 : 1, 1);
   if (WALK.ok && frame === 'side' && p.arms === 'swing' && !(mv && mv.type === 'spin')){
-    const i = cyc === null ? 2 : (2 + Math.floor(((cyc % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * 8)) % 8;
+    const i = cyc === null ? WALK.STAND : (WALK.STAND + Math.floor(((cyc % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * WALK.N)) % WALK.N;
     drawWalkFrame(i, p.dx, cyc === null ? -p.bob : 0);
   } else drawSprite(frame === 'side' ? () => spriteSide(p) : () => spriteFront(p, frame === 'back'));
   g.restore();
