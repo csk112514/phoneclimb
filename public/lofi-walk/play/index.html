@@ -256,17 +256,59 @@ function voice(ch, prev){
   if (!best) best = pcs.map(p => 60 + p).sort((a, b) => a - b);
   return {upper: best, bass: 33 + ((ch.root - 9 + 12) % 12)};       // bass A1..G♯2
 }
+/* melody: short motifs in 4-bar phrases (call, breath, varied call, landing), built on the key's
+   major pentatonic and landing on chord tones. Same seed + same chords = same melody. */
+const PENTA = [0, 2, 4, 7, 9];
+const MOTIFS = [   // r: [step, ...] in the bar, c: pentatonic steps from the anchor
+  {r:[2, 4, 6],        c:[0, 1, -1]},
+  {r:[3, 4, 10],       c:[0, -1, -2]},
+  {r:[6, 8, 10],       c:[0, 1, 2]},
+  {r:[0, 3, 6],        c:[2, 1, 0]},
+  {r:[2, 3, 4, 12],    c:[0, 1, 0, -1]},
+  {r:[4, 6, 7, 10],    c:[-1, 0, 1, 0]},
+];
+let MEL_STYLE = 'sparse';   // 'phrase' | 'sparse' | 'hook'
+function melPool(song, ch){
+  const bad = Q[ch.q].iv.includes(13) ? (ch.root + 13) % 12 : -1;
+  const pcs = Q[ch.q].iv.map(i => (ch.root + i) % 12).filter(p => p !== bad), out = [];
+  for (let m = 67; m <= 88; m++){ const d = ((m - song.key) % 12 + 12) % 12; if ((PENTA.includes(d) || pcs.includes(m % 12)) && m % 12 !== bad) out.push(m); }
+  return {pool:out, tones:pcs};
+}
+const nearestIn = (list, m) => list.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
+function landOn(song, ch, m){   // nearest chord tone (3rd/7th/9th preferred over the root)
+  const {pool, tones} = melPool(song, ch), cand = pool.filter(x => tones.includes(x % 12));
+  return cand.length ? nearestIn(cand, m) : nearestIn(pool, m);
+}
+function playMotif(song, ch, mot, anchorNear, shift, r, soft = 1){
+  const {pool} = melPool(song, ch), a = pool.indexOf(landOn(song, ch, anchorNear)), out = [];
+  mot.r.forEach((st, k) => {
+    let m = pool[Math.max(0, Math.min(pool.length - 1, a + mot.c[k] + shift))];
+    if (k === mot.r.length - 1) m = landOn(song, ch, m);
+    out.push({s:st, m, v:(k === 0 ? .8 : k === mot.r.length - 1 ? .9 : .6) * soft * (.9 + r() * .15)});
+  });
+  return out;
+}
 function makeMelody(song, b, ch){
-  const r = rng(hash(song.seed, 5000 + b)), pcs = Q[ch.q].iv.map(i => (ch.root + i) % 12), pool = [];
-  for (let m = 70; m <= 86; m++) if (pcs.includes(m % 12)) pool.push(m);
-  const out = [], dens = b < 2 ? .12 : b === END_BAR ? 0 : .34;
-  let last = song.lastMel || 77;
-  for (const s of [2, 3, 6, 8, 11, 14]) if (r() < dens){
-    const near = pool.slice().sort((a, c) => Math.abs(a - last) - Math.abs(c - last)).slice(0, 3);
-    const m = near[Math.floor(r() * near.length)];
-    out.push({s, m, v:.55 + r() * .45}); last = m;
+  if (b < 2 || b === END_BAR) return [];
+  const r = rng(hash(song.seed, 5000 + b)), ph = (b - 2) % 4, phrase = Math.floor((b - 2) / 4);
+  const mot = MOTIFS[hash(song.seed, 77) % MOTIFS.length], mot2 = MOTIFS[(hash(song.seed, 77) + 1 + hash(song.seed, 78) % (MOTIFS.length - 1)) % MOTIFS.length];
+  const home = [79, 81, 76, 79][phrase % 4];   // each phrase starts from a slightly different height
+  let out = [];
+  if (MEL_STYLE === 'phrase'){
+    if (ph === 0) out = playMotif(song, ch, mot, home, 0, r);
+    else if (ph === 1) out = r() < .5 ? [{s:10, m:landOn(song, ch, song.lastMel - 2), v:.45}] : [];
+    else if (ph === 2) out = playMotif(song, ch, mot, song.lastMel, phrase % 2 ? -1 : 1, r);
+    else out = [{s:2, m:landOn(song, ch, song.lastMel - 3), v:.85}];
+  } else if (MEL_STYLE === 'sparse'){
+    if (ph % 2 === 0) out = [{s:2, m:landOn(song, ch, ph === 0 ? home : song.lastMel - 2), v:.85}];
+    else if (r() < .7){ const {pool} = melPool(song, ch); out = [{s:8, m:pool[Math.max(0, pool.indexOf(nearestIn(pool, song.lastMel)) - 1)], v:.6}]; }
+  } else {   // hook: a two-bar hook, then a two-bar answer
+    if (ph === 0) out = playMotif(song, ch, mot, home, 0, r);
+    else if (ph === 1) out = playMotif(song, ch, mot2, song.lastMel, 0, r, .85);
+    else if (ph === 2) out = playMotif(song, ch, mot, home, -1, r, .9);
+    else out = [{s:2, m:landOn(song, ch, home - 3), v:.85}];
   }
-  song.lastMel = last;
+  if (out.length) song.lastMel = out[out.length - 1].m;
   return out;
 }
 
@@ -276,7 +318,7 @@ function makeMelody(song, b, ch){
    ===================================================================== */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
-const MIX = {keys:.55, bass:.28, drum:.85, bell:.33, pad:1};
+const MIX = {keys:.55, bass:.34, drum:.85, bell:.33, pad:1};
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
   E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
@@ -296,7 +338,7 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(3000, MIX.bell);
+  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(750, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
   send(E.keys, .32); send(E.bell, .6); send(E.pad, .8);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
@@ -370,22 +412,28 @@ function piano(E, midi, t, vel, len, bus, pan, rel = .35){
 // part: 'all', 'low' (bottom two notes) or 'high' (top two). roll: seconds between notes.
 /* soft electric piano: two-operator FM (tine that fades fast into a round sine body) + slow stereo tremolo.
    Synthesized, so no pitch-shifted samples and no hammer noise. */
-function ep(E, midi, t, vel, len, bus, pan = 0, bright = 1){
+function ep(E, midi, t, vel, len, bus, pan = 0, bright = 1, vib = 0){
   const c = E.ctx, f = mtof(midi), car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
   car.frequency.value = f; mod.frequency.value = f;
   const hiCut = Math.max(.35, 1 - (midi - 60) / 40), idx = f * .9 * vel * bright * hiCut;   // higher notes, softer tine
   mg.gain.setValueAtTime(idx, t); mg.gain.setTargetAtTime(f * .12 * bright, t, .09);
   mod.connect(mg); mg.connect(car.frequency);
   for (const o of [car, mod]){ E.pitch.connect(o.detune); E.wob.connect(o.detune); }
+  let vl = null, vg = null;
+  if (vib){   // slow, deep vibrato that fades in after the note speaks (delayed, like a singer's)
+    vl = c.createOscillator(); vg = c.createGain(); vl.frequency.value = 4.2;
+    vg.gain.setValueAtTime(0, t); vg.gain.setValueAtTime(0, t + .18); vg.gain.linearRampToValueAtTime(vib, t + .7);
+    vl.connect(vg); vg.connect(car.detune); vg.connect(mod.detune);
+  }
   const a = .3 * vel, rel = .45;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .006);
   g.gain.setTargetAtTime(a * .35, t + .006, .9); g.gain.setTargetAtTime(0, t + len, rel);
   let out = g;
   if (c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = pan; E.trem.connect(p.pan); g.connect(p); out = p; }
   car.connect(g); out.connect(bus);
-  const end = t + len + rel * 6; car.start(t); mod.start(t); car.stop(end); mod.stop(end);
+  const end = t + len + rel * 6; car.start(t); mod.start(t); car.stop(end); mod.stop(end); if (vl){ vl.start(t); vl.stop(end); }
   car.onended = () => { for (const o of [car, mod]){ try { E.pitch.disconnect(o.detune); } catch(e){} try { E.wob.disconnect(o.detune); } catch(e){} }
-    mg.disconnect(); g.disconnect(); if (out !== g){ try { E.trem.disconnect(out.pan); } catch(e){} out.disconnect(); } };
+    mg.disconnect(); g.disconnect(); if (vl){ vl.disconnect(); vg.disconnect(); } if (out !== g){ try { E.trem.disconnect(out.pan); } catch(e){} out.disconnect(); } };
 }
 /* faint pad under the keys: two slightly detuned triangles per note, slow swell, dark filter. Fills the air between key hits. */
 function padChord(E, v, t, len){
@@ -400,9 +448,9 @@ function chordHit(E, v, t, len, vel, part = 'all', roll = .03){
     ep(E, m, tt, vel * (1 - i * .07), len, E.keys, pan);
   });
 }
-function bassNote(E, m, t, len, vel){
-  tone(E, 'triangle', m, t, vel * .26, len, E.bass, {a:.02, dec:.5, sus:.7, rel:.08, wob:false});
-  tone(E, 'sine', m, t, vel * .24, len, E.bass, {a:.02, dec:.5, sus:.75, rel:.08, wob:false});
+function bassNote(E, m, t, len, vel, high = false){   // plucked: falls away instead of humming at one level
+  if (!high) tone(E, 'triangle', m, t, vel * .26, len, E.bass, {a:.015, dec:.35, sus:.25, rel:.15, wob:false});
+  tone(E, 'sine', m, t, vel * (high ? .3 : .24), len, E.bass, {a:.015, dec:high ? .25 : .45, sus:high ? .1 : .35, rel:.15, wob:false});
 }
 /* vibraphone: a sine bar with its 4th and 10th partials, a soft mallet tick, gentle pitch vibrato and motor tremolo */
 function vibes(E, midi, t, vel, pan = 0){
@@ -422,7 +470,8 @@ function vibes(E, midi, t, vel, pan = 0){
   for (const n of nodes){ n.start(t); n.stop(t + dur); }
   nodes[2].onended = () => { for (const n of nodes.slice(2)){ try { E.pitch.disconnect(n.detune); } catch(e){} } for (const n of nodes) n.disconnect(); out.disconnect(); };
 }
-function bell(E, m, t, vel, pan){ return vibes(E, m, t, vel, pan); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
+// melody: a muffled electric piano (soft tine, dark filter on the bell bus) with a slow ±12-cent vibrato
+function bell(E, m, t, vel, pan){ return ep(E, m, t, vel, 1.6, E.bell, pan, .45, 12); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
 function duck(E, t){
   [[E.keys.duck, .72], [E.bass.duck, .82]].forEach(([g, d]) => { g.gain.setTargetAtTime(d, t, .008); g.gain.setTargetAtTime(1, t + .05, .16); });
 }
@@ -495,7 +544,7 @@ function scheduleStep(E, song, b, s, t){
   for (const [st, len, vel, part, roll] of COMP[compFor(song, b)]) if (st === s) chordHit(E, v, kt, STEP * len, vel * held, part, roll);
   // bass
   if (s === 0) bassNote(E, v.bass, tt, STEP * 9, 1);
-  if (s === 10) bassNote(E, v.bass + (hash(song.seed, 700 + b) % 4 === 0 ? 12 : 0), tt, STEP * 5.5, .8);
+  if (s === 10){ const up = hash(song.seed, 700 + b) % 4 === 0; bassNote(E, v.bass + (up ? 12 : 0), tt, STEP * 5.5, .8, up); }
   // little bell melody
   for (const n of bar.mel) if (n.s === s) bell(E, n.m, tt, n.v, (r() - .5) * .6);
 }
