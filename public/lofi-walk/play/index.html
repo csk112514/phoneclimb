@@ -179,8 +179,8 @@ const NODES = {
   bVI: {d:8,  q:['maj7','maj9'],      mood:'dreamy'},
   bIII:{d:3,  q:['maj7','maj9'],      mood:'dreamy'},
   II7: {d:2,  q:['9','13'],           mood:'spark', dom:true},
-  III7:{d:4,  q:['7b9','7'],          mood:'spark', dom:true},
-  VI7: {d:9,  q:['7b9','9'],          mood:'spark', dom:true},
+  III7:{d:4,  q:['7','9sus'],          mood:'spark', dom:true},
+  VI7: {d:9,  q:['9','9sus'],          mood:'spark', dom:true},
   I7:  {d:0,  q:['9','13'],           mood:'spark', dom:true},
   bII7:{d:1,  q:['9','maj7'],         mood:'twist'},
 };
@@ -238,7 +238,7 @@ function voice(ch, prev){
     if (i === opts.length){
       const n = [...acc].sort((a, b) => a - b), span = n[n.length - 1] - n[0];
       if (span > 14) return;
-      for (let k = 1; k < n.length; k++) if (n[k] - n[k - 1] < (n[k - 1] < 58 ? 3 : 1)) return;   // no mud down low
+      for (let k = 1; k < n.length; k++) if (n[k] - n[k - 1] < (n[k - 1] < 60 ? 3 : 2)) return;   // no mud down low, no semitone rubs
       const cen = n.reduce((a, b) => a + b, 0) / n.length;
       let c;
       if (prev){
@@ -276,7 +276,7 @@ function makeMelody(song, b, ch){
    ===================================================================== */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
-const MIX = {keys:3.4, bass:.28, drum:.85, bell:3.6};
+const MIX = {keys:2.9, bass:.28, drum:.85, bell:3.6};
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
   E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
@@ -296,7 +296,7 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2600, MIX.keys); E.bass = bus(420, MIX.bass); E.drum = bus(5200, MIX.drum); E.bell = bus(4200, MIX.bell);
+  E.keys = bus(1300, MIX.keys); E.bass = bus(420, MIX.bass); E.drum = bus(5200, MIX.drum); E.bell = bus(4200, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
   send(E.keys, .32); send(E.bell, .6);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
@@ -360,17 +360,23 @@ function piano(E, midi, t, vel, len, bus, pan, rel = .35){
   const c = E.ctx, src = c.createBufferSource(), g = c.createGain();
   src.buffer = PIANO.buf.get(best); src.playbackRate.value = Math.pow(2, (midi - best) / 12);
   if (src.detune){ E.pitch.connect(src.detune); E.wob.connect(src.detune); }
-  g.gain.setValueAtTime(vel, t); g.gain.setTargetAtTime(0, t + len, rel);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .012); g.gain.setTargetAtTime(0, t + len, rel);
   let out = g;
   if (pan && c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
   src.connect(g); out.connect(bus); src.start(t); src.stop(t + len + rel * 7);
   src.onended = () => { if (src.detune){ try { E.pitch.disconnect(src.detune); } catch(e){} try { E.wob.disconnect(src.detune); } catch(e){} } g.disconnect(); if (out !== g) out.disconnect(); };
 }
-function chordHit(E, v, t, len, vel){
-  const n = v.upper.length;
+// part: 'all', 'low' (bottom two notes) or 'high' (top two). roll: seconds between notes.
+function chordHit(E, v, t, len, vel, part = 'all', roll = .03){
+  const n = v.upper.length, lo = part === 'high' ? n - 2 : 0, hi = part === 'low' ? 2 : n;
   v.upper.forEach((m, i) => {
-    const tt = t + i * (PIANO.buf ? .022 : .014), pan = n > 1 ? -.25 + .5 * i / (n - 1) : 0;
-    if (PIANO.buf){ piano(E, m, tt, vel * (.3 - i * .02), len, E.keys, pan); return; }
+    if (i < lo || i >= hi) return;
+    const tt = t + (i - lo) * roll, pan = n > 1 ? -.25 + .5 * i / (n - 1) : 0;
+    if (PIANO.buf){
+      piano(E, m, tt, vel * (.3 - i * .02), len, E.keys, pan, .5);
+      tone(E, 'sine', m, tt, vel * .035, len, E.keys, {a:.03, dec:.8, sus:.4, rel:.4, pan});   // round body under the hammer
+      return;
+    }
     tone(E, E.ep, m, tt, vel * .15, len, E.keys, {pan});
     tone(E, 'sine', m + 24, tt, vel * .01, .04, E.keys, {a:.002, dec:.05, sus:0, rel:.05});   // tiny tine
   });
@@ -416,6 +422,20 @@ function tapeStop(E, t){
   E.pitch.offset.setValueAtTime(0, t); E.pitch.offset.linearRampToValueAtTime(-1400, t + 1.5);
   [E.keys, E.bass, E.bell].forEach(g => { g.gain.setValueAtTime(g.gain.value, t + .5); g.gain.linearRampToValueAtTime(0, t + 1.6); });
 }
+// keyboard comping: one pattern per bar, lots of air. [step, length in steps, velocity, part, roll]
+const COMP = [
+  [[0, 15, 1, 'all', .035]],                                          // one chord, let it ring
+  [[0, 6, 1, 'all', .03], [11, 4, .45, 'high', .05]],                 // chord, breathe, a soft answer up top
+  [[0, 3, .9, 'all', .025], [7, 7, .7, 'all', .03]],                  // short stab, then the swung 'and' of 2
+  [[0, 8, .85, 'low', .06], [3, 9, .6, 'high', .07]],                 // broken: bottom, then top
+  [[2, 12, .9, 'all', .045]],                                         // lay back: let the bass land first
+];
+function compFor(song, b){
+  if (b < 2) return 0;
+  let c = hash(song.seed, 900 + b) % COMP.length; const prev = compFor(song, b - 1);
+  if (c === prev) c = (c + 1 + hash(song.seed, 950 + b) % (COMP.length - 1)) % COMP.length;   // never the same twice in a row
+  return c;
+}
 // one 16th-note step of the song. Live playback and the MP3 render both call this.
 function scheduleStep(E, song, b, s, t){
   const bar = song.bars[b]; if (!bar) return;
@@ -428,7 +448,7 @@ function scheduleStep(E, song, b, s, t){
     return;
   }
   const r = rng(hash(song.seed, b * 16 + s)), tt = t + (s % 4 === 2 ? STEP * .3 : s % 2 === 1 ? STEP * .18 : 0);   // lazy swing
-  const vari = hash(song.seed, 900 + b) % 3, v = bar.voicing, held = bar.changed ? 1 : .8;
+  const v = bar.voicing, held = bar.changed ? 1 : .8;
   // drums
   if (s === 0 || s === 10) kick(E, tt, s === 0 ? 1 : .85);
   if (s === 3 && b % 2 === 1 && r() < .5) kick(E, tt, .55);
@@ -438,12 +458,8 @@ function scheduleStep(E, song, b, s, t){
   if (s % 2 === 0) hat(E, tt, (s % 4 === 0 ? .9 : .6) * (.85 + r() * .3));
   else if (r() < .18) hat(E, tt, .3);
   // keys
-  if (vari === 2){ if (s === 0) chordHit(E, v, tt, STEP * 15, .95 * held); }
-  else {
-    if (s === 0) chordHit(E, v, tt, STEP * (vari === 1 ? 6 : 9.6), held);
-    if (vari === 1 && s === 6) chordHit(E, v, tt, STEP * 3.5, .5);
-    if (s === 10) chordHit(E, v, tt, STEP * 5.6, .55);
-  }
+  const kt = tt + .018;   // keys sit a little behind the beat
+  for (const [st, len, vel, part, roll] of COMP[compFor(song, b)]) if (st === s) chordHit(E, v, kt, STEP * len, vel * held, part, roll);
   // bass
   if (s === 0) bassNote(E, v.bass, tt, STEP * 9, 1);
   if (s === 10) bassNote(E, v.bass + (hash(song.seed, 700 + b) % 4 === 0 ? 12 : 0), tt, STEP * 5.5, .8);
