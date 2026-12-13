@@ -17,6 +17,8 @@
 | `/` 첫 화면 (Odd Lemma, 게임 목록) | `src/pages/index.astro` |
 | `/heads-down/` Heads Down 소개 | `src/pages/heads-down/index.astro` |
 | `/heads-down/play/` 게임 | `public/heads-down/play/` |
+| `/lofi-walk/` Lofi Walk 소개 | `src/pages/lofi-walk/index.astro` |
+| `/lofi-walk/play/` 게임 (HTML 한 파일 + `vendor/`) | `public/lofi-walk/play/` |
 | `/play/` 옛 주소, 새 주소로 넘겨줌 | `public/heads-down/play/index.html` |
 | `/about/` 소개 | `src/pages/about.astro` |
 | `/privacy/` 개인정보처리방침 | `src/pages/privacy.astro` |

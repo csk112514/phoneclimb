@@ -1,0 +1,8 @@
+Drum one-shots for Lofi Walk — all CC0 1.0 (public domain), via the Stargate sample pack:
+https://github.com/stargatedaw/stargate-sample-pack
+
+kick.wav <- karoryfer/kicks/kick_Szpaderski_24_dampened.wav (Karoryfer Samples)
+rim.wav  <- sgossner/VCSL/Membranophones/Snare Drum, Modern 3/Snare4_Xstick_v2_rr1_Mid.wav (VCSL, Sam Gossner) — cross-stick
+hat.wav  <- karoryfer/hihats/hihat_BRD_tight.wav (Karoryfer Samples)
+
+Trimmed, faded, converted to mono 44.1 kHz 16-bit and peak-normalized to -1 dBFS.

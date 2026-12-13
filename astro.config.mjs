@@ -13,6 +13,6 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [sitemap({
     // 게임 플레이 페이지는 public/ 안의 정적 HTML이라 자동 수집이 안 되므로 직접 추가
-    customPages: [`${cname ? `https://${cname}` : 'https://csk112514.github.io/phoneclimb'}/heads-down/play/`],
+    customPages: ['heads-down/play/', 'lofi-walk/play/'].map((p) => `${cname ? `https://${cname}` : 'https://csk112514.github.io/phoneclimb'}/${p}`),
   })],
 });
