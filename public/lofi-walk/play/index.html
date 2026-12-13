@@ -276,7 +276,7 @@ function makeMelody(song, b, ch){
    ===================================================================== */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
-const MIX = {keys:.55, bass:.28, drum:.85, bell:.4};
+const MIX = {keys:.55, bass:.28, drum:.85, bell:.4, pad:1};
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
   E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
@@ -296,9 +296,9 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2200, MIX.keys); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(4200, MIX.bell);
+  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(4200, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
-  send(E.keys, .32); send(E.bell, .6);
+  send(E.keys, .32); send(E.bell, .6); send(E.pad, .8);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
   const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = nb.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = r() * 2 - 1;
@@ -313,7 +313,7 @@ function makeEngine(ctx, seed){
 function tone(E, wave, midi, t, vel, len, bus, o = {}){
   const c = E.ctx, osc = c.createOscillator(), g = c.createGain();
   if (typeof wave === 'string') osc.type = wave; else osc.setPeriodicWave(wave);
-  osc.frequency.value = mtof(midi);
+  osc.frequency.value = mtof(midi); if (o.det) osc.detune.value = o.det;
   E.pitch.connect(osc.detune); if (o.wob !== false) E.wob.connect(osc.detune);
   const a = o.a ?? .008, dec = o.dec ?? .6, sus = o.sus ?? .45, rel = o.rel ?? .15;
   g.gain.value = 0;
@@ -387,6 +387,11 @@ function ep(E, midi, t, vel, len, bus, pan = 0, bright = 1){
   car.onended = () => { for (const o of [car, mod]){ try { E.pitch.disconnect(o.detune); } catch(e){} try { E.wob.disconnect(o.detune); } catch(e){} }
     mg.disconnect(); g.disconnect(); if (out !== g){ try { E.trem.disconnect(out.pan); } catch(e){} out.disconnect(); } };
 }
+/* faint pad under the keys: two slightly detuned triangles per note, slow swell, dark filter. Fills the air between key hits. */
+function padChord(E, v, t, len){
+  for (const m of v.upper) for (const d of [-7, 7])
+    tone(E, 'triangle', m, t, .022, len, E.pad, {a:.7, dec:2, sus:.85, rel:.9, pan:d / 30, det:d});
+}
 function chordHit(E, v, t, len, vel, part = 'all', roll = .03){
   const n = v.upper.length, lo = part === 'high' ? n - 2 : 0, hi = part === 'low' ? 2 : n;
   v.upper.forEach((m, i) => {
@@ -434,7 +439,7 @@ function hat(E, t, v){
   noiseHit(E, t, 'highpass', 7200, .5, .085 * v, .045, E.drum); }
 function tapeStop(E, t){
   E.pitch.offset.setValueAtTime(0, t); E.pitch.offset.linearRampToValueAtTime(-1400, t + 1.5);
-  [E.keys, E.bass, E.bell].forEach(g => { g.gain.setValueAtTime(g.gain.value, t + .5); g.gain.linearRampToValueAtTime(0, t + 1.6); });
+  [E.keys, E.bass, E.bell, E.pad].forEach(g => { g.gain.setValueAtTime(g.gain.value, t + .5); g.gain.linearRampToValueAtTime(0, t + 1.6); });
 }
 // keyboard comping: one pattern per bar, lots of air. [step, length in steps, velocity, part, roll]
 const COMP = [   // one chord per bar; only where it lands and how long it rings change
@@ -455,7 +460,7 @@ function scheduleStep(E, song, b, s, t){
   if (bar.final){
     if (s !== 0) return;
     const v = bar.voicing;
-    chordHit(E, v, t, 6, 1.1); bassNote(E, v.bass, t, 6, 1); kick(E, t, .8);
+    chordHit(E, v, t, 6, 1.1); padChord(E, v, t, 5); bassNote(E, v.bass, t, 6, 1); kick(E, t, .8);
     bell(E, v.upper[v.upper.length - 1] + 12, t + .5, 1, .2);
     tapeStop(E, t + 2.4);
     return;
@@ -467,6 +472,7 @@ function scheduleStep(E, song, b, s, t){
   if (s === 4 || s === 12) snare(E, tt, 1);
   if (s % 2 === 0) hat(E, tt, (s % 4 === 0 ? .9 : .6) * (.85 + r() * .3));
   // keys
+  if (s === 0) padChord(E, v, t, STEP * 16 + .15);
   const kt = tt + .018;   // keys sit a little behind the beat
   for (const [st, len, vel, part, roll] of COMP[compFor(song, b)]) if (st === s) chordHit(E, v, kt, STEP * len, vel * held, part, roll);
   // bass
