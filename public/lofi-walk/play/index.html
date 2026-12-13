@@ -918,10 +918,15 @@ function drawSprite(fn){
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]){ g.translate(ox, oy); fn(); g.translate(-ox, -oy); }
   OUTL = null; fn();
 }
+/* drawn walk cycle: 8 frames in 48×66 cells, feet on row 64, facing right. Until it loads (or if it fails) the coded sprite is used. */
+const WALK = {img: new Image(), ok: false, CW: 48, CH: 66};
+WALK.img.onload = () => { WALK.ok = true; }; WALK.img.src = 'walk.png';
+function drawWalkFrame(i, dx, by){ g.drawImage(WALK.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65 + by, WALK.CW, WALK.CH); }
 function drawWalker(t, dist, beat){
   let x = CHAR_X, lift = 0, frame = 'side', flip = false;
   const walking = S.phase === 'walk' && t > 0 && t < T_END + 3;
   const phase = dist / STEP_LEN * Math.PI;
+  let cyc = walking ? phase : null;   // walk-cycle angle for the drawn frames (null = standing)
   const p = {leg: walking ? Math.sin(phase) : 0, bob: walking ? Math.round(Math.abs(Math.sin(phase))) : (Math.sin(beat * Math.PI) > .6 ? 1 : 0), dx:0, arms:'swing', u:0};
   const mv = S.move;
   if (mv && t >= mv.t0){
@@ -932,14 +937,17 @@ function drawWalker(t, dist, beat){
       case 'glide': p.leg = .8; p.arms = 'out'; x += Math.round(Math.sin(u * Math.PI) * 14); break;
       case 'spin':  frame = ['side', 'front', 'side', 'back'][Math.floor(u * 4) % 4]; flip = Math.floor(u * 4) % 4 === 2; break;
       case 'hop':   lift = Math.round(-Math.sin(u * Math.PI) * 18); p.arms = 'up'; p.leg = .3; break;
-      case 'moonwalk': p.leg = Math.sin(-u * Math.PI * 4); x += Math.round(-Math.sin(u * Math.PI) * 20); break;
+      case 'moonwalk': cyc = -u * Math.PI * 4; p.leg = Math.sin(cyc); x += Math.round(-Math.sin(u * Math.PI) * 20); break;
       case 'arrive': if (t > T_END + 1.2){ frame = 'front'; p.arms = 'wave'; p.u = (t - T_END) / 3; p.leg = 0; } break;
     }
   }
   if (S.phase === 'end'){ frame = 'front'; p.arms = 'wave'; p.u = beat / 6; p.leg = 0; p.bob = 0; }
   R(x - 11 - (lift / 3 | 0), GROUND + 1, 22 + (lift / 1.5 | 0), 3, 'rgba(0,0,0,.35)');
   g.save(); g.translate(Math.round(x), GROUND + 1 + lift); g.scale(flip ? -1 : 1, 1);
-  drawSprite(frame === 'side' ? () => spriteSide(p) : () => spriteFront(p, frame === 'back'));
+  if (WALK.ok && frame === 'side' && p.arms === 'swing' && !(mv && mv.type === 'spin')){
+    const i = cyc === null ? 2 : (2 + Math.floor(((cyc % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * 8)) % 8;
+    drawWalkFrame(i, p.dx, cyc === null ? -p.bob : 0);
+  } else drawSprite(frame === 'side' ? () => spriteSide(p) : () => spriteFront(p, frame === 'back'));
   g.restore();
   $('bubble').style.left = (x / W * 100) + '%'; $('bubble').style.top = ((GROUND - 66 + lift - CROP) / (H - CROP) * 100) + '%';
 }
