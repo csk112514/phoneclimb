@@ -338,7 +338,7 @@ function makeEngine(ctx, seed){
     f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = .5; g.gain.value = gain;
     g.connect(f); f.connect(d); d.connect(E.master); g.duck = d; return g;
   };
-  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(1100, MIX.bell);
+  E.keys = bus(2200, MIX.keys); E.pad = bus(900, MIX.pad); E.bass = bus(420, MIX.bass); E.drum = bus(2600, MIX.drum); E.bell = bus(750, MIX.bell);
   const send = (src, amt) => { const s = ctx.createGain(); s.gain.value = amt; src.connect(s); s.connect(verb); };
   send(E.keys, .32); send(E.bell, .6); send(E.pad, .8);
   E.snareSend = ctx.createGain(); E.snareSend.gain.value = .16; E.snareSend.connect(verb);
@@ -470,8 +470,8 @@ function vibes(E, midi, t, vel, pan = 0){
   for (const n of nodes){ n.start(t); n.stop(t + dur); }
   nodes[2].onended = () => { for (const n of nodes.slice(2)){ try { E.pitch.disconnect(n.detune); } catch(e){} } for (const n of nodes) n.disconnect(); out.disconnect(); };
 }
-// melody: a muffled electric piano (soft tine, dark filter on the bell bus) with a slow ±22-cent vibrato
-function bell(E, m, t, vel, pan){ return ep(E, m, t, vel, 1.6, E.bell, pan, .6, 22); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
+// melody: a muffled electric piano (soft tine, dark filter on the bell bus) with a slow ±12-cent vibrato
+function bell(E, m, t, vel, pan){ return ep(E, m, t, vel, 1.6, E.bell, pan, .45, 12); tone(E, 'sine', m, t, vel * .17, .7, E.bell, {a:.003, dec:.3, sus:0, rel:.3, pan}); }
 function duck(E, t){
   [[E.keys.duck, .72], [E.bass.duck, .82]].forEach(([g, d]) => { g.gain.setTargetAtTime(d, t, .008); g.gain.setTargetAtTime(1, t + .05, .16); });
 }
