@@ -69,7 +69,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 .trail{padding:0 14px 10px;font-size:12px;color:var(--dim);min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
 .trail span{direction:ltr;unicode-bidi:isolate}
 .status{display:flex;justify-content:space-between;gap:10px;padding:4px 10px;font-size:11px;color:var(--dim);background:#141126;border-top:2px solid #000}
-@media (max-width:600px){body{padding:6px}.opts{gap:6px;padding:8px}.opt{padding:8px;min-height:86px}.opt .v{font-size:16px}.opt .h{display:none}.status span:last-child{display:none}.now b{font-size:15px}.overlay{gap:5px;padding:6px}.logo{font-size:24px;letter-spacing:3px;text-shadow:2px 2px 0 #ff8fb5,4px 4px 0 #2c2658}.sub{font-size:11px}.first{font-size:11px;gap:4px}.first b{font-size:13px}.btn.big{font-size:14px;padding:6px 16px}.overlay .tiny{display:none}}
+@media (max-width:600px){body{padding:6px}.opts{gap:6px;padding:8px}.opt{padding:8px;min-height:86px}.opt .v{font-size:16px}.opt .h{display:none}.status span:last-child{display:none}.now b{font-size:15px}.overlay{gap:5px;padding:6px}.logo{font-size:24px;letter-spacing:3px;text-shadow:2px 2px 0 #ff8fb5,4px 4px 0 #2c2658}.sub{font-size:11px}.first{font-size:11px;gap:4px}.first b{font-size:13px}.btn.big{font-size:14px;padding:6px 16px}.overlay .tiny{display:none}.chips{display:none}}
 </style>
 </head>
 <body>
@@ -84,24 +84,19 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
     <div class="bubble" id="bubble" hidden></div>
     <div class="overlay" id="titleOv">
       <div class="logo">LOFI WALK</div>
-      <p class="sub">Take a walk. Pick a vibe every bar. Keep the song.</p>
       <div class="first">First chord <b id="firstName">—</b><span id="firstKey"></span><button class="btn ghost" id="shuffleBtn" title="Roll a different first chord">🎲 Shuffle</button></div>
       <button class="btn big" id="startBtn">▶ Start walk</button>
-      <div class="tiny">Space to start · about one minute · headphones on</div>
     </div>
     <div class="overlay" id="pauseOv" hidden>
       <div class="logo sm">PAUSED</div>
       <button class="btn" id="resumeBtn">▶ Resume</button>
     </div>
     <div class="overlay" id="endOv" hidden>
-      <div class="logo sm">YOU MADE IT ☕</div>
-      <p class="sub" id="endSub"></p>
       <div class="chips" id="endChips"></div>
       <div class="row">
         <button class="btn big" id="dlBtn">⬇ Download MP3</button>
         <button class="btn" id="againBtn">↻ New walk</button>
       </div>
-      <div class="tiny" id="dlStatus"></div>
     </div>
     <div class="overlay" id="helpOv" hidden>
       <div class="helpbox">
@@ -113,7 +108,6 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
           <li>Each vibe has its own dance move: Cozy sways, Mellow glides, Spark spins, Dreamy hops, Twist moonwalks.</li>
           <li>After 16 picks you reach the café. Download your track as an MP3.</li>
         </ul>
-        <div class="tiny">Space: start / pause · M: mute · tap a picked vibe again to cancel it</div>
         <p style="margin:12px 0 0;text-align:center"><button class="btn" id="helpClose">Got it</button></p>
       </div>
     </div>
@@ -124,10 +118,8 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
     <div class="count" id="count">0/16</div>
     <button class="tbtn" id="pauseBtn" disabled title="Pause (Space)">❚❚</button>
   </div>
-  <div class="prompt" id="prompt">Press start and your walk begins.</div>
   <div class="opts" id="opts"></div>
   <div class="trail" id="trail"></div>
-  <div class="status"><span>1 · 2 · 3 pick a vibe · tap again to cancel</span><span>Space pause · M mute</span></div>
 </div>
 <script>
 'use strict';
@@ -637,9 +629,8 @@ function showEnd(){
   S.phase = 'end'; clearInterval(S.timer);
   const bars = S.song.bars, runs = [];
   bars.forEach(b => { const r = runs[runs.length - 1]; if (r && r.c === b.chord) r.n++; else runs.push({c:b.chord, n:1}); });
-  $('endSub').textContent = `${keyName(S.song)} · ${runs.length} chords · ${Math.round(T_END + FINAL_TAIL - 1)} seconds of your own lofi`;
   $('endChips').innerHTML = runs.map(r => `<span class="chip" style="--c:${MOODS[r.c.mood].color}">${r.c.name}${r.n > 1 ? ` <small>×${r.n}</small>` : ''}</span>`).join('');
-  $('dlStatus').textContent = ''; $('dlBtn').disabled = false;
+  $('dlBtn').textContent = DL_LABEL; $('dlBtn').disabled = false;
   $('endOv').hidden = false; renderUI();
 }
 function songTime(){ return S.ctx ? S.ctx.currentTime - S.t0 : -1; }
@@ -674,7 +665,7 @@ async function toMp3(lame, buf, status){
   for (let i = 0, n = 0; i < N; i += B, n++){
     const e = Math.min(N, i + B), d = enc.encodeBuffer(i16(L, i, e), i16(R, i, e));
     if (d.length) parts.push(new Uint8Array(d));
-    if (n % 150 === 0){ status(`Encoding MP3… ${Math.round(i / N * 100)}%`); await new Promise(r => setTimeout(r, 0)); }
+    if (n % 150 === 0){ status(`${Math.round(i / N * 100)}%`); await new Promise(r => setTimeout(r, 0)); }
   }
   const tail = enc.flush(); if (tail.length) parts.push(new Uint8Array(tail));
   return new Blob(parts, {type:'audio/mpeg'});
@@ -687,16 +678,17 @@ function toWav(buf){
   for (let i = 0, p = 44; i < n; i++) for (const d of [L, R]){ const x = Math.max(-1, Math.min(1, d[i])); dv.setInt16(p, x < 0 ? x * 32768 : x * 32767, true); p += 2; }
   return new Blob([dv.buffer], {type:'audio/wav'});
 }
+const DL_LABEL = '⬇ Download MP3';
 async function download(){
   if (S.exporting || !S.song || S.song.bars.length <= END_BAR) return;
   S.exporting = true; $('dlBtn').disabled = true;
-  const st = m => { $('dlStatus').textContent = m; };
+  const st = m => { $('dlBtn').textContent = m; };
   try {
-    st('Mixing your walk…');
+    st('Mixing…');
     const buf = await renderSong(S.song);
-    let blob, ext = 'mp3', note = '';
-    try { st('Loading MP3 encoder…'); blob = await toMp3(await loadLame(), buf, st); }
-    catch(e){ blob = toWav(buf); ext = 'wav'; note = ' (MP3 encoder unavailable, saved as WAV)'; }
+    let blob, ext = 'mp3';
+    try { blob = await toMp3(await loadLame(), buf, st); }
+    catch(e){ blob = toWav(buf); ext = 'wav'; }
     const d = new Date(), p = x => String(x).padStart(2, '0');
     const name = `lofi-walk-${NAMES[S.song.key].replace('♭', 'b').replace('♯', 's')}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
     const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
@@ -705,8 +697,8 @@ async function download(){
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     }
-    st('Saved ' + name + note);
-  } catch(e){ st('Couldn\'t make the file: ' + (e && e.message || e)); }
+    st('✓ Saved'); setTimeout(() => st(DL_LABEL), 2500);
+  } catch(e){ st('↻ Try again'); }
   finally { S.exporting = false; $('dlBtn').disabled = false; }
 }
 
@@ -716,7 +708,7 @@ async function download(){
 const $ = id => document.getElementById(id);
 const optsEl = $('opts'), cards = [0, 1, 2].map(i => {
   const b = document.createElement('button'); b.className = 'opt'; b.dataset.i = i;
-  b.innerHTML = `<span class="k">[${i + 1}]</span><span class="v">—</span><span class="c"></span><span class="h"></span><span class="tag">NEXT ✓</span>`;
+  b.innerHTML = `<span class="k">[${i + 1}]</span><span class="v">—</span><span class="c"></span><span class="tag">NEXT ✓</span>`;
   b.addEventListener('click', () => pick(i)); optsEl.appendChild(b); return b;
 });
 function renderUI(){
@@ -730,24 +722,14 @@ function renderUI(){
     c.style.setProperty('--c', m ? m.color : '#fff');
     c.querySelector('.v').textContent = m ? m.label : '—';
     c.querySelector('.c').textContent = o ? o.name : '';
-    c.querySelector('.h').textContent = m ? `${m.hint} · ${m.icon}` : '';
     c.classList.toggle('on', !!o && S.queued === o);
     c.setAttribute('aria-pressed', String(!!o && S.queued === o));
   });
-  let p;
-  if (S.phase === 'title') p = 'Press start and your walk begins.';
-  else if (S.phase === 'end') p = 'Walk complete. Grab your track above.';
-  else if (S.curBar < 0) p = 'Here we go…';
-  else if (S.curBar === END_BAR) p = 'Arriving at the café…';
-  else if (S.queued) p = `Next bar: ${MOODS[S.queued.mood].label} (${S.queued.name}). Tap it again to cancel.`;
-  else if (S.optionsFor === END_BAR) p = 'Last pick! How should your walk end?';
-  else p = `Pick the next vibe, or let ${cur.chord.name} ride.`;
-  $('prompt').textContent = p;
   const runs = [];
   if (S.phase !== 'title') song.bars.slice(0, S.curBar + 1).forEach(b => { const r = runs[runs.length - 1]; if (r && r.c === b.chord) r.n++; else runs.push({c:b.chord, n:1}); });
   $('trail').innerHTML = runs.length ? '<span>' + runs.map(r => r.c.name + (r.n > 1 ? ` ×${r.n}` : '')).join(' → ') + '</span>' : '';
   const bub = $('bubble');
-  if (walking && S.queued){ bub.hidden = false; bub.style.setProperty('--c', MOODS[S.queued.mood].color); bub.innerHTML = `next: <i>${MOODS[S.queued.mood].label}</i>`; }
+  if (walking && S.queued){ bub.hidden = false; bub.style.setProperty('--c', MOODS[S.queued.mood].color); bub.innerHTML = `<i>${MOODS[S.queued.mood].label}</i>`; }
   else bub.hidden = true;
 }
 function rollTitle(){
