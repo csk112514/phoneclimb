@@ -310,7 +310,7 @@ function makeMelody(song, b, ch){
    ===================================================================== */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
-const MIX = {keys:.55, bass:.34, drum:.85, bell:.06, pad:.7};
+const MIX = {keys:.6, bass:.34, drum:.85, bell:.06, pad:.7};
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
   E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
@@ -436,8 +436,11 @@ function chordHit(E, v, t, len, vel, part = 'all', roll = .03){
   const n = v.upper.length, lo = part === 'high' ? n - 2 : 0, hi = part === 'low' ? 2 : n;
   v.upper.forEach((m, i) => {
     if (i < lo || i >= hi) return;
-    const tt = t + (i - lo) * roll, pan = n > 1 ? -.25 + .5 * i / (n - 1) : 0;
-    ep(E, m, tt, vel * (1 - i * .07), len, E.keys, pan);
+    // keep the notes apart a little: a touch more roll, wider spread, and fewer overtones on the lower notes
+    // (low-note harmonics are what smear into the notes above them)
+    const tt = t + (i - lo) * Math.max(roll, .022), pan = n > 1 ? -.38 + .76 * i / (n - 1) : 0;
+    const bright = n > 1 ? .5 + .35 * i / (n - 1) : .7;
+    ep(E, m, tt, vel * (.9 - i * .04), len, E.keys, pan, bright);
   });
 }
 function bassNote(E, m, t, len, vel, high = false){   // plucked: falls away instead of humming at one level
