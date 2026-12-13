@@ -919,14 +919,14 @@ function drawSprite(fn){
   OUTL = null; fn();
 }
 /* drawn walk cycle: 8 frames in 48×66 cells, feet on row 64, facing right. Until it loads (or if it fails) the coded sprite is used. */
-const WALK = {img: new Image(), ok: false, CW: 48, CH: 66};
+const WALK = {img: new Image(), ok: false, CW: 48, CH: 66, STRIDE: 20};   // STRIDE: px the ground moves per step (4 frames), so the planted foot stays put
 WALK.img.onload = () => { WALK.ok = true; }; WALK.img.src = 'walk.png';
 function drawWalkFrame(i, dx, by){ g.drawImage(WALK.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65 + by, WALK.CW, WALK.CH); }
 function drawWalker(t, dist, beat){
   let x = CHAR_X, lift = 0, frame = 'side', flip = false;
   const walking = S.phase === 'walk' && t > 0 && t < T_END + 3;
   const phase = dist / STEP_LEN * Math.PI;
-  let cyc = walking ? phase : null;   // walk-cycle angle for the drawn frames (null = standing)
+  let cyc = walking ? dist / (WALK.STRIDE * 2) * 2 * Math.PI : null;   // walk-cycle angle for the drawn frames (null = standing)
   const p = {leg: walking ? Math.sin(phase) : 0, bob: walking ? Math.round(Math.abs(Math.sin(phase))) : (Math.sin(beat * Math.PI) > .6 ? 1 : 0), dx:0, arms:'swing', u:0};
   const mv = S.move;
   if (mv && t >= mv.t0){
