@@ -845,7 +845,7 @@ for (const k of Object.keys(PROP_SC)){ const p = PROP[k] = {img: new Image(), ok
 function prop(k, x, y, left){ const p = PROP[k]; if (!p.ok) return false; const sc = PROP_SC[k], w = p.img.width * sc, h = p.img.height * sc;
   smooth(true); g.drawImage(p.img, left ? x : x - w / 2, y - h, w, h); smooth(false); return true; }
 const CAT_SLOT = 7;   // one black cat, once, partway down the street
-const hasLamp = i => ((i % 3) + 3) % 3 === 1 && hr(i, 33) < .85;   // about one lamp in every three or four spots
+const hasLamp = i => ((i % 5) + 5) % 5 === 1;   // one lamp every five spots, far apart
 function drawStreet(cam, beat){
   const pulse = .82 + .18 * Math.exp(-((beat % 1 + 1) % 1) * 4);
   lampRGB = mix(lampRGB, lampTarget, .03);
