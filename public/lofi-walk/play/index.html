@@ -853,8 +853,6 @@ function drawStreet(cam, beat){
     if (i * seg + 58 > CAFE_DOOR - 60) continue;
     if (t < .2){ R(px, GROUND - 9, 20, 2, '#7a523d'); R(px, GROUND - 14, 20, 2, '#6a4635'); R(px + 2, GROUND - 7, 2, 7, '#2f2840'); R(px + 16, GROUND - 7, 2, 7, '#2f2840'); }
     else if (t < .4){ R(px, GROUND - 7, 8, 7, '#b0644a'); R(px - 1, GROUND - 8, 10, 2, '#c9785c'); R(px + 1, GROUND - 15, 6, 7, '#4f8f6a'); R(px - 1, GROUND - 13, 3, 4, '#3f7a58'); R(px + 6, GROUND - 13, 3, 4, '#3f7a58'); }
-    else if (t < .5){ g.globalCompositeOperation = 'lighter'; R(px - 3, GROUND - 30, 20, 30, 'rgba(143,224,255,.12)'); g.globalCompositeOperation = 'source-over';
-      R(px, GROUND - 27, 14, 27, '#c8d2f0'); R(px + 2, GROUND - 24, 10, 12, '#8fe0ff'); R(px + 3, GROUND - 22, 2, 3, '#ff8fb5'); R(px + 7, GROUND - 22, 2, 3, '#ffd479'); R(px + 3, GROUND - 17, 2, 3, '#7fe0c0'); R(px + 2, GROUND - 8, 10, 3, '#2a2440'); }
     else if (t < .6){ const blink = hr(Math.floor(beat / 3) + i, 32) < .12; R(px + 1, GROUND - 5, 6, 5, '#15121f'); R(px + 5, GROUND - 9, 5, 4, '#15121f'); R(px + 5, GROUND - 10, 1, 1, '#15121f'); R(px + 9, GROUND - 10, 1, 1, '#15121f');
       R(px - 1, GROUND - 3, 3, 1, '#15121f'); if (!blink){ R(px + 6, GROUND - 8, 1, 1, '#ffd479'); R(px + 8, GROUND - 8, 1, 1, '#ffd479'); } }
     else if (t < .68){ R(px + 1, GROUND - 9, 5, 9, '#d0505a'); R(px, GROUND - 10, 7, 2, '#e06a70'); R(px - 1, GROUND - 6, 9, 2, '#b8444e'); }
