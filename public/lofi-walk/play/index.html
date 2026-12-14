@@ -868,6 +868,24 @@ function drawCafe(cam){
   R(x + 60, GROUND - 26, 6, 6, '#7a4a3a'); R(x + 90, GROUND - 24, 8, 4, '#7a4a3a');
   R(x + 40, GROUND - 68, 44, 11, '#1b1530'); g.fillStyle = '#ffd479'; g.font = 'bold 8px monospace'; g.fillText('CAFÉ', x + 50, GROUND - 59);
 }
+/* light, pixelcore-style: a low haze lit by the lamps in front of the near city, and a pool of lamp light on the sidewalk under each lamp */
+const FOOT = 7;
+function drawHaze(beat){
+  const hz = g.createLinearGradient(0, GROUND - 60, 0, GROUND); hz.addColorStop(0, rgb(lampRGB, 0)); hz.addColorStop(1, rgb(lampRGB, .16));
+  g.fillStyle = hz; g.fillRect(0, GROUND - 60, W, 60);
+}
+function drawPools(cam, beat){
+  const pulse = .82 + .18 * Math.exp(-((beat % 1 + 1) % 1) * 4), seg = 84;
+  g.globalCompositeOperation = 'lighter';
+  for (let i = Math.floor(cam / seg) - 1; i < Math.floor(cam / seg) + W / seg + 2; i++){
+    const wx = i * seg + 20; if (wx > CAFE_DOOR - 70) continue;
+    const x = wx - cam + 7;
+    g.save(); g.translate(x, GROUND + FOOT - 1); g.scale(1, .22);
+    const pg = g.createRadialGradient(0, 0, 1, 0, 0, 34); pg.addColorStop(0, rgb(lampRGB, .30 * pulse)); pg.addColorStop(1, rgb(lampRGB, 0));
+    g.fillStyle = pg; g.fillRect(-34, -34, 68, 68); g.restore();
+  }
+  g.globalCompositeOperation = 'source-over';
+}
 function drawGround(cam){
   if (BG.street.ok){ tile(BG.street.img, cam, .075, GROUND + BG.street.img.height * .075); return; }
   R(0, GROUND, W, H - GROUND, '#2a2440'); R(0, GROUND, W, 2, '#4b4373');
@@ -976,8 +994,10 @@ function drawWalker(t, dist, beat){
   if (S.phase === 'end'){ frame = 'front'; p.arms = 'wave'; p.u = beat / 6; p.leg = 0; p.bob = 0; }
   const act = S.move && t >= S.move.t0 && SP[S.move.type] && SP[S.move.type].ok ? S.move : null;   // a move with its own sheet
   if (act){ lift = 0; flip = false; }
-  R(x - 11 - (lift / 3 | 0), GROUND + 1, 22 + (lift / 1.5 | 0), 3, 'rgba(0,0,0,.35)');
-  g.save(); g.translate(Math.round(x), GROUND + 1 + lift); g.scale(flip ? -1 : 1, 1);
+  const FY = GROUND + FOOT;   // she walks in the middle of the sidewalk, not on the curb line
+  g.save(); g.translate(x, FY + 1); g.scale(1, .28); const sg = g.createRadialGradient(0, 0, 1, 0, 0, 13 - lift / 4);
+  sg.addColorStop(0, 'rgba(0,0,0,.45)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(-16, -16, 32, 32); g.restore();
+  g.save(); g.translate(Math.round(x), FY + 1 + lift); g.scale(flip ? -1 : 1, 1);
   const tick = Math.floor(performance.now() / 100);
   const ok = act ? anim(act.type, Math.floor((t - act.t0) * moveFps(act.type)), 0)
     : frame === 'front' && p.arms === 'wave' ? anim('wave', tick, 0)
@@ -1006,7 +1026,7 @@ function frame(){
   const dt = S.paused ? 0 : dtReal, dist = distAt(t), beat = t > 0 ? t / BEAT : now / 1000 / BEAT;
   const prog = t > 0 ? Math.min(1, t / T_END) : 0;
   g.setTransform(PX, 0, 0, PX, 0, -CROP * PX);
-  drawSky(prog); drawFar(dist, prog); drawMid(dist, beat, prog); drawCafe(dist); drawStreet(dist, beat); drawGround(dist);
+  drawSky(prog); drawFar(dist, prog); drawMid(dist, beat, prog); drawHaze(beat); drawCafe(dist); drawStreet(dist, beat); drawGround(dist); drawPools(dist, beat);
   drawWalker(t, dist, beat); drawParticles(dt);
   if (S.wash){ g.fillStyle = S.wash.c + Math.round(S.wash.a * 255).toString(16).padStart(2, '0'); g.fillRect(0, 0, W, H); if (!S.paused) S.wash.a *= .955; if (S.wash.a < .005) S.wash = null; }
   $('fill').style.width = (prog * 100).toFixed(2) + '%';
