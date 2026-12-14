@@ -819,7 +819,7 @@ function drawFar(cam, p){
 }
 const NEONS = ['#ff8fb5', '#7fe0c0', '#c3a1ff', '#ffd479', '#8fb8ff'];
 function drawMid(cam, beat, p){
-  if (BG.city_mid.ok){ tile(BG.city_mid.img, cam * .5, .18, GROUND); return; }
+  if (BG.city_mid.ok){ tile(BG.city_mid.img, cam * .5, .21, GROUND); return; }
   const px = cam * .5, seg = 52;
   for (let i = Math.floor(px / seg) - 1; i < Math.floor(px / seg) + W / seg + 2; i++){
     const w = 38 + Math.floor(hr(i, 21) * 12), h = 46 + Math.floor(hr(i, 22) * 48), x = Math.round(i * seg - px), y = GROUND - h;
@@ -869,7 +869,7 @@ function drawCafe(cam){
   R(x + 40, GROUND - 68, 44, 11, '#1b1530'); g.fillStyle = '#ffd479'; g.font = 'bold 8px monospace'; g.fillText('CAFÉ', x + 50, GROUND - 59);
 }
 /* light, pixelcore-style: a low haze lit by the lamps in front of the near city, and a pool of lamp light on the sidewalk under each lamp */
-const FOOT = 7;
+const FOOT = 9;
 function drawHaze(beat){
   const hz = g.createLinearGradient(0, GROUND - 60, 0, GROUND); hz.addColorStop(0, rgb(lampRGB, 0)); hz.addColorStop(1, rgb(lampRGB, .16));
   g.fillStyle = hz; g.fillRect(0, GROUND - 60, W, 60);
@@ -887,7 +887,7 @@ function drawPools(cam, beat){
   g.globalCompositeOperation = 'source-over';
 }
 function drawGround(cam){
-  if (BG.street.ok){ tile(BG.street.img, cam, .075, GROUND + BG.street.img.height * .075); return; }
+  if (BG.street.ok){ tile(BG.street.img, cam, .09, GROUND + BG.street.img.height * .09); return; }
   R(0, GROUND, W, H - GROUND, '#2a2440'); R(0, GROUND, W, 2, '#4b4373');
   for (let i = Math.floor(cam / 22) - 1; i < Math.floor(cam / 22) + W / 22 + 2; i++) R(Math.round(i * 22 - cam), GROUND + 2, 1, 20, '#221d36');
   R(0, GROUND + 22, W, H - GROUND - 22, '#19152a'); R(0, GROUND + 22, W, 1, '#3a335c');
@@ -959,7 +959,7 @@ function drawSprite(fn){
 /* drawn sprite sheets: the Gemini GIF frames as they are, green background removed. [frames, cell w, cell h (source px), world px per source px].
    Feet on the bottom row, facing right. walk is tied to distance, idle and wave run at 10 fps, the dance moves play once across the move.
    Until a sheet loads (or if it fails) the coded sprite is used. */
-const STRIDE = 20;   // px the ground moves per step
+const STRIDE = 20, CHAR_SC = .75;   // CHAR_SC: on-screen size of the drawn sheets (62 px tall at 1)   // px the ground moves per step
 const SHEETS = {walk:[15,166,316,.202], idle:[30,162,310,.2033], sway:[30,184,312,.2026], glide:[30,200,301,.2116], spin:[30,216,307,.2067], hop:[30,206,306,.2222], wave:[17,190,287,.2222]};
 /* glide: how far forward (0..1) on each of the 30 frames, taken from how wide the feet are in glide.webp */
 const GLIDE_X = [0.02,0.02,0.02,0.02,0.02,0.04,0.04,0.04,0.34,0.64,0.8,0.99,1,1,1,1,1,1,1,1,1,1,1,1,0.83,0.67,0.5,0.33,0.17,0];
@@ -969,7 +969,7 @@ for (const [k, [n, cw, ch, sc]] of Object.entries(SHEETS)){
   const a = SP[k] = {img: new Image(), ok: false, N: n, cw, ch, sc}; a.img.onload = () => { a.ok = true; }; a.img.src = k + '.webp';
 }
 function anim(k, i, dx){ const a = SP[k]; if (!a || !a.ok) return false; i = ((i % a.N) + a.N) % a.N;
-  const w = a.cw * a.sc, h = a.ch * a.sc;
+  const w = a.cw * a.sc * CHAR_SC, h = a.ch * a.sc * CHAR_SC;
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(a.img, i * a.cw, 0, a.cw, a.ch, -w / 2 + dx, -h, w, h);
   g.imageSmoothingEnabled = false; return true; }
@@ -995,7 +995,7 @@ function drawWalker(t, dist, beat){
   const act = S.move && t >= S.move.t0 && SP[S.move.type] && SP[S.move.type].ok ? S.move : null;   // a move with its own sheet
   if (act){ lift = 0; flip = false; }
   const FY = GROUND + FOOT;   // she walks in the middle of the sidewalk, not on the curb line
-  g.save(); g.translate(x, FY + 1); g.scale(1, .28); const sg = g.createRadialGradient(0, 0, 1, 0, 0, 13 - lift / 4);
+  g.save(); g.translate(x, FY + 1); g.scale(1, .28); const sg = g.createRadialGradient(0, 0, 1, 0, 0, 10 - lift / 4);
   sg.addColorStop(0, 'rgba(0,0,0,.45)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(-16, -16, 32, 32); g.restore();
   g.save(); g.translate(Math.round(x), FY + 1 + lift); g.scale(flip ? -1 : 1, 1);
   const tick = Math.floor(performance.now() / 100);
