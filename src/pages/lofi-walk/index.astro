@@ -3,46 +3,57 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../url';
 import Ad from '../../components/Ad.astro';
 ---
-<Base title="Lofi Walk" description="A free lofi music browser game: walk through a pixel city at dusk, pick a vibe every bar, and download the song you made. No download, play instantly." play="lofi-walk/play/" image="lofi-walk/og.jpg">
-  <section class="hero">
-    <video src={url('lofi-walk/clip.mp4')} poster={url('lofi-walk/cover.jpg')} autoplay muted loop playsinline preload="metadata"></video>
-    <div class="wrap">
-      <h1>Lofi Walk</h1>
-      <p>Take a walk. Pick a vibe. Keep the song.</p>
-      <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
-    </div>
-  </section>
-
-  <Ad name="gameTop" />
-
-  <section class="block">
-    <div class="wrap">
-      <div class="grid">
-        <div class="tile"><h3>A vibe every bar</h3><p>Cozy, Mellow, Spark, Dreamy, Twist.</p></div>
-        <div class="tile"><h3>She dances to it</h3><p>Sway, glide, spin, hop, moonwalk.</p></div>
-        <div class="tile"><h3>Keep the song</h3><p>Reach the café. Download your MP3.</p></div>
+<Base title="Lofi Walk" description="A free lofi music browser game: walk through a pixel city at night, pick a chord every bar, and download the song you made. No download, play instantly." play="lofi-walk/play/" image="lofi-walk/og.jpg">
+  <div class="lw">
+    <section class="hero lw-hero">
+      <video src={url('lofi-walk/clip.mp4')} poster={url('lofi-walk/poster.jpg')} autoplay muted loop playsinline preload="metadata"></video>
+      <div class="wrap">
+        <h1>Lofi Walk</h1>
+        <p>Take a walk. Pick a chord. Keep the song.</p>
+        <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="block">
-    <div class="wrap">
-      <h2>Controls</h2>
-      <table class="keys">
-        <tr><td>Pick a vibe</td><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></td></tr>
-        <tr><td>Start / Pause</td><td><kbd>Space</kbd></td></tr>
-        <tr><td>Sound</td><td><kbd>M</kbd></td></tr>
-        <tr><td>Mouse / Touch</td><td><kbd>Click</kbd><kbd>Tap</kbd></td></tr>
-      </table>
-    </div>
-  </section>
+    <Ad name="gameTop" />
 
-  <Ad name="gameBottom" />
+    <section class="lw-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Pick a chord</td><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></td></tr>
+          <tr><td>Start / Pause</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>Sound</td><td><kbd>M</kbd></td></tr>
+          <tr><td>Mouse / Touch</td><td><kbd>Click</kbd><kbd>Tap</kbd></td></tr>
+        </table>
+      </div>
+    </section>
 
-  <section class="block center">
-    <div class="wrap">
-      <h2>Free. No download.</h2>
-      <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
-    </div>
-  </section>
+    <Ad name="gameBottom" />
+
+    <section class="lw-block lw-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
 </Base>
+
+<style>
+  /* 게임 분위기에 맞춘 밤 톤 페이지 (사이트 공통 헤더/푸터는 그대로) */
+  .lw { background: #14111f; color: #e9e4f2; }
+  .lw-hero { border-bottom: 0; }
+  .lw-hero > video { opacity: 1; object-position: 30% 70%; image-rendering: pixelated; }
+  .lw-hero::after { background: linear-gradient(180deg, #14111f55 0%, #14111f22 45%, #14111f 100%); }
+  .lw-block { padding: 56px 0; }
+  .lw-block h2 { color: #fff; text-align: center; margin-bottom: 28px; }
+
+
+
+  .lw :global(table.keys td) { border-color: #ffffff1a; }
+  .lw :global(table.keys td:first-child) { color: #b9b0cc; }
+  .lw :global(kbd) { background: #241e38; color: #fff; border-color: #ffffff26; }
+  .lw-end { text-align: center; padding-bottom: 72px; }
+  .lw .btn { background: #fff; color: #14111f; }
+
+</style>
