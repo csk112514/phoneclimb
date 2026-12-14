@@ -781,7 +781,10 @@ function emitNotes(c){ for (let i = 0; i < 3; i++) particles.push({x:CHAR_X + 4 
 
 /* painted backgrounds (Gemini): two skies cross-faded by song progress, and a seamless far-city strip. Coded layers are the fallback. */
 const BG = {};
-for (const k of ['sky_dusk', 'sky_night', 'city_far']){ const b = BG[k] = {img: new Image(), ok: false}; b.img.onload = () => { b.ok = true; }; b.img.src = k + '.webp'; }
+for (const k of ['sky_dusk', 'sky_night', 'city_far', 'city_mid', 'street']){ const b = BG[k] = {img: new Image(), ok: false}; b.img.onload = () => { b.ok = true; }; b.img.src = k + '.webp'; }
+/* a seamless strip scrolled by off, drawn at scale sc with its bottom edge at y */
+function tile(im, off, sc, y){ const tw = im.width * sc, th = im.height * sc; off %= tw;
+  smooth(true); for (let x = -off; x < W; x += tw) g.drawImage(im, x, y - th, tw + .5, th); smooth(false); }
 function smooth(on){ g.imageSmoothingEnabled = on; if (on) g.imageSmoothingQuality = 'high'; }
 function drawSky(p){
   if (BG.sky_dusk.ok && BG.sky_night.ok){
@@ -816,6 +819,7 @@ function drawFar(cam, p){
 }
 const NEONS = ['#ff8fb5', '#7fe0c0', '#c3a1ff', '#ffd479', '#8fb8ff'];
 function drawMid(cam, beat, p){
+  if (BG.city_mid.ok){ tile(BG.city_mid.img, cam * .5, .18, GROUND); return; }
   const px = cam * .5, seg = 52;
   for (let i = Math.floor(px / seg) - 1; i < Math.floor(px / seg) + W / seg + 2; i++){
     const w = 38 + Math.floor(hr(i, 21) * 12), h = 46 + Math.floor(hr(i, 22) * 48), x = Math.round(i * seg - px), y = GROUND - h;
@@ -867,6 +871,7 @@ function drawCafe(cam){
   R(x + 40, GROUND - 68, 44, 11, '#1b1530'); g.fillStyle = '#ffd479'; g.font = 'bold 8px monospace'; g.fillText('CAFÉ', x + 50, GROUND - 59);
 }
 function drawGround(cam){
+  if (BG.street.ok){ tile(BG.street.img, cam, .075, GROUND + BG.street.img.height * .075); return; }
   R(0, GROUND, W, H - GROUND, '#2a2440'); R(0, GROUND, W, 2, '#4b4373');
   for (let i = Math.floor(cam / 22) - 1; i < Math.floor(cam / 22) + W / 22 + 2; i++) R(Math.round(i * 22 - cam), GROUND + 2, 1, 20, '#221d36');
   R(0, GROUND + 22, W, H - GROUND - 22, '#19152a'); R(0, GROUND + 22, W, 1, '#3a335c');
