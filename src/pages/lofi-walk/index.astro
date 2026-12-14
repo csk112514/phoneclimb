@@ -2,47 +2,104 @@
 import Base from '../../layouts/Base.astro';
 import { url } from '../../url';
 import Ad from '../../components/Ad.astro';
+
+// 게임 안 MOODS와 같은 색, 같은 동작
+const vibes = [
+  { name: 'Cozy', move: 'Sway', color: '#7fe0c0' },
+  { name: 'Mellow', move: 'Glide', color: '#8fb8ff' },
+  { name: 'Spark', move: 'Spin', color: '#ff8fb5' },
+  { name: 'Dreamy', move: 'Hop', color: '#c3a1ff' },
+  { name: 'Twist', move: 'Wave', color: '#ffd479' },
+];
+const shots = [
+  { src: 'lofi-walk/shots/lamp.webp', alt: 'A girl in headphones walking past a pale street lamp at night' },
+  { src: 'lofi-walk/shots/cat.webp', alt: 'A black cat curled up on the sidewalk as she walks by' },
+  { src: 'lofi-walk/shots/cafe.webp', alt: 'She waves in front of a small lit café at the end of the walk' },
+];
 ---
-<Base title="Lofi Walk" description="A free lofi music browser game: walk through a pixel city at dusk, pick a vibe every bar, and download the song you made. No download, play instantly." play="lofi-walk/play/" image="lofi-walk/og.jpg">
-  <section class="hero">
-    <video src={url('lofi-walk/clip.mp4')} poster={url('lofi-walk/cover.jpg')} autoplay muted loop playsinline preload="metadata"></video>
-    <div class="wrap">
-      <h1>Lofi Walk</h1>
-      <p>Take a walk. Pick a vibe. Keep the song.</p>
-      <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
-    </div>
-  </section>
-
-  <Ad name="gameTop" />
-
-  <section class="block">
-    <div class="wrap">
-      <div class="grid">
-        <div class="tile"><h3>A vibe every bar</h3><p>Cozy, Mellow, Spark, Dreamy, Twist.</p></div>
-        <div class="tile"><h3>She dances to it</h3><p>Sway, glide, spin, hop, moonwalk.</p></div>
-        <div class="tile"><h3>Keep the song</h3><p>Reach the café. Download your MP3.</p></div>
+<Base title="Lofi Walk" description="A free lofi music browser game: walk through a pixel city at night, pick a chord every bar, and download the song you made. No download, play instantly." play="lofi-walk/play/" image="lofi-walk/og.jpg">
+  <div class="lw">
+    <section class="hero lw-hero">
+      <video src={url('lofi-walk/clip.mp4')} poster={url('lofi-walk/poster.jpg')} autoplay muted loop playsinline preload="metadata"></video>
+      <div class="wrap">
+        <h1>Lofi Walk</h1>
+        <p>Take a walk. Pick a chord. Keep the song.</p>
+        <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="block">
-    <div class="wrap">
-      <h2>Controls</h2>
-      <table class="keys">
-        <tr><td>Pick a vibe</td><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></td></tr>
-        <tr><td>Start / Pause</td><td><kbd>Space</kbd></td></tr>
-        <tr><td>Sound</td><td><kbd>M</kbd></td></tr>
-        <tr><td>Mouse / Touch</td><td><kbd>Click</kbd><kbd>Tap</kbd></td></tr>
-      </table>
-    </div>
-  </section>
+    <Ad name="gameTop" />
 
-  <Ad name="gameBottom" />
+    <section class="lw-block">
+      <div class="wrap">
+        <h2>Pick a chord every bar</h2>
+        <ul class="vibes">
+          {vibes.map((v) => (
+            <li style={`--c:${v.color}`}><b>{v.name}</b><span>{v.move}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
 
-  <section class="block center">
-    <div class="wrap">
-      <h2>Free. No download.</h2>
-      <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
-    </div>
-  </section>
+    <section class="lw-block">
+      <div class="wrap wide">
+        <div class="shots">
+          {shots.map((s) => <img src={url(s.src)} alt={s.alt} width="1200" height="525" loading="lazy" />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="lw-block">
+      <div class="wrap">
+        <h2>Reach the café. Keep your MP3.</h2>
+        <table class="keys">
+          <tr><td>Pick a chord</td><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></td></tr>
+          <tr><td>Start / Pause</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>Sound</td><td><kbd>M</kbd></td></tr>
+          <tr><td>Mouse / Touch</td><td><kbd>Click</kbd><kbd>Tap</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="lw-block lw-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('lofi-walk/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
 </Base>
+
+<style>
+  /* 게임 분위기에 맞춘 밤 톤 페이지 (사이트 공통 헤더/푸터는 그대로) */
+  .lw { background: #14111f; color: #e9e4f2; }
+  .lw-hero { border-bottom: 0; }
+  .lw-hero > video { opacity: 1; object-position: 30% 70%; image-rendering: pixelated; }
+  .lw-hero::after { background: linear-gradient(180deg, #14111f55 0%, #14111f22 45%, #14111f 100%); }
+  .lw-block { padding: 56px 0; }
+  .lw-block h2 { color: #fff; text-align: center; margin-bottom: 28px; }
+  .wide { max-width: 1200px; }
+
+  .vibes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .vibes li { flex: 0 0 calc((100% - 48px) / 5); }
+  .vibes li { border: 1px solid #ffffff1a; border-top: 3px solid var(--c); border-radius: 10px; background: #1d1830; padding: 18px 10px; text-align: center; }
+  .vibes b { display: block; color: var(--c); font: 600 20px/1.2 var(--logo); letter-spacing: -.02em; }
+  .vibes span { color: #b9b0cc; font-size: 15px; }
+
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .shots img { width: 100%; height: auto; aspect-ratio: 1200 / 525; object-fit: cover; border-radius: 10px; border: 1px solid #ffffff14; image-rendering: pixelated; }
+  .shots img:first-child { grid-column: 1 / -1; }
+
+  .lw :global(table.keys td) { border-color: #ffffff1a; }
+  .lw :global(table.keys td:first-child) { color: #b9b0cc; }
+  .lw :global(kbd) { background: #241e38; color: #fff; border-color: #ffffff26; }
+  .lw-end { text-align: center; padding-bottom: 72px; }
+  .lw .btn { background: #fff; color: #14111f; }
+
+  @media (max-width: 760px) {
+    .vibes li { flex-basis: calc((100% - 24px) / 3); padding: 14px 6px; }
+    .shots { grid-template-columns: 1fr; }
+  }
+</style>
