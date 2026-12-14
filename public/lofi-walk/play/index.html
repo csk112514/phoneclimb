@@ -786,7 +786,17 @@ const STARS = Array.from({length:46}, (_, i) => [Math.floor(hr(i, 1) * W), CROP 
 function distAt(t){ return t <= 0 ? 0 : t < T_END ? SPEED * t : SPEED * (T_END + DECEL * (1 - Math.exp(-(t - T_END) / DECEL))); }
 function emitNotes(c){ for (let i = 0; i < 3; i++) particles.push({x:CHAR_X + 4 + i * 5, y:GROUND - 62, vx:-5 - Math.random() * 7, vy:-9 - Math.random() * 8, life:0, max:2 + Math.random(), c}); }
 
+/* painted backgrounds (Gemini): two skies cross-faded by song progress, and a seamless far-city strip. Coded layers are the fallback. */
+const BG = {};
+for (const k of ['sky_dusk', 'sky_night', 'city_far']){ const b = BG[k] = {img: new Image(), ok: false}; b.img.onload = () => { b.ok = true; }; b.img.src = k + '.webp'; }
+function smooth(on){ g.imageSmoothingEnabled = on; if (on) g.imageSmoothingQuality = 'high'; }
 function drawSky(p){
+  if (BG.sky_dusk.ok && BG.sky_night.ok){
+    const sh = W * BG.sky_dusk.img.height / BG.sky_dusk.img.width, y = GROUND - sh;   // horizon sits at the ground line
+    smooth(true); g.drawImage(BG.sky_dusk.img, 0, y, W, sh);
+    g.globalAlpha = Math.max(0, Math.min(1, p)); g.drawImage(BG.sky_night.img, 0, y, W, sh); g.globalAlpha = 1; smooth(false);
+    return;
+  }
   const top = mix([62, 44, 96], [13, 15, 42], p), bot = mix([244, 152, 118], [58, 42, 94], p);
   const gr = g.createLinearGradient(0, 0, 0, GROUND); gr.addColorStop(0, rgb(top)); gr.addColorStop(1, rgb(bot));
   g.fillStyle = gr; g.fillRect(0, 0, W, GROUND);
@@ -799,6 +809,11 @@ function drawSky(p){
   g.fillStyle = rgb(top, .9); g.beginPath(); g.arc(mx + 4, my - 2, 7, 0, Math.PI * 2); g.fill();   // crescent
 }
 function drawFar(cam, p){
+  if (BG.city_far.ok){
+    const im = BG.city_far.img, sc = .24, tw = im.width * sc, th = im.height * sc, off = (cam * .2) % tw;
+    smooth(true); for (let x = -off; x < W; x += tw) g.drawImage(im, x, GROUND - th, tw + .5, th); smooth(false);
+    return;
+  }
   const px = cam * .2, seg = 24, col = rgb(mix([74, 56, 104], [30, 27, 60], p));
   for (let i = Math.floor(px / seg) - 1; i < Math.floor(px / seg) + W / seg + 2; i++){
     const w = 14 + Math.floor(hr(i, 11) * 13), h = 24 + Math.floor(hr(i, 12) * 46), x = Math.round(i * seg - px);
