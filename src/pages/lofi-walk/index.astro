@@ -3,9 +3,9 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../url';
 import Ad from '../../components/Ad.astro';
 ---
-<Base title="Lofi Walk" description="A free lofi music browser game: walk through a pixel city at dusk, pick a vibe every bar, and download the song you made. No download, play instantly." play="lofi-walk/play/">
+<Base title="Lofi Walk" description="A free lofi music browser game: walk through a pixel city at dusk, pick a vibe every bar, and download the song you made. No download, play instantly." play="lofi-walk/play/" image="lofi-walk/og.jpg">
   <section class="hero">
-    <img src={url('lofi-walk/cover.jpg')} alt="" style="image-rendering: pixelated" />
+    <video src={url('lofi-walk/clip.mp4')} poster={url('lofi-walk/cover.jpg')} autoplay muted loop playsinline preload="metadata"></video>
     <div class="wrap">
       <h1>Lofi Walk</h1>
       <p>Take a walk. Pick a vibe. Keep the song.</p>
