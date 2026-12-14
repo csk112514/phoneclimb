@@ -838,6 +838,12 @@ function drawMid(cam, beat, p){
     }
   }
 }
+/* street props (Gemini): lamps only here and there, a bench, a plant, a calico cat that flicks its tail */
+const PROP = {}, PROP_SC = {lamp:.09, bench:.075, plant:.06, cat0:.032, cat1:.032};
+for (const k of Object.keys(PROP_SC)){ const p = PROP[k] = {img: new Image(), ok: false}; p.img.onload = () => { p.ok = true; }; p.img.src = 'prop_' + k + '.webp'; }
+function prop(k, x, y, left){ const p = PROP[k]; if (!p.ok) return false; const sc = PROP_SC[k], w = p.img.width * sc, h = p.img.height * sc;
+  smooth(true); g.drawImage(p.img, left ? x : x - w / 2, y - h, w, h); smooth(false); return true; }
+const hasLamp = i => ((i % 3) + 3) % 3 === 1 && hr(i, 33) < .85;   // about one lamp in every three or four spots
 function drawStreet(cam, beat){
   const pulse = .82 + .18 * Math.exp(-((beat % 1 + 1) % 1) * 4);
   lampRGB = mix(lampRGB, lampTarget, .03);
@@ -845,17 +851,18 @@ function drawStreet(cam, beat){
   for (let i = Math.floor(cam / seg) - 1; i < Math.floor(cam / seg) + W / seg + 2; i++){
     const wx = i * seg + 20; if (wx > CAFE_DOOR - 70) continue;
     const x = Math.round(wx - cam);
-    const gl = g.createRadialGradient(x + 7, GROUND - 43, 1, x + 7, GROUND - 30, 34);
-    gl.addColorStop(0, rgb(lampRGB, .42 * pulse)); gl.addColorStop(1, rgb(lampRGB, 0));
-    g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.fillRect(x - 30, GROUND - 76, 74, 80); g.globalCompositeOperation = 'source-over';
-    R(x, GROUND - 46, 2, 46, '#3b3560'); R(x, GROUND - 46, 7, 2, '#3b3560'); R(x + 5, GROUND - 44, 4, 2, rgb(mix(lampRGB, [255, 255, 255], .5)));
+    if (hasLamp(i)){
+      const gl = g.createRadialGradient(x + 7, GROUND - 43, 1, x + 7, GROUND - 30, 34);
+      gl.addColorStop(0, rgb(lampRGB, .42 * pulse)); gl.addColorStop(1, rgb(lampRGB, 0));
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.fillRect(x - 30, GROUND - 76, 74, 80); g.globalCompositeOperation = 'source-over';
+      if (!prop('lamp', x + 7, GROUND)){ R(x, GROUND - 46, 2, 46, '#3b3560'); R(x, GROUND - 46, 7, 2, '#3b3560'); R(x + 5, GROUND - 44, 4, 2, rgb(mix(lampRGB, [255, 255, 255], .5))); }
+    }
     const px = Math.round(i * seg + 58 - cam), t = hr(i, 31);
     if (i * seg + 58 > CAFE_DOOR - 60) continue;
-    if (t < .2){ R(px, GROUND - 9, 20, 2, '#7a523d'); R(px, GROUND - 14, 20, 2, '#6a4635'); R(px + 2, GROUND - 7, 2, 7, '#2f2840'); R(px + 16, GROUND - 7, 2, 7, '#2f2840'); }
-    else if (t < .4){ R(px, GROUND - 7, 8, 7, '#b0644a'); R(px - 1, GROUND - 8, 10, 2, '#c9785c'); R(px + 1, GROUND - 15, 6, 7, '#4f8f6a'); R(px - 1, GROUND - 13, 3, 4, '#3f7a58'); R(px + 6, GROUND - 13, 3, 4, '#3f7a58'); }
-    else if (t < .6){ const blink = hr(Math.floor(beat / 3) + i, 32) < .12; R(px + 1, GROUND - 5, 6, 5, '#15121f'); R(px + 5, GROUND - 9, 5, 4, '#15121f'); R(px + 5, GROUND - 10, 1, 1, '#15121f'); R(px + 9, GROUND - 10, 1, 1, '#15121f');
-      R(px - 1, GROUND - 3, 3, 1, '#15121f'); if (!blink){ R(px + 6, GROUND - 8, 1, 1, '#ffd479'); R(px + 8, GROUND - 8, 1, 1, '#ffd479'); } }
-    else if (t < .68){ R(px + 1, GROUND - 9, 5, 9, '#d0505a'); R(px, GROUND - 10, 7, 2, '#e06a70'); R(px - 1, GROUND - 6, 9, 2, '#b8444e'); }
+    if (t < .2) prop('bench', px + 10, GROUND);
+    else if (t < .4) prop('plant', px + 4, GROUND);
+    else if (t >= .5 && t < .6) prop(hr(Math.floor(beat / 2) + i, 32) < .3 ? 'cat1' : 'cat0', px - 2, GROUND, true);
+    else if (t >= .6 && t < .68){ R(px + 1, GROUND - 9, 5, 9, '#d0505a'); R(px, GROUND - 10, 7, 2, '#e06a70'); R(px - 1, GROUND - 6, 9, 2, '#b8444e'); }
   }
 }
 function drawCafe(cam){
@@ -878,7 +885,7 @@ function drawPools(cam, beat){
   const pulse = .82 + .18 * Math.exp(-((beat % 1 + 1) % 1) * 4), seg = 84;
   g.globalCompositeOperation = 'lighter';
   for (let i = Math.floor(cam / seg) - 1; i < Math.floor(cam / seg) + W / seg + 2; i++){
-    const wx = i * seg + 20; if (wx > CAFE_DOOR - 70) continue;
+    const wx = i * seg + 20; if (wx > CAFE_DOOR - 70 || !hasLamp(i)) continue;
     const x = wx - cam + 7;
     g.save(); g.translate(x, GROUND + FOOT - 1); g.scale(1, .22);
     const pg = g.createRadialGradient(0, 0, 1, 0, 0, 34); pg.addColorStop(0, rgb(lampRGB, .30 * pulse)); pg.addColorStop(1, rgb(lampRGB, 0));
