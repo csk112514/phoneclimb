@@ -772,7 +772,11 @@ addEventListener('keydown', e => {
 const W = 320, H = 180, CROP = 40, GROUND = 146,
       CHAR_X = 104, SPEED = 20, STEP_LEN = SPEED * BEAT;
 const CAFE_DOOR = CHAR_X + SPEED * (T_END + DECEL) + 12;
-const cv = $('scene'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+const cv = $('scene'), g = cv.getContext('2d');
+let PX = 1;
+function fitCanvas(){ PX = Math.max(1, Math.min(6, Math.round(cv.clientWidth * (window.devicePixelRatio || 1) / W)));
+  if (cv.width !== W * PX){ cv.width = W * PX; cv.height = (H - CROP) * PX; } g.imageSmoothingEnabled = false; }
+fitCanvas(); addEventListener('resize', fitCanvas);
 const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
@@ -923,15 +927,20 @@ function drawSprite(fn){
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]){ g.translate(ox, oy); fn(); g.translate(-ox, -oy); }
   OUTL = null; fn();
 }
-/* drawn sprite sheets (Gemini GIFs, re-pixelled): 64×80 cells, feet on the bottom row, facing right. walk is tied to distance, idle and wave run at 10 fps,
-   the dance moves play once across the move. Until a sheet loads (or if it fails) the coded sprite is used. */
-const CELL = {W: 64, H: 80}, STRIDE = 20;   // STRIDE = px the ground moves per step
+/* drawn sprite sheets: the Gemini GIF frames as they are, green background removed. [frames, cell w, cell h (source px), world px per source px].
+   Feet on the bottom row, facing right. walk is tied to distance, idle and wave run at 10 fps, the dance moves play once across the move.
+   Until a sheet loads (or if it fails) the coded sprite is used. */
+const STRIDE = 20;   // px the ground moves per step
+const SHEETS = {walk:[15,166,316,.202], idle:[30,162,310,.2033], sway:[30,184,312,.2026], glide:[30,200,301,.2116], spin:[30,216,307,.2067], hop:[30,206,306,.2222], wave:[17,190,287,.2222]};
 const SP = {};
-for (const [k, n] of Object.entries({walk:15, idle:30, sway:30, glide:30, spin:30, hop:30, wave:17})){
-  const a = SP[k] = {img: new Image(), ok: false, N: n}; a.img.onload = () => { a.ok = true; }; a.img.src = k + '.png';
+for (const [k, [n, cw, ch, sc]] of Object.entries(SHEETS)){
+  const a = SP[k] = {img: new Image(), ok: false, N: n, cw, ch, sc}; a.img.onload = () => { a.ok = true; }; a.img.src = k + '.webp';
 }
 function anim(k, i, dx){ const a = SP[k]; if (!a || !a.ok) return false; i = ((i % a.N) + a.N) % a.N;
-  g.drawImage(a.img, i * CELL.W, 0, CELL.W, CELL.H, -CELL.W / 2 + dx, -CELL.H, CELL.W, CELL.H); return true; }
+  const w = a.cw * a.sc, h = a.ch * a.sc;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(a.img, i * a.cw, 0, a.cw, a.ch, -w / 2 + dx, -h, w, h);
+  g.imageSmoothingEnabled = false; return true; }
 function drawWalker(t, dist, beat){
   let x = CHAR_X, lift = 0, frame = 'side', flip = false;
   const walking = S.phase === 'walk' && t > 0 && t < T_END + 3;
@@ -984,7 +993,7 @@ function frame(){
   }
   const dt = S.paused ? 0 : dtReal, dist = distAt(t), beat = t > 0 ? t / BEAT : now / 1000 / BEAT;
   const prog = t > 0 ? Math.min(1, t / T_END) : 0;
-  g.setTransform(1, 0, 0, 1, 0, -CROP);
+  g.setTransform(PX, 0, 0, PX, 0, -CROP * PX);
   drawSky(prog); drawFar(dist, prog); drawMid(dist, beat, prog); drawCafe(dist); drawStreet(dist, beat); drawGround(dist);
   drawWalker(t, dist, beat); drawParticles(dt);
   if (S.wash){ g.fillStyle = S.wash.c + Math.round(S.wash.a * 255).toString(16).padStart(2, '0'); g.fillRect(0, 0, W, H); if (!S.paused) S.wash.a *= .955; if (S.wash.a < .005) S.wash = null; }
