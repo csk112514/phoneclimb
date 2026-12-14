@@ -947,6 +947,8 @@ function drawSprite(fn){
    Until a sheet loads (or if it fails) the coded sprite is used. */
 const STRIDE = 20;   // px the ground moves per step
 const SHEETS = {walk:[15,166,316,.202], idle:[30,162,310,.2033], sway:[30,184,312,.2026], glide:[30,200,301,.2116], spin:[30,216,307,.2067], hop:[30,206,306,.2222], wave:[17,190,287,.2222]};
+/* glide: how far forward (0..1) on each of the 30 frames, taken from how wide the feet are in glide.webp */
+const GLIDE_X = [0.02,0.02,0.02,0.02,0.02,0.04,0.04,0.04,0.34,0.64,0.8,0.99,1,1,1,1,1,1,1,1,1,1,1,1,0.83,0.67,0.5,0.33,0.17,0];
 const SP = {};
 for (const [k, [n, cw, ch, sc]] of Object.entries(SHEETS)){
   const a = SP[k] = {img: new Image(), ok: false, N: n, cw, ch, sc}; a.img.onload = () => { a.ok = true; }; a.img.src = k + '.webp';
@@ -968,7 +970,7 @@ function drawWalker(t, dist, beat){
     if (u >= 1) S.move = null;
     else switch (mv.type){
       case 'sway':  p.dx = Math.round(Math.sin(u * Math.PI * 2) * 2); break;
-      case 'glide': p.leg = .8; p.arms = 'out'; x += Math.round(Math.sin(u * Math.PI) * 14); break;
+      case 'glide': p.leg = .8; p.arms = 'out'; x += 14 * GLIDE_X[Math.min(29, Math.floor((t - mv.t0) * 10))]; break;   // moves forward as the leg reaches out
       case 'spin':  frame = ['side', 'front', 'side', 'back'][Math.floor(u * 4) % 4]; flip = Math.floor(u * 4) % 4 === 2; break;
       case 'hop':   lift = Math.round(-Math.sin(u * Math.PI) * 18); p.arms = 'up'; p.leg = .3; break;
       case 'arrive': if (t > T_END + 1.2){ frame = 'front'; p.arms = 'wave'; p.u = (t - T_END) / 3; p.leg = 0; } break;
