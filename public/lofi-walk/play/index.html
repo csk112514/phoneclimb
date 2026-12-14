@@ -85,7 +85,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
     <button class="tbtn" id="helpBtn" title="How to play">?</button>
   </div>
   <div class="stage" id="stage">
-    <canvas id="scene" width="320" height="140" aria-label="A character walking down a city street at dusk"></canvas>
+    <canvas id="scene" width="640" height="280" aria-label="A character walking down a city street at dusk"></canvas>
     <div class="bubble" id="bubble" hidden></div>
     <div class="overlay" id="titleOv">
       <div class="logo">LOFI WALK</div>
@@ -772,6 +772,7 @@ addEventListener('keydown', e => {
 const W = 320, H = 180, CROP = 40, GROUND = 146,
       CHAR_X = 104, SPEED = 20, STEP_LEN = SPEED * BEAT;
 const CAFE_DOOR = CHAR_X + SPEED * (T_END + DECEL) + 12;
+const PX = 2; // 캔버스는 월드의 2배 해상도: 월드는 2×2 블록으로, 캐릭터 시트는 2배 밀도로 그림
 const cv = $('scene'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -930,8 +931,8 @@ WALK.img.onload = () => { WALK.ok = true; }; WALK.img.src = 'walk.png';
 const IDLE = {img: new Image(), ok: false, N: 30, FPS: 10};
 IDLE.img.onload = () => { IDLE.ok = true; }; IDLE.img.src = 'idle.png';
 function drawIdleFrame(dx){ const i = Math.floor(performance.now() / 1000 * IDLE.FPS) % IDLE.N;
-  g.drawImage(IDLE.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65, WALK.CW, WALK.CH); }
-function drawWalkFrame(i, dx, by){ g.drawImage(WALK.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65 + by, WALK.CW, WALK.CH); }
+  g.drawImage(IDLE.img, i * WALK.CW * PX, 0, WALK.CW * PX, WALK.CH * PX, -24 + dx, -65, WALK.CW, WALK.CH); }
+function drawWalkFrame(i, dx, by){ g.drawImage(WALK.img, i * WALK.CW * PX, 0, WALK.CW * PX, WALK.CH * PX, -24 + dx, -65 + by, WALK.CW, WALK.CH); }
 function drawWalker(t, dist, beat){
   let x = CHAR_X, lift = 0, frame = 'side', flip = false;
   const walking = S.phase === 'walk' && t > 0 && t < T_END + 3;
@@ -981,7 +982,7 @@ function frame(){
   }
   const dt = S.paused ? 0 : dtReal, dist = distAt(t), beat = t > 0 ? t / BEAT : now / 1000 / BEAT;
   const prog = t > 0 ? Math.min(1, t / T_END) : 0;
-  g.setTransform(1, 0, 0, 1, 0, -CROP);
+  g.setTransform(PX, 0, 0, PX, 0, -CROP * PX);
   drawSky(prog); drawFar(dist, prog); drawMid(dist, beat, prog); drawCafe(dist); drawStreet(dist, beat); drawGround(dist);
   drawWalker(t, dist, beat); drawParticles(dt);
   if (S.wash){ g.fillStyle = S.wash.c + Math.round(S.wash.a * 255).toString(16).padStart(2, '0'); g.fillRect(0, 0, W, H); if (!S.paused) S.wash.a *= .955; if (S.wash.a < .005) S.wash = null; }
