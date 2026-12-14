@@ -615,7 +615,7 @@ function onBar(b){
     if (rec.changed){ const m = MOODS[rec.chord.mood]; S.move = {type:m.move, t0:t, dur:30 / moveFps(m.move)}; /* one pass of the 30 GIF frames */ }
     S.options = genOptions(S.song, b, b + 1); S.optionsFor = b + 1;
   }
-  if (rec.changed){ const c = MOODS[rec.chord.mood].color; emitNotes(c); S.wash = {c, a:.14}; lampTarget = hexRgb(c); }
+  if (rec.changed){ const c = MOODS[rec.chord.mood].color; emitNotes(c); S.wash = {c, a:.14}; lampTarget = mix(hexRgb(c), PALE, .8); }
   renderUI();
 }
 function pick(i){
@@ -774,7 +774,8 @@ const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-let lampRGB = [255, 206, 140], lampTarget = [255, 206, 140], particles = [];
+const PALE = [196, 212, 234];   // street lamps are cold and pale in the dark
+let lampRGB = PALE.slice(), lampTarget = PALE.slice(), particles = [];
 const STARS = Array.from({length:46}, (_, i) => [Math.floor(hr(i, 1) * W), CROP + Math.floor(hr(i, 2) * 60), hr(i, 3)]);
 function distAt(t){ return t <= 0 ? 0 : t < T_END ? SPEED * t : SPEED * (T_END + DECEL * (1 - Math.exp(-(t - T_END) / DECEL))); }
 function emitNotes(c){ for (let i = 0; i < 3; i++) particles.push({x:CHAR_X + 4 + i * 5, y:GROUND - 62, vx:-5 - Math.random() * 7, vy:-9 - Math.random() * 8, life:0, max:2 + Math.random(), c}); }
@@ -838,11 +839,12 @@ function drawMid(cam, beat, p){
     }
   }
 }
-/* street props (Gemini): lamps only here and there, a bench, a plant, a calico cat that flicks its tail */
-const PROP = {}, PROP_SC = {lamp:.09, bench:.075, plant:.06, cat0:.032, cat1:.032};
+/* street props (Gemini): pale lamps only here and there, a calico cat that flicks its tail, the cafe at the end */
+const PROP = {}, PROP_SC = {lamp:.09, cat0:.032, cat1:.032, cafe:.09};
 for (const k of Object.keys(PROP_SC)){ const p = PROP[k] = {img: new Image(), ok: false}; p.img.onload = () => { p.ok = true; }; p.img.src = 'prop_' + k + '.webp'; }
 function prop(k, x, y, left){ const p = PROP[k]; if (!p.ok) return false; const sc = PROP_SC[k], w = p.img.width * sc, h = p.img.height * sc;
   smooth(true); g.drawImage(p.img, left ? x : x - w / 2, y - h, w, h); smooth(false); return true; }
+const CAT_SLOT = 7;   // one black cat, once, partway down the street
 const hasLamp = i => ((i % 3) + 3) % 3 === 1 && hr(i, 33) < .85;   // about one lamp in every three or four spots
 function drawStreet(cam, beat){
   const pulse = .82 + .18 * Math.exp(-((beat % 1 + 1) % 1) * 4);
@@ -859,13 +861,17 @@ function drawStreet(cam, beat){
     }
     const px = Math.round(i * seg + 58 - cam), t = hr(i, 31);
     if (i * seg + 58 > CAFE_DOOR - 60) continue;
-    if (t < .2) prop('bench', px + 10, GROUND);
-    else if (t < .4) prop('plant', px + 4, GROUND);
-    else if (t >= .5 && t < .6) prop(hr(Math.floor(beat / 2) + i, 32) < .3 ? 'cat1' : 'cat0', px - 2, GROUND, true);
+    if (i === CAT_SLOT) prop(hr(Math.floor(beat / 2) + i, 32) < .3 ? 'cat1' : 'cat0', px - 2, GROUND, true);
     else if (t >= .6 && t < .68){ R(px + 1, GROUND - 9, 5, 9, '#d0505a'); R(px, GROUND - 10, 7, 2, '#e06a70'); R(px - 1, GROUND - 6, 9, 2, '#b8444e'); }
   }
 }
 function drawCafe(cam){
+  if (PROP.cafe.ok){
+    const w = PROP.cafe.img.width * PROP_SC.cafe, x = CAFE_DOOR + 6 - cam - w * .758;   // door lines up with where she stops
+    if (x > W + 10 || x + w < -10) return;
+    g.globalCompositeOperation = 'lighter'; R(Math.round(x + w * .15), GROUND - 40, Math.round(w * .55), 40, 'rgba(255,190,110,.06)'); g.globalCompositeOperation = 'source-over';
+    prop('cafe', x, GROUND, true); return;
+  }
   const x = Math.round(CAFE_DOOR - cam - 34); if (x > W + 10) return;
   g.globalCompositeOperation = 'lighter'; R(x + 30, GROUND - 46, 70, 50, 'rgba(255,190,110,.10)'); g.globalCompositeOperation = 'source-over';
   R(x, GROUND - 74, 120, 74, '#3a2a40'); R(x - 2, GROUND - 76, 124, 3, '#56405e');
