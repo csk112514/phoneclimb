@@ -9,7 +9,7 @@ import Platforms from '../components/Platforms.astro';
 // platforms: 잘 돌아가는 기기. 둘 다 문제없으면 ['desktop', 'mobile']
 const games = [
   { slug: 'heads-down', name: 'Heads Down', line: 'Eyes on the phone. Water rising. Climb.', image: 'og.jpg', video: 'heads-down/clip.mp4', platforms: ['desktop'] as ('desktop' | 'mobile')[] },
-  { slug: 'lofi-walk', name: 'Lofi Walk', line: 'Take a walk. Pick a vibe. Keep the song.', image: 'lofi-walk/cover.jpg', platforms: ['desktop'] as ('desktop' | 'mobile')[] },
+  { slug: 'lofi-walk', name: 'Lofi Walk', line: 'Take a walk. Pick a vibe. Keep the song.', image: 'lofi-walk/cover.jpg', video: 'lofi-walk/clip.mp4', platforms: ['desktop', 'mobile'] as ('desktop' | 'mobile')[] },
 ];
 const [featured, ...rest] = games;
 ---
@@ -44,7 +44,9 @@ const [featured, ...rest] = games;
         <div class="games">
           {rest.map((g) => (
             <a class="game" href={url(`${g.slug}/`)}>
-              <img src={url(g.image)} alt="" loading="lazy" />
+              {g.video
+                ? <video src={url(g.video)} poster={url(g.image)} autoplay muted loop playsinline preload="metadata"></video>
+                : <img src={url(g.image)} alt="" loading="lazy" />}
               <div class="game-body">
                 {g.platforms && <Platforms list={g.platforms} />}
                 <h2>{g.name}</h2>
