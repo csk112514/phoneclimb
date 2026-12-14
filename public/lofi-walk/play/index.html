@@ -30,6 +30,9 @@ button:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(12,9,28,.58);text-align:center;padding:18px}
 .overlay[hidden]{display:none}
+.overlay.load{background:#14111f;z-index:5}
+.load .bar{width:min(220px,50%);height:6px;border-radius:3px;background:#2c2658;overflow:hidden}
+.load .bar i{display:block;height:100%;width:0;background:#ff8fb5;transition:width .2s}
 .logo{font-size:clamp(28px,6vw,52px);font-weight:800;letter-spacing:6px;color:#fff3e4;text-shadow:3px 3px 0 #ff8fb5,6px 6px 0 #2c2658}
 .logo.sm{font-size:28px;letter-spacing:4px}
 .sub{margin:0;color:#e2dcff;font-size:14px}
@@ -83,7 +86,11 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
   </div>
   <div class="stage" id="stage">
     <canvas id="scene" width="320" height="140" aria-label="A character walking down a city street at dusk"></canvas>
-    <div class="overlay" id="titleOv">
+    <div class="overlay load" id="loadOv">
+      <div class="logo sm">LOADING</div>
+      <div class="bar"><i id="loadBar"></i></div>
+    </div>
+    <div class="overlay" id="titleOv" hidden>
       <div class="logo">LOFI WALK</div>
       <div class="first">First chord <b id="firstName">—</b><span id="firstKey"></span><button class="btn ghost" id="shuffleBtn" title="Roll a different first chord">🎲 Shuffle</button></div>
       <button class="btn big" id="startBtn">▶ Start walk</button>
@@ -753,7 +760,7 @@ $('muteBtn').onclick = toggleMute;
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea')) return;
   if (e.key === '1' || e.key === '2' || e.key === '3'){ pick(+e.key - 1); }
-  else if (e.key === ' '){ e.preventDefault(); if (S.phase === 'title' && $('helpOv').hidden) startWalk(); else togglePause(); }
+  else if (e.key === ' '){ e.preventDefault(); if (S.phase === 'title' && $('helpOv').hidden && $('loadOv').hidden) startWalk(); else togglePause(); }
   else if (e.key === 'm' || e.key === 'M') toggleMute();
   else if (e.key === 'Escape') $('helpOv').hidden = true;
 });
@@ -906,72 +913,9 @@ function drawGround(cam){
   R(0, GROUND + 22, W, H - GROUND - 22, '#19152a'); R(0, GROUND + 22, W, 1, '#3a335c');
   for (let i = Math.floor(cam / 40) - 1; i < Math.floor(cam / 40) + W / 40 + 2; i++) R(Math.round(i * 40 - cam), GROUND + 28, 18, 1, '#5c5480');
 }
-// the walker: an original character — long hair, pink headphones, cream hoodie, plum skirt. Drawn at 1× with a dark outline.
-const C = {skin:'#f6d2b8', skinS:'#e2b096', hair:'#3b2340', hairH:'#5e3a63', hood:'#f4e6d4', hoodS:'#d6bfaa', string:'#c9b39c',
-           skirt:'#7d5a9e', skirtS:'#5f437e', legs:'#2e2a4a', legsS:'#24203c', shoe:'#fbf7f0', shoeS:'#c9c1d8',
-           phones:'#ff8fb5', phonesH:'#ffc6da', band:'#e8e3f7', eye:'#2b1e2e', blush:'#f39aa0', mouth:'#c0707a', line:'#17122a'};
-let OUTL = null;
-const P = (x, y, w, h, c) => R(x, y, w, h, OUTL || c);
-function spriteSide(p){
-  const by = -p.bob, dx = p.dx, L = Math.round(p.leg * 4), A = Math.round(p.leg * 3), h2 = v => Math.round(v / 2);
-  const leg = (hx, s, back) => {
-    const c = back ? C.legsS : C.legs;
-    P(hx + h2(s), -19 + by, 3, 9 - by, c); P(hx + s, -11, 3, 8, c);
-    P(hx + s, -3, 5, 2, back ? C.shoeS : C.shoe); P(hx + s, -1, 5, 1, C.shoeS);
-  };
-  const arm = (s, back) => {
-    const c = back ? C.hoodS : C.hood, k = back ? C.skinS : C.skin;
-    if (p.arms === 'out'){ if (back){ P(-11 + dx, -40 + by, 9, 3, c); P(-13 + dx, -40 + by, 2, 3, k); } else { P(2 + dx, -40 + by, 9, 3, c); P(11 + dx, -40 + by, 2, 3, k); } }
-    else if (p.arms === 'up'){ const ax = back ? -9 : 7; P(ax + dx, -51 + by, 3, 11, c); P(ax + dx + (back ? -1 : 1), -53 + by, 3, 2, k); }
-    else { P(-2 + dx + h2(s), -41 + by, 4, 8, c); P(-2 + dx + s, -34 + by, 4, 6, c); P(-1 + dx + s, -28 + by, 3, 2, k); }
-  };
-  leg(-2, -L, true); arm(-A, true);
-  P(-8 + dx, -56 + by, 5, 17, C.hair); P(-7 + dx, -39 + by, 3, 3, C.hair);                       // long hair down the back
-  P(-6 + dx, -42 + by, 11, 16, C.hood); P(-6 + dx, -42 + by, 2, 16, C.hoodS); P(-6 + dx, -27 + by, 11, 2, C.hoodS);
-  P(-8 + dx, -43 + by, 4, 5, C.hoodS); P(3 + dx, -40 + by, 1, 4, C.string); P(0 + dx, -33 + by, 5, 1, C.hoodS);
-  leg(0, L, false);
-  P(-6 + dx, -25 + by, 11, 3, C.skirt); P(-7 + dx, -22 + by, 13, 3, C.skirt);
-  P(-4 + dx, -24 + by, 1, 5, C.skirtS); P(0 + dx, -24 + by, 1, 5, C.skirtS); P(4 + dx, -23 + by, 1, 4, C.skirtS);
-  P(-1 + dx, -45 + by, 3, 3, C.skinS);                                                            // neck
-  P(-5 + dx, -57 + by, 10, 11, C.skin); P(-4 + dx, -46 + by, 8, 1, C.skin); P(4 + dx, -50 + by, 2, 3, C.skin);
-  P(-6 + dx, -59 + by, 11, 4, C.hair); P(-7 + dx, -57 + by, 5, 9, C.hair); P(2 + dx, -56 + by, 4, 2, C.hair); P(5 + dx, -54 + by, 1, 1, C.hair);
-  P(-3 + dx, -58 + by, 5, 1, C.hairH);
-  P(3 + dx, -52 + by, 1, 2, C.eye); P(3 + dx, -53 + by, 2, 1, C.eye); P(3 + dx, -48 + by, 2, 1, C.blush); P(4 + dx, -46 + by, 1, 1, C.mouth);
-  P(-5 + dx, -60 + by, 9, 1, C.band); P(-6 + dx, -59 + by, 1, 3, C.band);
-  P(-3 + dx, -54 + by, 4, 6, C.phones); P(-2 + dx, -53 + by, 2, 4, C.phonesH);
-  arm(A, false);
-}
-function spriteFront(p, back){
-  const by = -p.bob, wave = p.arms === 'wave' ? Math.sin(p.u * Math.PI * 6) : 0;
-  P(-4, -19 + by, 3, 16 - by, C.legs); P(1, -19 + by, 3, 16 - by, C.legs);
-  P(-5, -3, 4, 2, C.shoe); P(1, -3, 4, 2, C.shoe); P(-5, -1, 4, 1, C.shoeS); P(1, -1, 4, 1, C.shoeS);
-  P(-7, -56 + by, 14, 17, C.hair);                                                                // hair behind the shoulders
-  P(-6, -42 + by, 12, 16, C.hood); P(-6, -27 + by, 12, 2, C.hoodS);
-  if (back){ P(-4, -43 + by, 8, 5, C.hoodS); P(-5, -56 + by, 10, 16, C.hair); P(-4, -40 + by, 8, 2, C.hair); }
-  else { P(-2, -41 + by, 1, 5, C.string); P(1, -41 + by, 1, 5, C.string); P(-4, -33 + by, 8, 1, C.hoodS); }
-  P(-6, -25 + by, 12, 3, C.skirt); P(-7, -22 + by, 14, 3, C.skirt); P(-4, -24 + by, 1, 5, C.skirtS); P(-1, -24 + by, 1, 5, C.skirtS); P(2, -24 + by, 1, 5, C.skirtS);
-  P(-9, -41 + by, 3, 12, C.hoodS); P(-9, -29 + by, 3, 2, C.skin);
-  if (p.arms === 'wave'){ const wx = 6 + Math.round(wave); P(wx, -51 + by, 3, 10, C.hood); P(wx, -53 + by, 3, 2, C.skin); }
-  else { P(6, -41 + by, 3, 12, C.hoodS); P(6, -29 + by, 3, 2, C.skin); }
-  P(-1, -45 + by, 2, 3, C.skinS);
-  if (back){ P(-5, -58 + by, 10, 12, C.hair); P(-2, -57 + by, 4, 1, C.hairH); }
-  else {
-    P(-5, -57 + by, 10, 11, C.skin); P(-4, -46 + by, 8, 1, C.skin);
-    P(-5, -56 + by, 10, 2, C.hair); P(-5, -54 + by, 2, 3, C.hair); P(3, -54 + by, 2, 3, C.hair); P(-1, -54 + by, 1, 1, C.hair);
-    P(-3, -52 + by, 2, 2, C.eye); P(1, -52 + by, 2, 2, C.eye); P(-3, -52 + by, 1, 1, '#ffffff'); P(1, -52 + by, 1, 1, '#ffffff');
-    P(-4, -49 + by, 2, 1, C.blush); P(2, -49 + by, 2, 1, C.blush); P(-1, -47 + by, 2, 1, C.mouth);
-  }
-  P(-6, -59 + by, 12, 3, C.hair); P(-3, -59 + by, 5, 1, C.hairH);
-  P(-6, -60 + by, 12, 1, C.band); P(-8, -55 + by, 3, 6, C.phones); P(5, -55 + by, 3, 6, C.phones); P(-7, -54 + by, 1, 4, C.phonesH); P(6, -54 + by, 1, 4, C.phonesH);
-}
-function drawSprite(fn){
-  OUTL = C.line;
-  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]){ g.translate(ox, oy); fn(); g.translate(-ox, -oy); }
-  OUTL = null; fn();
-}
 /* drawn sprite sheets: the Gemini GIF frames as they are, green background removed. [frames, cell w, cell h (source px), world px per source px].
    Feet on the bottom row, facing right. walk is tied to distance, idle and wave run at 10 fps, the dance moves play once across the move.
-   Until a sheet loads (or if it fails) the coded sprite is used. */
+   Nothing is drawn for the walker until her sheets load (the loading screen covers that). */
 const STRIDE = 20, CHAR_SC = .75;   // CHAR_SC: on-screen size of the drawn sheets (62 px tall at 1)   // px the ground moves per step
 const SHEETS = {walk:[15,166,316,.202], idle:[30,162,310,.2033], sway:[30,184,312,.2026], glide:[30,200,301,.2116], spin:[30,216,307,.2067], hop:[30,206,306,.2222], wave:[17,190,287,.2222]};
 /* glide: how far forward (0..1) on each of the 30 frames, taken from how wide the feet are in glide.webp */
@@ -1012,11 +956,10 @@ function drawWalker(t, dist, beat){
   sg.addColorStop(0, 'rgba(0,0,0,.45)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(-16, -16, 32, 32); g.restore();
   g.save(); g.translate(Math.round(x), FY + 1 + lift); g.scale(flip ? -1 : 1, 1);
   const tick = Math.floor(performance.now() / 100);
-  const ok = act ? anim(act.type, Math.floor((t - act.t0) * moveFps(act.type)), 0)
+  act ? anim(act.type, Math.floor((t - act.t0) * moveFps(act.type)), 0)
     : frame === 'front' && p.arms === 'wave' ? anim('wave', tick, 0)
     : cyc !== null ? anim('walk', Math.floor(cyc / (2 * Math.PI) * SP.walk.N), 0)
     : anim('idle', tick, 0);
-  if (!ok) drawSprite(frame === 'side' ? () => spriteSide(p) : () => spriteFront(p, frame === 'back'));
   g.restore();
 }
 function drawParticles(dt){
@@ -1047,6 +990,13 @@ function frame(){
 }
 rollTitle();
 loadPiano();
+/* loading screen: hold the title until every painted image (walker sheets, backgrounds, props) is in, so nothing half-drawn shows */
+(() => {
+  const imgs = [...Object.values(SP), ...Object.values(BG), ...Object.values(PROP)].map(o => o.img);
+  let done = 0; const fin = () => { $('loadOv').hidden = true; if (S.phase === 'title') $('titleOv').hidden = false; };
+  const step = () => { done++; $('loadBar').style.width = (done / imgs.length * 100).toFixed(0) + '%'; if (done === imgs.length) setTimeout(fin, 150); };
+  for (const im of imgs){ if (im.complete && im.naturalWidth) step(); else { im.addEventListener('load', step, {once:true}); im.addEventListener('error', step, {once:true}); } }
+})();
 requestAnimationFrame(frame);
 // test handle
 window.__LW = {MIX, DRUMS, DRUM_MIX, PIANO, loadPiano, S, genOptions, voice, renderSong, newSong, NODES, T};
