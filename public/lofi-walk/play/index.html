@@ -923,20 +923,20 @@ function drawSprite(fn){
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]){ g.translate(ox, oy); fn(); g.translate(-ox, -oy); }
   OUTL = null; fn();
 }
-/* drawn walk cycle: WALK.N frames in 48×66 cells, feet on row 64, facing right. Until it loads (or if it fails) the coded sprite is used. */
-const WALK = {img: new Image(), ok: false, CW: 48, CH: 66, N: 14, STAND: 6, STRIDE: 20};   // N frames = two steps; STAND = feet-together frame; STRIDE = px the ground moves per step, so the planted foot stays put
-WALK.img.onload = () => { WALK.ok = true; }; WALK.img.src = 'walk.png';
-/* standing still: a 30-frame idle loop (nod, blink), 10 fps on the wall clock, same cell size as the walk */
-const IDLE = {img: new Image(), ok: false, N: 30, FPS: 10};
-IDLE.img.onload = () => { IDLE.ok = true; }; IDLE.img.src = 'idle.png';
-function drawIdleFrame(dx){ const i = Math.floor(performance.now() / 1000 * IDLE.FPS) % IDLE.N;
-  g.drawImage(IDLE.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65, WALK.CW, WALK.CH); }
-function drawWalkFrame(i, dx, by){ g.drawImage(WALK.img, i * WALK.CW, 0, WALK.CW, WALK.CH, -24 + dx, -65 + by, WALK.CW, WALK.CH); }
+/* drawn sprite sheets (Gemini GIFs, re-pixelled): 64×80 cells, feet on the bottom row, facing right. walk is tied to distance, idle and wave run at 10 fps,
+   the dance moves play once across the move. Until a sheet loads (or if it fails) the coded sprite is used. */
+const CELL = {W: 64, H: 80}, STRIDE = 20;   // STRIDE = px the ground moves per step
+const SP = {};
+for (const [k, n] of Object.entries({walk:15, idle:30, sway:30, glide:30, spin:30, hop:30, wave:17})){
+  const a = SP[k] = {img: new Image(), ok: false, N: n}; a.img.onload = () => { a.ok = true; }; a.img.src = k + '.png';
+}
+function anim(k, i, dx){ const a = SP[k]; if (!a || !a.ok) return false; i = ((i % a.N) + a.N) % a.N;
+  g.drawImage(a.img, i * CELL.W, 0, CELL.W, CELL.H, -CELL.W / 2 + dx, -CELL.H, CELL.W, CELL.H); return true; }
 function drawWalker(t, dist, beat){
   let x = CHAR_X, lift = 0, frame = 'side', flip = false;
   const walking = S.phase === 'walk' && t > 0 && t < T_END + 3;
   const phase = dist / STEP_LEN * Math.PI;
-  let cyc = walking ? dist / (WALK.STRIDE * 2) * 2 * Math.PI : null;   // walk-cycle angle for the drawn frames (null = standing)
+  let cyc = walking ? dist / (STRIDE * 2) * 2 * Math.PI : null;   // walk-cycle angle for the drawn frames (null = standing)
   const p = {leg: walking ? Math.sin(phase) : 0, bob: walking ? Math.round(Math.abs(Math.sin(phase))) : (Math.sin(beat * Math.PI) > .6 ? 1 : 0), dx:0, arms:'swing', u:0};
   const mv = S.move;
   if (mv && t >= mv.t0){
@@ -952,13 +952,16 @@ function drawWalker(t, dist, beat){
     }
   }
   if (S.phase === 'end'){ frame = 'front'; p.arms = 'wave'; p.u = beat / 6; p.leg = 0; p.bob = 0; }
+  const act = S.move && t >= S.move.t0 && SP[S.move.type] && SP[S.move.type].ok ? S.move : null;   // a move with its own sheet
+  if (act){ lift = 0; flip = false; }
   R(x - 11 - (lift / 3 | 0), GROUND + 1, 22 + (lift / 1.5 | 0), 3, 'rgba(0,0,0,.35)');
   g.save(); g.translate(Math.round(x), GROUND + 1 + lift); g.scale(flip ? -1 : 1, 1);
-  if (WALK.ok && frame === 'side' && p.arms === 'swing' && !(mv && mv.type === 'spin')){
-    if (cyc === null && IDLE.ok && !mv) drawIdleFrame(p.dx); else {
-    const i = cyc === null ? WALK.STAND : (WALK.STAND + Math.floor(((cyc % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI) * WALK.N)) % WALK.N;
-    drawWalkFrame(i, p.dx, cyc === null ? -p.bob : 0); }
-  } else drawSprite(frame === 'side' ? () => spriteSide(p) : () => spriteFront(p, frame === 'back'));
+  const tick = Math.floor(performance.now() / 100);
+  const ok = act ? anim(act.type, Math.floor(p.u * SP[act.type].N), 0)
+    : frame === 'front' && p.arms === 'wave' ? anim('wave', tick, 0)
+    : cyc !== null ? anim('walk', Math.floor(cyc / (2 * Math.PI) * SP.walk.N), 0)
+    : anim('idle', tick, 0);
+  if (!ok) drawSprite(frame === 'side' ? () => spriteSide(p) : () => spriteFront(p, frame === 'back'));
   g.restore();
   $('bubble').style.left = (x / W * 100) + '%'; $('bubble').style.top = ((GROUND - 66 + lift - CROP) / (H - CROP) * 100) + '%';
 }
