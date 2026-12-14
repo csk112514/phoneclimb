@@ -29,7 +29,7 @@ button:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
 .stage{position:relative;aspect-ratio:320/140;background:#000;border-bottom:2px solid #000;overflow:hidden}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(12,9,28,.58);text-align:center;padding:18px}
-.overlay[hidden],.bubble[hidden]{display:none}
+.overlay[hidden]{display:none}
 .logo{font-size:clamp(28px,6vw,52px);font-weight:800;letter-spacing:6px;color:#fff3e4;text-shadow:3px 3px 0 #ff8fb5,6px 6px 0 #2c2658}
 .logo.sm{font-size:28px;letter-spacing:4px}
 .sub{margin:0;color:#e2dcff;font-size:14px}
@@ -41,9 +41,6 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 .btn.ghost{background:transparent;padding:3px 10px;font-size:12px}
 .btn:disabled{opacity:.5;cursor:default}
 .tiny{font-size:11px;color:var(--dim)}
-.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff7ee;color:#2a1730;font-size:12px;font-weight:700;padding:4px 8px;border:2px solid #2a1730;white-space:nowrap;pointer-events:none}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#2a1730;border-bottom:0}
-.bubble i{font-style:normal;color:var(--c)}
 .chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:620px}
 .chip{font-size:12px;padding:2px 7px;background:#1b1830;border:1px solid var(--c);color:#fff}
 .chip small{color:var(--dim)}
@@ -86,7 +83,6 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
   </div>
   <div class="stage" id="stage">
     <canvas id="scene" width="320" height="140" aria-label="A character walking down a city street at dusk"></canvas>
-    <div class="bubble" id="bubble" hidden></div>
     <div class="overlay" id="titleOv">
       <div class="logo">LOFI WALK</div>
       <div class="first">First chord <b id="firstName">—</b><span id="firstKey"></span><button class="btn ghost" id="shuffleBtn" title="Roll a different first chord">🎲 Shuffle</button></div>
@@ -616,7 +612,7 @@ function onBar(b){
     S.move = {type:'arrive', t0:t, dur:99}; S.options = []; S.optionsFor = -1;
     S.endAt = S.ctx.currentTime + 4.2;
   } else {
-    if (rec.changed){ const m = MOODS[rec.chord.mood]; S.move = {type:m.move, t0:t, dur:3}; /* 3 s = 30 GIF frames at their own 10 fps */ }
+    if (rec.changed){ const m = MOODS[rec.chord.mood]; S.move = {type:m.move, t0:t, dur:30 / moveFps(m.move)}; /* one pass of the 30 GIF frames */ }
     S.options = genOptions(S.song, b, b + 1); S.optionsFor = b + 1;
   }
   if (rec.changed){ const c = MOODS[rec.chord.mood].color; emitNotes(c); S.wash = {c, a:.14}; lampTarget = hexRgb(c); }
@@ -737,9 +733,6 @@ function renderUI(){
   const runs = [];
   if (S.phase !== 'title') song.bars.slice(0, S.curBar + 1).forEach(b => { const r = runs[runs.length - 1]; if (r && r.c === b.chord) r.n++; else runs.push({c:b.chord, n:1}); });
   $('trail').innerHTML = runs.length ? '<span>' + runs.map(r => r.c.name + (r.n > 1 ? ` ×${r.n}` : '')).join(' → ') + '</span>' : '';
-  const bub = $('bubble');
-  if (walking && S.queued){ bub.hidden = false; bub.style.setProperty('--c', MOODS[S.queued.mood].color); bub.innerHTML = `<i>${MOODS[S.queued.mood].label}</i>`; }
-  else bub.hidden = true;
 }
 function rollTitle(){
   S.song = newSong();
@@ -949,6 +942,7 @@ const STRIDE = 20;   // px the ground moves per step
 const SHEETS = {walk:[15,166,316,.202], idle:[30,162,310,.2033], sway:[30,184,312,.2026], glide:[30,200,301,.2116], spin:[30,216,307,.2067], hop:[30,206,306,.2222], wave:[17,190,287,.2222]};
 /* glide: how far forward (0..1) on each of the 30 frames, taken from how wide the feet are in glide.webp */
 const GLIDE_X = [0.02,0.02,0.02,0.02,0.02,0.04,0.04,0.04,0.34,0.64,0.8,0.99,1,1,1,1,1,1,1,1,1,1,1,1,0.83,0.67,0.5,0.33,0.17,0];
+const moveFps = k => k === 'spin' ? 15 : 10;   // GIF speed is 10 fps; the spin reads better a bit quicker
 const SP = {};
 for (const [k, [n, cw, ch, sc]] of Object.entries(SHEETS)){
   const a = SP[k] = {img: new Image(), ok: false, N: n, cw, ch, sc}; a.img.onload = () => { a.ok = true; }; a.img.src = k + '.webp';
@@ -970,7 +964,7 @@ function drawWalker(t, dist, beat){
     if (u >= 1) S.move = null;
     else switch (mv.type){
       case 'sway':  p.dx = Math.round(Math.sin(u * Math.PI * 2) * 2); break;
-      case 'glide': p.leg = .8; p.arms = 'out'; x += 14 * GLIDE_X[Math.min(29, Math.floor((t - mv.t0) * 10))]; break;   // moves forward as the leg reaches out
+      case 'glide': p.leg = .8; p.arms = 'out'; x += 14 * GLIDE_X[Math.min(29, Math.floor((t - mv.t0) * moveFps('glide')))]; break;   // moves forward as the leg reaches out
       case 'spin':  frame = ['side', 'front', 'side', 'back'][Math.floor(u * 4) % 4]; flip = Math.floor(u * 4) % 4 === 2; break;
       case 'hop':   lift = Math.round(-Math.sin(u * Math.PI) * 18); p.arms = 'up'; p.leg = .3; break;
       case 'arrive': if (t > T_END + 1.2){ frame = 'front'; p.arms = 'wave'; p.u = (t - T_END) / 3; p.leg = 0; } break;
@@ -982,13 +976,12 @@ function drawWalker(t, dist, beat){
   R(x - 11 - (lift / 3 | 0), GROUND + 1, 22 + (lift / 1.5 | 0), 3, 'rgba(0,0,0,.35)');
   g.save(); g.translate(Math.round(x), GROUND + 1 + lift); g.scale(flip ? -1 : 1, 1);
   const tick = Math.floor(performance.now() / 100);
-  const ok = act ? anim(act.type, Math.floor((t - act.t0) * 10), 0)   // GIF speed, 10 fps
+  const ok = act ? anim(act.type, Math.floor((t - act.t0) * moveFps(act.type)), 0)
     : frame === 'front' && p.arms === 'wave' ? anim('wave', tick, 0)
     : cyc !== null ? anim('walk', Math.floor(cyc / (2 * Math.PI) * SP.walk.N), 0)
     : anim('idle', tick, 0);
   if (!ok) drawSprite(frame === 'side' ? () => spriteSide(p) : () => spriteFront(p, frame === 'back'));
   g.restore();
-  $('bubble').style.left = (x / W * 100) + '%'; $('bubble').style.top = ((GROUND - 66 + lift - CROP) / (H - CROP) * 100) + '%';
 }
 function drawParticles(dt){
   particles = particles.filter(q => (q.life += dt) < q.max);
