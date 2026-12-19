@@ -21,6 +21,8 @@
 | `/lofi-walk/play/` 게임 (HTML 한 파일 + `vendor/`) | `public/lofi-walk/play/` |
 | `/sixfold/` SIXFOLD 소개 | `src/pages/sixfold/index.astro` |
 | `/sixfold/play/` 게임 (Vite 빌드 결과, 소스는 csk112514/sixfold) | `public/sixfold/play/` |
+| `/dual-runner/` Dual Runner 소개 | `src/pages/dual-runner/index.astro` |
+| `/dual-runner/play/` 게임 (Vite 빌드 결과) | `public/dual-runner/play/` |
 | `/play/` 옛 주소, 새 주소로 넘겨줌 | `public/heads-down/play/index.html` |
 | `/about/` 소개 | `src/pages/about.astro` |
 | `/privacy/` 개인정보처리방침 | `src/pages/privacy.astro` |

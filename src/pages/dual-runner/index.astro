@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Dual Runner" description="A free 3D endless runner where you steer two runners at once, one with each hand, across two spinning drums. Drag to move, let go to jump. Play instantly on phone or desktop." play="dual-runner/play/" image="dual-runner/og.jpg">
+  <div class="dr">
+    <section class="hero dr-hero">
+      <img src={url('dual-runner/cover.jpg')} alt="" />
+      <div class="wrap">
+        <h1><span class="c-l">Dual</span> <span class="c-r">Runner</span></h1>
+        <p>Two runners. Two hands. Don't drop either.</p>
+        <a class="btn" href={url('dual-runner/play/')}>Play Now</a>
+      </div>
+    </section>
+
+    <Ad name="gameTop" />
+
+    <section class="dr-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><th></th><th class="c-l">Left</th><th class="c-r">Right</th></tr>
+          <tr><td>Move</td><td>Drag left half · <kbd>A</kbd><kbd>D</kbd></td><td>Drag right half · <kbd>←</kbd><kbd>→</kbd></td></tr>
+          <tr><td>Jump</td><td>Release · <kbd>W</kbd></td><td>Release · <kbd>↑</kbd></td></tr>
+          <tr><td>Pause</td><td colspan="2"><kbd>Esc</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="dr-block dr-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('dual-runner/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* 게임 톤에 맞춘 어두운 남색 페이지 (사이트 공통 헤더/푸터는 그대로) */
+  .dr { background: #14202b; color: #eef3f7; }
+  .dr-hero { border-bottom: 0; }
+  .dr-hero > img { opacity: 1; }
+  .dr-hero::after { background: linear-gradient(180deg, #14202b55 0%, #14202b22 45%, #14202b 100%); }
+  .c-l { color: #22d3c5; }
+  .c-r { color: #ff8a2a; }
+  .dr-block { padding: 56px 0; }
+  .dr-block h2 { color: #fff; text-align: center; margin-bottom: 28px; }
+  .dr :global(table.keys) { max-width: 560px; }
+  .dr :global(table.keys td), .dr :global(table.keys th) { border-color: #ffffff1a; }
+  .dr :global(table.keys td:first-child) { color: #9fb3c4; }
+  .dr :global(kbd) { background: #24384a; color: #fff; border-color: #ffffff26; }
+  .dr-end { text-align: center; padding-bottom: 72px; }
+  .dr .btn { background: linear-gradient(90deg, #22d3c5, #ff8a2a); color: #0e1820; }
+</style>
