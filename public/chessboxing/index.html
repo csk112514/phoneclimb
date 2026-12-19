@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Boxing..?</title>
+<meta name="description" content="Losing at chess? Throw a glove at your opponent, buy a giant hammer and settle it in the ring. Free 1v1 game against a friend or a bot, in your browser.">
+<link rel="canonical" href="https://oddlemma.com/chessboxing/">
+<link rel="icon" href="play/index.icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chess Boxing..?">
+<meta property="og:description" content="Losing at chess? Throw a glove at your opponent, buy a giant hammer and settle it in the ring.">
+<meta property="og:url" content="https://oddlemma.com/chessboxing/">
+<meta property="og:image" content="https://oddlemma.com/chessboxing/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root { --bg: #08080a; --panel: #17171f; --line: #33333f; --text: #f2f0ea; --muted: #a9a7b4; --gold: #ffc642; --red: #ff5b48; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 72px; }
+h1 { margin: 0; font-size: clamp(44px, 9vw, 92px); line-height: 1; font-weight: 900; font-style: italic; letter-spacing: -.02em; text-transform: uppercase; color: var(--gold); text-wrap: balance; }
+h1 span { color: var(--red); }
+.lead { max-width: 34em; margin: 20px 0 28px; font-size: 20px; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; }
+.play { display: inline-block; padding: 14px 56px; border-radius: 10px; background: var(--gold); color: #17130a; font-size: 22px; font-weight: 800; text-decoration: none; }
+.play:hover { background: #ffd572; }
+.play:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.tag { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 15px; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 44px 0 52px; padding: 0; }
+.shots figure { margin: 0; }
+.shots img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.shots figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; }
+h2 { margin: 0 0 14px; font-size: 24px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
+p { margin: 0 0 12px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0; }
+dt { font-weight: 700; }
+dd { margin: 0; color: var(--muted); }
+html[lang="en"] .ko, html[lang="ko"] .en { display: none; }
+html[lang="ko"] body { word-break: keep-all; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+#lang { flex: none; padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+#lang:hover { background: var(--panel); }
+#lang:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.trailer { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 40px 0 48px; border-radius: 8px; background: #000; }
+.about { align-items: start; }
+.gif { display: block; width: 100%; height: auto; border-radius: 8px; }
+.feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 40px; margin: 48px 0 0; padding: 0; list-style: none; }
+.feats h3 { margin: 0 0 4px; font-size: 18px; }
+.feats p { margin: 0; color: var(--muted); }
+.req { margin: 0; padding-left: 20px; color: var(--muted); }
+.req li { margin-bottom: 8px; }
+@media (max-width: 760px) { .shots, .two, .feats { grid-template-columns: 1fr; } main { padding-top: 32px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Chess <span>Boxing..?</span></h1>
+    <button id="lang" type="button" lang="ko">한국어</button>
+  </div>
+  <p class="en lead">Losing at chess? Throw a glove at your opponent, buy a giant hammer and settle it in the ring.</p><p class="ko lead" lang="ko">체스가 안 풀린다고요? 상대 얼굴에 글러브를 던지고, 왕망치를 사서 링에서 끝내세요.</p>
+  <div class="go">
+    <a class="play" href="play/"><span class="en">Play free</span><span class="ko" lang="ko">무료로 하기</span></a>
+    <span class="tag en">Desktop browser</span><span class="tag ko" lang="ko">PC 브라우저</span>
+    <span class="tag en">1v1 with a friend</span><span class="tag ko" lang="ko">친구와 1대1</span>
+    <span class="tag en">Or against a bot</span><span class="tag ko" lang="ko">봇과도 가능</span>
+  </div>
+
+  <video class="trailer" controls playsinline preload="metadata" width="1280" height="720" poster="trailer.jpg" aria-label="Trailer, 40 seconds"><source src="trailer.mp4" type="video/mp4"></video>
+
+  <div class="two about">
+    <section>
+      <h2><span class="en">About this game</span><span class="ko" lang="ko">게임 소개</span></h2>
+      <p class="en">It starts as a normal game of chess. Then somebody takes your queen and winks at you.</p><p class="ko" lang="ko">시작은 평범한 체스예요. 그러다 상대가 내 퀸을 잡고 윙크를 해요.</p>
+      <p class="en">Bet some gold and ask for a fight. If they accept, you both get fifteen seconds in the shop and thirty seconds in a toy town or a garden full of places to hide. Then you sit down again and finish the game, with every bruise you picked up.</p><p class="ko" lang="ko">그럼 골드를 걸고 전투를 신청하세요. 상대가 받으면 15초 동안 상점에서 장비를 사고, 장난감 마을이나 숨을 곳 많은 정원에서 30초 동안 싸워요. 끝나면 멍든 얼굴 그대로 다시 앉아 체스를 이어서 둬요.</p>
+      <p class="en">You win by checkmate, by knockout, or when your opponent's clock runs out.</p><p class="ko" lang="ko">체크메이트, KO, 상대의 시간 초과 중 하나면 이겨요.</p>
+      <p class="en">To play a friend, press Invite a friend and send them the link. They send you a reply code, you paste it, and the match starts. No account, and your record stays in your browser.</p><p class="ko" lang="ko">친구와 하려면 친구 초대를 눌러 링크를 보내세요. 친구가 보내 준 답장 코드를 붙여넣으면 바로 시작해요. 계정은 필요 없고 기록은 내 브라우저에만 남아요.</p>
+    </section>
+    <img class="gif" src="duel.gif" width="480" height="270" loading="lazy" alt="A boxer at the chess table gets a glove in the face, stands up to box, and pulls out a pistol instead">
+  </div>
+
+  <ul class="feats">
+    <li><h3><span class="en">Real chess, real clock</span><span class="ko" lang="ko">진짜 체스, 진짜 시계</span></h3><p class="en">Five minutes each. Take a move back only if your opponent agrees to the price.</p><p class="ko" lang="ko">각자 5분이에요. 수를 무르려면 상대가 받아들일 만한 돈을 내야 해요.</p></li>
+    <li><h3><span class="en">Bet, then fight</span><span class="ko" lang="ko">돈을 걸고 싸워요</span></h3><p class="en">Click the gloves on the desk and put your gold down.</p><p class="ko" lang="ko">책상 위 글러브를 누르고 판돈을 올리세요.</p></li>
+    <li><h3><span class="en">Nine weapons and your fists</span><span class="ko" lang="ko">무기 9종과 맨주먹</span></h3><p class="en">From a slingshot to a hammer bigger than you are. Grenades, smoke, traps and armor too.</p><p class="ko" lang="ko">새총부터 나보다 큰 망치까지. 수류탄, 연막탄, 덫, 방어구도 있어요.</p></li>
+    <li><h3><span class="en">Damage stays</span><span class="ko" lang="ko">맞은 건 그대로예요</span></h3><p class="en">The HP you lose in the ring is still gone at the board, and your face shows it.</p><p class="ko" lang="ko">전투에서 잃은 HP는 체스판에서도 그대로고, 얼굴에 멍이 들어요.</p></li>
+    <li><h3><span class="en">Faces made to annoy</span><span class="ko" lang="ko">약 올리는 표정</span></h3><p class="en">Stick your tongue out, cry, smirk or wink. Your opponent also sees where you are looking.</p><p class="ko" lang="ko">메롱, 엉엉, 썩소, 윙크. 내가 어디를 보는지도 상대에게 보여요.</p></li>
+    <li><h3><span class="en">Your last ten matches</span><span class="ko" lang="ko">최근 10판 기보</span></h3><p class="en">Replay them move by move and copy the PGN.</p><p class="ko" lang="ko">한 수씩 다시 보고 PGN으로 복사할 수 있어요.</p></li>
+  </ul>
+
+  <div class="shots">
+    <figure><img src="chess.jpg" width="1280" height="720" loading="lazy" alt="A chess board on a green desk with a boxer sitting across from you"><figcaption><span class="en">Five minutes of chess each</span><span class="ko" lang="ko">체스는 각자 5분</span></figcaption></figure>
+    <figure><img src="shop.jpg" width="1280" height="720" loading="lazy" alt="The shop with armor and weapons"><figcaption><span class="en">Fifteen seconds to shop</span><span class="ko" lang="ko">상점은 15초</span></figcaption></figure>
+    <figure><img src="fight.jpg" width="1280" height="720" loading="lazy" alt="First-person fight in a toy block town"><figcaption><span class="en">Thirty seconds to fight</span><span class="ko" lang="ko">전투는 30초</span></figcaption></figure>
+  </div>
+
+  <div class="two">
+    <section>
+      <h2><span class="en">Controls</span><span class="ko" lang="ko">조작</span></h2>
+      <dl>
+        <dt><span class="en">Chess</span><span class="ko" lang="ko">체스</span></dt><dd><span class="en">Mouse</span><span class="ko" lang="ko">마우스</span></dd>
+        <dt>W A S D</dt><dd><span class="en">Move in a fight</span><span class="ko" lang="ko">전투에서 이동</span></dd>
+        <dt>Shift, Space</dt><dd><span class="en">Run, jump</span><span class="ko" lang="ko">달리기, 점프</span></dd>
+        <dt><span class="en">Left click</span><span class="ko" lang="ko">왼쪽 클릭</span></dt><dd><span class="en">Attack</span><span class="ko" lang="ko">공격</span></dd>
+        <dt><span class="en">Right click</span><span class="ko" lang="ko">오른쪽 클릭</span></dt><dd><span class="en">Aim or guard</span><span class="ko" lang="ko">조준, 가드</span></dd>
+        <dt><span class="en">1 to 4</span><span class="ko" lang="ko">1~4</span></dt><dd><span class="en">Faces at the board, weapons in a fight</span><span class="ko" lang="ko">체스에서는 표정, 전투에서는 무기</span></dd>
+        <dt>R, Q</dt><dd><span class="en">Reload, potion</span><span class="ko" lang="ko">장전, 포션</span></dd>
+        <dt>G, F, T</dt><dd><span class="en">Grenade, smoke, trap</span><span class="ko" lang="ko">수류탄, 연막탄, 덫</span></dd>
+        <dt>Esc</dt><dd><span class="en">Menu</span><span class="ko" lang="ko">메뉴</span></dd>
+      </dl>
+    </section>
+    <section>
+      <h2><span class="en">System requirements</span><span class="ko" lang="ko">시스템 요구 사항</span></h2>
+      <ul class="req">
+        <li class="en">A desktop or laptop with a keyboard and mouse (no phones or tablets)</li><li class="ko" lang="ko">키보드와 마우스가 있는 데스크톱이나 노트북 (휴대폰, 태블릿은 안 돼요)</li>
+        <li class="en">A current Chrome, Edge or Firefox with WebGL 2</li><li class="ko" lang="ko">WebGL 2를 지원하는 최신 Chrome, Edge, Firefox</li>
+        <li class="en">An internet connection</li><li class="ko" lang="ko">인터넷 연결</li>
+        <li class="en">No download, no sign-up</li><li class="ko" lang="ko">설치와 회원가입 없음</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+// English first; the button switches to Korean and back, and is remembered.
+(() => {
+  const root = document.documentElement, b = document.getElementById("lang");
+  const show = (l) => { root.lang = l; b.textContent = l === "ko" ? "English" : "한국어"; b.lang = l === "ko" ? "en" : "ko"; };
+  let l = "en"; try { l = localStorage.getItem("chessboxing.page") || l; } catch {}
+  show(l);
+  b.onclick = () => { const n = root.lang === "ko" ? "en" : "ko"; show(n); try { localStorage.setItem("chessboxing.page", n); } catch {} };
+})();
+</script>
+</body>
+</html>
