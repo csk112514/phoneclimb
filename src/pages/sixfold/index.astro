@@ -3,13 +3,13 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../url';
 import Ad from '../../components/Ad.astro';
 ---
-<Base title="SIXFOLD" description="A free 3D browser platformer: run on a cube while you roll it. Every face does something different. No download, play instantly." play="sixfold/play/" image="sixfold/og.jpg">
+<Base title="SIXFOLD" description="A free 3D endless runner where the floor is lava: live on top of a giant rolling cube, steer it around the gaps and dodge fireballs. No download, play instantly." play="sixfold/play/" image="sixfold/og.jpg">
   <div class="sf">
     <section class="hero sf-hero">
       <img src={url('sixfold/cover.jpg')} alt="" />
       <div class="wrap">
         <h1>SIXFOLD</h1>
-        <p>Run. Roll. Both at once.</p>
+        <p>The floor is lava. Live on the cube.</p>
         <a class="btn" href={url('sixfold/play/')}>Play Now</a>
       </div>
     </section>
@@ -22,9 +22,9 @@ import Ad from '../../components/Ad.astro';
         <table class="keys">
           <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
           <tr><td>Jump</td><td><kbd>Space</kbd></td></tr>
-          <tr><td>Roll cube</td><td><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></td></tr>
+          <tr><td>Roll sideways</td><td><kbd>←</kbd><kbd>→</kbd></td></tr>
+          <tr><td>Roll forward</td><td><kbd>↑</kbd></td></tr>
           <tr><td>Turn cube</td><td><kbd>Q</kbd><kbd>E</kbd></td></tr>
-          <tr><td>Checkpoint</td><td><kbd>R</kbd></td></tr>
           <tr><td>Pause</td><td><kbd>Esc</kbd></td></tr>
         </table>
       </div>
@@ -42,16 +42,16 @@ import Ad from '../../components/Ad.astro';
 </Base>
 
 <style>
-  /* 게임 하늘색 톤에 맞춘 어두운 남색 페이지 (사이트 공통 헤더/푸터는 그대로) */
-  .sf { background: #10172a; color: #e6ecf7; }
+  /* 용암 톤에 맞춘 어두운 붉은 페이지 (사이트 공통 헤더/푸터는 그대로) */
+  .sf { background: #1e0b07; color: #f5e9e4; }
   .sf-hero { border-bottom: 0; }
   .sf-hero > img { opacity: 1; }
-  .sf-hero::after { background: linear-gradient(180deg, #10172a55 0%, #10172a22 45%, #10172a 100%); }
+  .sf-hero::after { background: linear-gradient(180deg, #1e0b0755 0%, #1e0b0722 45%, #1e0b07 100%); }
   .sf-block { padding: 56px 0; }
   .sf-block h2 { color: #fff; text-align: center; margin-bottom: 28px; }
   .sf :global(table.keys td) { border-color: #ffffff1a; }
-  .sf :global(table.keys td:first-child) { color: #a9b6cf; }
-  .sf :global(kbd) { background: #1e2944; color: #fff; border-color: #ffffff26; }
+  .sf :global(table.keys td:first-child) { color: #d6b4a8; }
+  .sf :global(kbd) { background: #3a1a12; color: #fff; border-color: #ffffff26; }
   .sf-end { text-align: center; padding-bottom: 72px; }
-  .sf .btn { background: #fff; color: #10172a; }
+  .sf .btn { background: #fff; color: #1e0b07; }
 </style>
