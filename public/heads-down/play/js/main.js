@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import {loadModels,cloneStatic,tint,repaintSwatch} from './assets.js';
 import {makeHero} from './hero.js';
-import {drawCard,cardBlob} from './card.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 let MD;
 try{MD=await loadModels(k=>{const m=document.getElementById('lmsg');if(m)m.textContent='Loading... '+Math.round(k*100)+'%'})}
@@ -539,30 +538,22 @@ function settings(back){
     $('s_sh').onclick=()=>{SET.shake=!SET.shake;saveSet();draw()};
     $('s_back').onclick=back;$('s_back').focus()};
   ov.hidden=false;draw()}
-// ---------- 결과 공유: 난이도·기록을 그린 카드 이미지 + 사이트 링크 ----------
-const SITE=new URL('..',location.href).href; // 사이트 첫 화면 (도메인이 바뀌어도 그대로 맞음)
-async function shareImage(info){return cardBlob(await drawCard(info))}
-async function shareResult(info,text,back){const blob=await shareImage(info),file=new File([blob],'heads-down.png',{type:'image/png'});
-  // 폰처럼 이미지 공유가 되는 곳은 바로 공유 창을 띄운다
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});return}catch(e){if(e.name==='AbortError')return}}
-  // 안 되면 카드 이미지와 링크를 보여 주고 복사/저장 버튼을 준다
-  const url=URL.createObjectURL(blob);card.innerHTML=`<h2>Share</h2><img src="${url}" alt="Result card" style="display:block;max-width:100%;max-height:46vh;margin:0 auto 12px;border-radius:12px">
-  <input id="slink" readonly value="${SITE}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#0c0a24;color:#fff;font:15px monospace;margin:0 0 16px">
-  <div class="btns"><button id="s1">Copy link</button><button class="alt" id="s2">Save image</button><button class="alt" id="s3">Back</button></div>`;
-  $('s1').onclick=()=>{navigator.clipboard?.writeText(text+' '+SITE).then(()=>toast('Link copied'),()=>{$('slink').select();toast('Press Ctrl+C to copy')})};
-  $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.png';l.click()};
-  $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
+// ---------- 결과 공유: 기록 한 줄 + 링크를 클립보드에 복사 ----------
+const SITE=new URL('..',location.href).href; // 게임 소개 페이지 (도메인이 바뀌어도 그대로 맞음)
+function copyText(t){const ok=()=>toast('Copied'),old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+  let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();toast(r?'Copied':'Could not copy')};
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()}
 function result(why){
   const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=curRec();let nb=false; // h: 이번 판에서 올라간 최대 높이
   if(h>r.h){r.h=h;nb=true}if(daily){r.n++;saveDaily()}else{saveRec();runs[diff]++;saveRuns()}
   const tag=daily?`Daily ${dayLabel(dkey)}`:MODE[diff];
-  const share=`Heads Down (${tag}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
+  const share=`Heads Down · ${tag}\n${h}m · ${fmt(runT)}${cleared?' · Cleared':''}`;
   ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${daily?`<div style="margin:-6px 0 10px;font-weight:700;opacity:.75;letter-spacing:.04em">Daily · ${dayLabel(dkey)}</div>`:''}${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
   <div class="btns">${canCp()?'<button id="b1">From checkpoint</button>':''}<button${canCp()?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Share</button><button class="alt" id="b3">Menu</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
-  const info={mode:tag,diff,h,time:fmt(runT),cleared,clearTime:fmt(clearT||r.t||runT),best:r.h,newBest:nb,top:Math.round(topY)};$('b4').onclick=()=>shareResult(info,share,()=>result(why))}
+  $('b4').onclick=()=>copyText(share+'\n'+SITE)}
 function die(why,sfx,delay=0){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();
   clearTimeout(dieT);if(delay)dieT=setTimeout(()=>{if(state==='over')result(why)},delay);else result(why)}
 function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;cleared=false;endT=0;wY=-3;wOn=false;wShow=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
