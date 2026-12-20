@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Chess Boxing..?" description="A free 1v1 browser game: play chess, bet gold, then settle it in the ring with fists, a slingshot or a giant hammer. Play online or against a bot. No download." play="chessboxing/play/" image="chessboxing/og.jpg">
+  <div class="cb">
+    <section class="hero cb-hero">
+      <img src={url('chessboxing/cover.jpg')} alt="" />
+      <div class="wrap">
+        <h1><span class="c-g">Chess</span> <span class="c-r">Boxing..?</span></h1>
+        <p>Losing at chess? Bring a hammer.</p>
+        <a class="btn" href={url('chessboxing/play/')}>Play Now</a>
+      </div>
+    </section>
+
+    <Ad name="gameTop" />
+
+    <section class="cb-block">
+      <div class="wrap">
+        <h2>Trailer</h2>
+        <video class="cb-trailer" src={url('chessboxing/trailer.mp4')} poster={url('chessboxing/cover.jpg')} controls playsinline preload="metadata" width="1280" height="720"></video>
+      </div>
+    </section>
+
+    <section class="cb-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Chess</td><td><kbd>Mouse</kbd></td></tr>
+          <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>Run / Jump</td><td><kbd>Shift</kbd><kbd>Space</kbd></td></tr>
+          <tr><td>Attack</td><td><kbd>Left click</kbd></td></tr>
+          <tr><td>Aim / Guard</td><td><kbd>Right click</kbd></td></tr>
+          <tr><td>Faces / Weapons</td><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></td></tr>
+          <tr><td>Reload / Potion</td><td><kbd>R</kbd><kbd>Q</kbd></td></tr>
+          <tr><td>Grenade / Smoke / Trap</td><td><kbd>G</kbd><kbd>F</kbd><kbd>T</kbd></td></tr>
+          <tr><td>Menu</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="cb-block cb-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('chessboxing/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* 게임 톤에 맞춘 검은 페이지, 금색과 빨강 (사이트 공통 헤더/푸터는 그대로) */
+  .cb { background: #08080a; color: #f2f0ea; }
+  .cb-hero { border-bottom: 0; }
+  .cb-hero > img { opacity: 1; }
+  .cb-hero::after { background: linear-gradient(180deg, #08080a55 0%, #08080a22 45%, #08080a 100%); }
+  .cb-hero h1 { font-style: italic; text-transform: uppercase; }
+  .c-g { color: #ffc642; }
+  .c-r { color: #ff5b48; }
+  .cb-block { padding: 56px 0; }
+  .cb-block h2 { color: #fff; text-align: center; margin-bottom: 28px; }
+  .cb-trailer { display: block; width: 100%; max-width: 880px; height: auto; aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 12px; background: #000; }
+  .cb :global(table.keys) { max-width: 480px; }
+  .cb :global(table.keys td) { border-color: #ffffff1a; }
+  .cb :global(table.keys td:first-child) { color: #a9a7b4; }
+  .cb :global(kbd) { background: #17171f; color: #fff; border-color: #ffffff26; }
+  .cb-end { text-align: center; padding-bottom: 72px; }
+  .cb .btn { background: #ffc642; color: #17130a; }
+</style>
