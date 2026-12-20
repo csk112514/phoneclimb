@@ -23,6 +23,8 @@
 | `/sixfold/play/` 게임 (Vite 빌드 결과, 소스는 csk112514/sixfold) | `public/sixfold/play/` |
 | `/dual-runner/` Dual Runner 소개 | `src/pages/dual-runner/index.astro` |
 | `/dual-runner/play/` 게임 (Vite 빌드 결과) | `public/dual-runner/play/` |
+| `/chessboxing/` Chess Boxing..? 소개 | `src/pages/chessboxing/index.astro` |
+| `/chessboxing/play/` 게임 (Godot 4.7 웹 빌드, 소스는 csk112514/chessboxing) | `public/chessboxing/play/` |
 | `/play/` 옛 주소, 새 주소로 넘겨줌 | `public/heads-down/play/index.html` |
 | `/about/` 소개 | `src/pages/about.astro` |
 | `/privacy/` 개인정보처리방침 | `src/pages/privacy.astro` |
