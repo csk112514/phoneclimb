@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../url';
 import Ad from '../../components/Ad.astro';
 ---
-<Base title="Dual Runner" description="A free 3D endless runner where you steer two runners at once, one with each hand, across two spinning drums. Drag to move, let go to jump. Play instantly on phone or desktop." play="dual-runner/play/" image="dual-runner/og.jpg">
+<Base title="Dual Runner" description="A free 3D endless runner where you steer two runners at once, one with each hand, across two spinning drums. Drag to move, swipe up to jump. Play instantly on phone or desktop." play="dual-runner/play/" image="dual-runner/og.jpg">
   <div class="dr">
     <section class="hero dr-hero">
       <img src={url('dual-runner/cover.jpg')} alt="" />
@@ -22,7 +22,7 @@ import Ad from '../../components/Ad.astro';
         <table class="keys">
           <tr><th></th><th class="c-l">Left</th><th class="c-r">Right</th></tr>
           <tr><td>Move</td><td>Drag left half · <kbd>A</kbd><kbd>D</kbd></td><td>Drag right half · <kbd>←</kbd><kbd>→</kbd></td></tr>
-          <tr><td>Jump</td><td>Release · <kbd>W</kbd></td><td>Release · <kbd>↑</kbd></td></tr>
+          <tr><td>Jump</td><td>Swipe up · <kbd>W</kbd></td><td>Swipe up · <kbd>↑</kbd></td></tr>
           <tr><td>Pause</td><td colspan="2"><kbd>Esc</kbd></td></tr>
         </table>
       </div>
