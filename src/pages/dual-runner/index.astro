@@ -54,5 +54,6 @@ import Ad from '../../components/Ad.astro';
   .dr :global(table.keys td:first-child) { color: #9fb3c4; }
   .dr :global(kbd) { background: #2f2458; color: #fff; border-color: #ffffff26; }
   .dr-end { text-align: center; padding-bottom: 72px; }
-  .dr .btn { background: linear-gradient(90deg, #22d3c5, #ff8a2a); color: #0e1820; }
+  /* 게임 안 Play 버튼과 같은 모양: 직사각형 + 대각선 빛 경계 */
+  .dr .btn { background: linear-gradient(115deg, #22d3c5 46%, #f2fff6 50%, #ff8a2a 54%); color: #0e1820; border-radius: 4px; font-weight: 700; }
 </style>
