@@ -9,7 +9,10 @@ try{MD=await loadModels(k=>{const m=document.getElementById('lmsg');if(m)m.textC
 catch(e){document.getElementById('lmsg').textContent='Could not load the game files. Please refresh.';throw e}
 const $=id=>document.getElementById(id);
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const R=rng(20261208),RV=rng(777);
+let R=rng(20261208);const RV=rng(777); // R: 먼 도시는 고정 시드, 발판은 buildPlats()가 판마다 다시 시드를 준다
+// 데일리: 플레이어 현지 날짜(YYYYMMDD)가 시드. 같은 날이면 모두 같은 탑
+const todayKey=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const dayLabel=k=>new Date(k+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 const SET={snd:true,vol:.7,bgm:true,fp:false,sens:1,shake:true};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('smombie-set')||'{}'))}catch(e){}
@@ -139,33 +142,43 @@ const TX={steel:tPlate('#3b4658','#55627a')};
 repaintSwatch([MD.plat,MD.platM,MD.platF],[[0,.75,.125,1,'#e6e2ee']]);
 const BANDS=[[0xcfd6de,0x7fe3ff,0xffffff],[0x3a2d5c,0xff4fd8,0xffc4e6],[0xf2b705,0xfff3a0,0xfff0b0],[0x2f3b48,0x7dffb0,0xc8f0ff]];
 const plats=[],N=56;
-let ang=0,y=.6;
 function addPlat(o){
   // 발판 모델 (Kenney Platformer Kit): 상자 크기에 맞춰 늘리고 구간별로 색을 입힘
   const src=o.kind==='crumble'?MD.platF:(o.cp||o.kind==='sweep'?MD.platM:MD.plat),inner=cloneStatic(src),m=new THREE.Group();
   const bb=new THREE.Box3().setFromObject(inner),sz=bb.getSize(new THREE.Vector3());
   inner.scale.set(o.hx*2/sz.x,o.hy*2/sz.y,o.hz*2/sz.z);inner.position.y=-o.hy-bb.min.y*o.hy*2/sz.y;
-  tint(inner,o.tint);m.add(inner);
+  tint(inner,o.tint);m.add(inner);o.own=[];inner.traverse(q=>{if(q.isMesh)o.own.push(q.material)});
   m.position.copy(o.c);m.rotation.y=o.rot;scene.add(m);o.mesh=m;o.base=o.c.clone();o.cs=Math.cos(o.rot);o.sn=Math.sin(o.rot);o.d=new THREE.Vector3();o.ct=0;o.gone=false;o.fy=0;
   if(o.kind==='sweep'){o.bar=new THREE.Group();const bm=new THREE.Mesh(new THREE.BoxGeometry(o.L*2,.24,.24),M(0xff3b3b,{emissive:0xff1010,emissiveIntensity:.6}));bm.castShadow=true;
     for(let k=-2;k<=2;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(.3,.26,.26),M(0xffffff,{emissive:0x666666}));s.position.x=k*o.L/2.5;bm.add(s)}
     for(const e of[-1,1]){const tl=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),M(0xffb020,{emissive:0xffa000,emissiveIntensity:1}));tl.position.set(e*o.L,.15,0);bm.add(tl)}
     const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.5,12),M(0x333344,{metalness:.6,roughness:.4}));post.position.y=-.2;o.bar.add(bm,post);
-    o.bar.position.set(o.c.x,o.c.y+o.hy+.35,o.c.z);scene.add(o.bar);o.ba=R()*6}
+    o.bar.position.set(o.c.x,o.c.y+o.hy+.35,o.c.z);scene.add(o.bar);o.ba=R()*6;own(o,o.bar)}
   if(o.cp){const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.2,8),poleM);p.position.set(o.hx-.3,1.3,0);p.castShadow=true;
     const l=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),M(0x2bd48b,{emissive:0x2bd48b,emissiveIntensity:1.5}));l.position.y=1.15;p.add(l);m.add(p);
-    if(!o.noLight){const pl=new THREE.PointLight(0x2bd48b,4,6);pl.position.set(0,1.5,0);m.add(pl)}o.lamp=l}
+    own(o,p,poleM);if(!o.noLight){const pl=new THREE.PointLight(0x2bd48b,4,6);pl.position.set(0,1.5,0);m.add(pl)}o.lamp=l}
   plats.push(o)}
-for(let i=0;i<N;i++){
+// 발판은 판마다 새 시드로 만든다. 간격 합은 고정이라 탑 높이와 옥상 패드 자리는 늘 같다.
+// 회전봉(sweep)은 두 개 연달아 나오지 않는다.
+const Y_SUM=65.05,A_SUM=25.745; // 예전 고정 탑과 같은 높이(67m)·각도
+function deal(n,lo,hi,total){const a=[];for(let i=0;i<n;i++)a.push(lo+R()*(hi-lo));
+  for(let k=0;k<40;k++){const d=(total-a.reduce((t,v)=>t+v,0))/n;if(Math.abs(d)<1e-7)break;for(let i=0;i<n;i++)a[i]=Math.min(hi,Math.max(lo,a[i]+d))}return a}
+// 이 발판만 쓰는 지오메트리·재질을 모아 두었다가 다시 지을 때 정리
+function own(o,root,keep){root.traverse(q=>{if(!q.isMesh)return;o.own.push(q.geometry);if(q.material!==keep)o.own.push(q.material)})}
+function dropPlats(from){for(const o of plats.splice(from)){scene.remove(o.mesh);if(o.bar)scene.remove(o.bar);for(const d of o.own)d.dispose()}}
+function buildPlats(seed){dropPlats(0);R=rng(seed);RE=rng(seed^0x4242);
+  const dA=deal(N-1,.4,.52,A_SUM),dY=deal(N-1,1,1.4,Y_SUM);let ang=0,y=.6,prev='';
+  for(let i=0;i<N;i++){
   const cp=i>0&&i%14===0,last=i===N-1;
-  if(i){ang+=.4+R()*.12;y+=1+R()*.4}
+  if(i){ang+=dA[i-1];y+=dY[i-1]}if(last){ang=A_SUM;y=.6+Y_SUM}
   const r=last?8.6:9.2+R()*1;
-  let kind='box';if(!cp&&!last&&i>3){const q=R();if(q<.2)kind='move';else if(q<.38&&i>=28)kind='sweep';else if(q<.52&&i>=21)kind='crumble'}
+  let kind='box';if(!cp&&!last&&i>3){const q=R();if(q<.2)kind='move';else if(q<.38&&i>=28)kind=prev==='sweep'?'box':'sweep';else if(q<.52&&i>=21)kind='crumble'}prev=kind;
   const big=cp||kind==='sweep',band=BANDS[Math.min(3,i/14|0)];
   const c=new THREE.Vector3(Math.cos(ang)*r,y,-Math.sin(ang)*r),tx=-Math.sin(ang),tz=-Math.cos(ang);
   addPlat({i,c,kind,cp,rot:Math.atan2(-tz,tx),tx,tz,hx:big?1.7:1.15+R()*.35,hy:.25,hz:big?1.6:1+R()*.3,L:1.55,
     tint:cp?0x9af5c4:kind==='move'?0x8fe9ff:kind==='crumble'?0xffffff:band[2],col:cp?0x2bd48b:kind==='move'?0x1f6f8b:band[0],edge:cp?0x7dffb0:kind==='move'?0x5cf7ff:kind==='crumble'?0xff8a2a:band[1],amp:1.3,spd:1+R()*.5,ph:R()*6})}
-const TR=6,topY=plats[N-1].c.y+1;
+  eAng=A_SUM+1.6;eY=topY;eI=N;ePrev='';ensurePlats(topY+30)}
+const TR=6,topY=.6+Y_SUM+1;
 const towerTex=calmWinTex(99);towerTex.repeat.set(5,topY/14);
 const tower=new THREE.Mesh(new THREE.CylinderGeometry(TR,TR,topY,48,1),M(0xffffff,{map:towerTex,emissive:0xffffff,emissiveMap:towerTex,emissiveIntensity:.35,roughness:.6,metalness:.1}));tower.position.y=topY/2;tower.receiveShadow=true;scene.add(tower);
 const ledgeM=M(0x4a4766,{roughness:.6});
@@ -180,24 +193,24 @@ const para=new THREE.Mesh(new THREE.TorusGeometry(TR+.05,.08,6,64),M(0x7dffb0,{e
   B.flush()}
 // ---------- 무한 모드: 옥상 위로 끝없이 이어지는 좁은 탑과 발판 ----------
 // 67m 옥상 가운데에서 반지름 TR2짜리 탑이 위로 계속 이어지고, 발판도 그 둘레를 나선형으로 계속 생성된다.
-const TR2=3.6,CHK=21,RE=rng(4242);
+const TR2=3.6,CHK=21;let RE=rng(4242);
 const upTex=calmWinTex(123);upTex.repeat.set(3,CHK/14);
 const upM=M(0xffffff,{map:upTex,emissive:0xffffff,emissiveMap:upTex,emissiveIntensity:.35,roughness:.6,metalness:.1}),upG=new THREE.CylinderGeometry(TR2,TR2,CHK,40,1,true),upLedgeG=new THREE.CylinderGeometry(TR2+.12,TR2+.12,.16,40,1,true);
 let towerTop=topY;
 function ensureTower(yNeed){while(towerTop<yNeed){const t=new THREE.Mesh(upG,upM);t.position.y=towerTop+CHK/2;t.receiveShadow=true;scene.add(t);
   for(let k=1;k<=CHK/3.5;k++){const l=new THREE.Mesh(upLedgeG,ledgeM);l.position.y=towerTop+k*3.5;scene.add(l)}towerTop+=CHK}}
-const PADA=ang+.75,PADP=new THREE.Vector3(Math.cos(PADA)*4.8,topY,-Math.sin(PADA)*4.8);
-let eAng=ang+1.6,eY=topY,eI=N;
+const PADA=A_SUM+.75,PADP=new THREE.Vector3(Math.cos(PADA)*4.8,topY,-Math.sin(PADA)*4.8);
+let eAng=A_SUM+1.6,eY=topY,eI=N,ePrev='';
 function genPlat(){const i=eI++,k=i-N; // 무한 모드에는 체크포인트가 없다
   if(k){eY+=1+RE()*.4}else eY+=1.1;
   const r=TR2+3.4+RE()*.7;if(k)eAng+=(3.9+RE()*1.1)/r;
-  let kind='box';if(k>1){const q=RE();if(q<.2)kind='move';else if(q<.37)kind='sweep';else if(q<.54)kind='crumble'}
+  let kind='box';if(k>1){const q=RE();if(q<.2)kind='move';else if(q<.37)kind=ePrev==='sweep'?'box':'sweep';else if(q<.54)kind='crumble'}ePrev=kind;
   const big=kind==='sweep',band=BANDS[(k/14|0)%4];
   const c=new THREE.Vector3(Math.cos(eAng)*r,eY,-Math.sin(eAng)*r),tx=-Math.sin(eAng),tz=-Math.cos(eAng);
   addPlat({i,c,kind,cp:false,noLight:true,rot:Math.atan2(-tz,tx),tx,tz,hx:big?1.6:1.15+RE()*.3,hy:.25,hz:big?1.4:1+RE()*.25,L:1.45,
     tint:kind==='move'?0x8fe9ff:kind==='crumble'?0xffffff:band[2],amp:1.1,spd:1+RE()*.6,ph:RE()*6})}
 function ensurePlats(yNeed){while(eY<yNeed)genPlat()}
-ensureTower(topY+90);ensurePlats(topY+30);
+ensureTower(topY+90);buildPlats(1+Math.random()*2e9|0);
 // 충전소
 const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.12,40),M(0x2bd48b,{emissive:0x2bd48b,emissiveIntensity:1.2}));pad.position.set(PADP.x,topY+.06,PADP.z);scene.add(pad);
 const padRing=new THREE.Mesh(new THREE.TorusGeometry(1.25,.05,6,48),M(0x7dffb0,{emissive:0x7dffb0,emissiveIntensity:.8}));padRing.rotation.x=Math.PI/2;padRing.position.set(PADP.x,topY+.2,PADP.z);scene.add(padRing);
@@ -327,7 +340,7 @@ const SKYL=mkLayer(240,90,x=>{let px=0;const hs=[46,70,38,58,84,50,64,40,76,54];
 const CLOUDS=[[30,84,1],[120,150,.8],[190,120,.65]];
 function cloud(g,x,y,k){g.beginPath();g.arc(x,y,9*k,0,7);g.arc(x+11*k,y-5*k,12*k,0,7);g.arc(x+24*k,y,9*k,0,7);g.roundRect(x-9*k,y-2*k,42*k,11*k,6*k);g.fill()}
 const OBS=[{w:14,h:22,c:'#ff7a2f',k:'cone'},{w:18,h:26,c:'#5b6b8c',k:'bin'},{w:30,h:20,c:'#ff7a2f',k:'cones'}];
-let run,obs,pscore,jb=0,pcrash=null,dieT=0;
+let run,obs,pscore,jb=0,pcrash=null,dieT=0,PRN=Math.random;
 function phoneReset(){run={y:GY,vy:0,g:true,t:0,d:0,land:0};obs=[{x:W+140,...OBS[0]}];pscore=0;jb=0;pcrash=null;$('phone').classList.remove('crashed');clearTimeout(dieT)}
 // 폰 게임 충돌: 화면을 멈추고 부딪힌 장애물과 화면을 빨갛게 강조한 뒤 결과 화면을 띄운다 (물에 빠진 죽음과 구분되게)
 function phoneCrash(o){pcrash={at:performance.now(),o};$('phone').classList.add('crashed')}
@@ -340,7 +353,7 @@ function phoneUpdate(dt){const D=DIFF[diff];
   const sp=Math.min(D.cap,D.sp+Math.min(pscore*D.acc,D.max)+Math.min(Math.max(0,P.y),topY)/topY*15+(cleared?Math.min(D.end,endT*D.endRate):0));
   for(const o of obs)o.x-=sp*dt;run.d+=sp*dt;
   const lastO=obs[obs.length-1];
-  if(!lastO||lastO.x<W-Math.max(D.gap+Math.random()*D.var,phoneGap(sp)+Math.random()*40)){const t=OBS[Math.random()<(diff?.45:.3)?(diff&&Math.random()<.4?2:1):0];obs.push({x:W+20+Math.random()*30,...t})}
+  if(!lastO||lastO.x<W-Math.max(D.gap+PRN()*D.var,phoneGap(sp)+PRN()*40)){const t=OBS[PRN()<(diff?.45:.3)?(diff&&PRN()<.4?2:1):0];obs.push({x:W+20+PRN()*30,...t})}
   if(obs.length&&obs[0].x<-40)obs.shift();
   for(const o of obs){
     if(!o.pass&&o.x+o.w<BX-7){o.pass=true;pscore++;beep(1320,.06,'sine',.07)}
@@ -453,31 +466,38 @@ function pollPad(){const list=navigator.getGamepads?[...navigator.getGamepads()]
 
 // ---------- 화면 전환 ----------
 // 메뉴는 JS가 직접 그린다: 브라우저가 예전 index.html을 캐시해 두어도 새 메뉴가 깨지지 않게
-const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_rec">Records</button><button class="alt" id="m_set">Settings</button></div><button class="qbtn" id="m_help" aria-label="Help">?</button><a class="qbtn hbtn" id="m_home" href="../" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></a>';card.innerHTML=MENU;
+const ov=$('ov'),card=$('card'),MENU='<h1>Heads Down</h1><div class="btns col"><button id="m_start">Start</button><button class="alt" id="m_daily">Daily</button><button class="alt" id="m_rec">Records</button><button class="alt" id="m_set">Settings</button></div><button class="qbtn" id="m_help" aria-label="Help">?</button><a class="qbtn hbtn" id="m_home" href="../" aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h4.5v-6h4v6h4.5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></a>';card.innerHTML=MENU;
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 let rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];
 try{const r=JSON.parse(localStorage.getItem('smombie-rec'));if(Array.isArray(r))r.slice(0,3).forEach((x,i)=>{if(x&&typeof x.h==='number')rec[i]=x});const old=JSON.parse(localStorage.getItem('smombie-best'));if(old&&old.t&&!rec[1].t){rec[1].t=old.t;rec[1].h=Math.max(rec[1].h,67)}}catch(e){}
 const saveRec=()=>{try{localStorage.setItem('smombie-rec',JSON.stringify(rec))}catch(e){}};
 const MODE=['Easy','Normal','Hard'];
+let daily=false,dkey='',drec={d:'',h:0,t:0,n:0};
+try{const o=JSON.parse(localStorage.getItem('smombie-daily'));if(o&&typeof o.h==='number')drec=o}catch(e){}
+const saveDaily=()=>{try{localStorage.setItem('smombie-daily',JSON.stringify(drec))}catch(e){}};
+const todayRec=k=>{if(drec.d!==k)drec={d:k,h:0,t:0,n:0};return drec};
+const curRec=()=>daily?todayRec(dkey):rec[diff];
 // 내 기록: 난이도별 판 수. 이 브라우저(localStorage)에만 저장하고 어디에도 보내지 않는다
 let runs=[0,0,0];
 try{const o=JSON.parse(localStorage.getItem('smombie-runs'));if(Array.isArray(o))o.slice(0,3).forEach((x,i)=>{if(typeof x==='number')runs[i]=x})}catch(e){}
 const saveRuns=()=>{try{localStorage.setItem('smombie-runs',JSON.stringify(runs))}catch(e){}};
 function records(){
   const st=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
-  const rows=MODE.map((m,i)=>`<div class="rrow rd${i}"><span class="rn">${m}</span>${st('Best',rec[i].h?rec[i].h+'m':'-')}${st('Clear',rec[i].t?fmt(rec[i].t):'-')}${st('Runs',runs[i])}</div>`).join('');
+  const dr=todayRec(todayKey());
+  const rows=MODE.map((m,i)=>`<div class="rrow rd${i}"><span class="rn">${m}</span>${st('Best',rec[i].h?rec[i].h+'m':'-')}${st('Clear',rec[i].t?fmt(rec[i].t):'-')}${st('Runs',runs[i])}</div>`).join('')
+    +`<div class="rrow rd1"><span class="rn">Today</span>${st('Best',dr.h?dr.h+'m':'-')}${st('Clear',dr.t?fmt(dr.t):'-')}${st('Runs',dr.n)}</div>`;
   card.innerHTML=`<h2>Records</h2><div class="rbox">${rows}</div>
   <div class="btns"><button id="b9">Back</button><button class="ghost" id="b7">Reset</button></div>`;
-  $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];saveRec();saveRuns();try{localStorage.removeItem('smombie-best')}catch(e){}records()}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
+  $('b9').onclick=menu;$('b7').onclick=()=>{const b=$('b7');if(b.dataset.ok){rec=[{h:0,t:0},{h:0,t:0},{h:0,t:0}];runs=[0,0,0];drec={d:'',h:0,t:0,n:0};saveRec();saveRuns();saveDaily();try{localStorage.removeItem('smombie-best')}catch(e){}records()}else{b.dataset.ok=1;b.textContent='Tap again to reset'}};$('b9').focus()}
 const K=k=>`<kbd>${k}</kbd>`;
 const CTL_K=[[`<div class="wasd">${K('W')}<br>${K('A')}${K('S')}${K('D')}</div>`,'Walk'],[`<kbd class="wide">Space</kbd>`,'Jump'],[K('↑')+K('J'),'Phone jump'],[K('←')+K('→'),'Camera'],[K('V'),'View'],[K('M'),'Sound']];
 const CTL_T=[['<i class="t-stick"><i></i></i>','Walk'],['<i class="t-btn t-jump">Jump</i>','Jump'],['<i class="t-btn t-phone"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="1.5" width="12" height="21" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.2" y="4.6" width="7.6" height="12.6" rx=".8" fill="currentColor" opacity=".35"/><circle cx="12" cy="19.6" r="1.1" fill="currentColor"/></svg></i>','Phone jump'],['<i class="t-drag">⟷</i>','Camera']];
-function bindMenu(){$('m_start').onclick=pickDiff;$('m_rec').onclick=records;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
+function bindMenu(){$('m_start').onclick=pickDiff;$('m_daily').onclick=()=>{daily=true;diff=1;start(false)};$('m_rec').onclick=records;$('m_set').onclick=()=>settings(menu);$('m_help').onclick=help;$('m_start').focus()}
 // 시작 → 난이도 선택
 function pickDiff(){card.innerHTML=`<h2>Difficulty</h2><div class="btns col"><button class="alt" data-diff="0">Easy</button>
   <button data-diff="1">Normal</button><button class="hard" data-diff="2">Hard</button></div>
   <div class="btns" style="margin-top:20px"><button class="ghost" id="b9">Back</button></div>`;
-  card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=+b.dataset.diff;start(false)});$('b9').onclick=menu;card.querySelector(`[data-diff="${diff}"]`).focus()}
+  card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{daily=false;diff=+b.dataset.diff;start(false)});$('b9').onclick=menu;card.querySelector(`[data-diff="${diff}"]`).focus()}
 // 도움말: 조작법만 (터치 기기면 터치, 아니면 키보드)
 function help(){const L=isTouch?CTL_T:CTL_K;
   card.innerHTML=`<h2>Controls</h2><div class="keys${isTouch?' t':''}">${L.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
@@ -493,7 +513,9 @@ function tutTick(dt){if(!tut)return;tut.t+=dt;
   else if(tut.step===3&&tut.t>3.5){tut=null;tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}tutShow()}}
 function start(fromCp){bgmI=0;
   ensureAudio();
-  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0;cleared=false;endT=0;clearT=0}else cleared=false;
+  if(!fromCp){cpIdx=-1;runT=0;deaths=0;maxH=0;cleared=false;endT=0;clearT=0;
+    // 새 판: 새 탑. 데일리는 오늘 날짜 시드라 다시 해도 같은 탑
+    if(daily)dkey=todayKey();const seed=daily?+dkey.replace(/-/g,''):1+Math.random()*2e9|0;buildPlats(seed);PRN=rng(seed^777)}else cleared=false;
   tut=!fromCp&&!tutDone?{step:0,t:0}:null;if(tut){tutDone=true;try{localStorage.setItem('smombie-tut','1')}catch(e){}}crumbleSeen=false;
   const s=cpIdx>=0?plats[cpIdx]:null;
   if(s)P.set(s.c.x,s.c.y+s.hy,s.c.z);else{const b=plats[0];P.set(b.c.x,b.c.y+b.hy,b.c.z)}
@@ -531,20 +553,21 @@ async function shareResult(info,text,back){const blob=await shareImage(info),fil
   $('s2').onclick=()=>{const l=document.createElement('a');l.href=url;l.download='heads-down.png';l.click()};
   $('s3').onclick=()=>{URL.revokeObjectURL(url);back()};$('s1').focus()}
 function result(why){
-  const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=rec[diff];let nb=false; // h: 이번 판에서 올라간 최대 높이
-  if(h>r.h){r.h=h;nb=true}saveRec();runs[diff]++;saveRuns();
-  const share=`Heads Down (${MODE[diff]}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
-  ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${nb?'<span class="newrec">New best!</span>':''}
+  const h=Math.max(0,Math.round(Math.max(maxH,P.y))),r=curRec();let nb=false; // h: 이번 판에서 올라간 최대 높이
+  if(h>r.h){r.h=h;nb=true}if(daily){r.n++;saveDaily()}else{saveRec();runs[diff]++;saveRuns()}
+  const tag=daily?`Daily ${dayLabel(dkey)}`:MODE[diff];
+  const share=`Heads Down (${tag}) ${cleared?`Charged up and climbed ${h}m in ${fmt(runT)}`:`Climbed ${h}m and lasted ${fmt(runT)}`}`;
+  ov.hidden=false;card.innerHTML=`<h2>Game over</h2>${daily?`<div style="margin:-6px 0 10px;font-weight:700;opacity:.75;letter-spacing:.04em">Daily · ${dayLabel(dkey)}</div>`:''}${nb?'<span class="newrec">New best!</span>':''}
   <div class="big"><div><b>${h}<i>m</i></b></div><div><b>${fmt(runT)}</b></div></div>
   <div class="btns">${canCp()?'<button id="b1">From checkpoint</button>':''}<button${canCp()?' class="alt"':''} id="b2">Restart</button><button class="alt" id="b4">Share</button><button class="alt" id="b3">Menu</button></div>`;
   if($('b1')){$('b1').onclick=()=>start(true);$('b1').focus()}else $('b2').focus();
   $('b2').onclick=()=>start(false);$('b3').onclick=menu;
-  const info={mode:MODE[diff],diff,h,time:fmt(runT),cleared,clearTime:fmt(clearT||r.t||runT),best:r.h,newBest:nb,top:Math.round(topY)};$('b4').onclick=()=>shareResult(info,share,()=>result(why))}
+  const info={mode:tag,diff,h,time:fmt(runT),cleared,clearTime:fmt(clearT||r.t||runT),best:r.h,newBest:nb,top:Math.round(topY)};$('b4').onclick=()=>shareResult(info,share,()=>result(why))}
 function die(why,sfx,delay=0){if(state!=='play')return;state='over';deaths++;if(sfx)sfx();else beep(140,.5,'sawtooth',.08);$('warn').style.opacity=0;$('boom').textContent='';tut=null;tutShow();
   clearTimeout(dieT);if(delay)dieT=setTimeout(()=>{if(state==='over')result(why)},delay);else result(why)}
 function menu(){state='menu';tut=null;tutShow();ov.hidden=false;card.innerHTML=MENU;bindMenu();P.set(11.5,0,-1.5);cpIdx=-1;runT=0;maxH=0;cleared=false;endT=0;wY=-3;wOn=false;wShow=false;hv.set(0,0);vy=0;phoneReset();$('warn').style.opacity=0;resetCrumble()}
 // 옥상 충전 패드: 클리어 시간을 기록하고 무한 모드로 이어 간다
-function charge(){cleared=true;clearT=runT;endT=0;const r=rec[diff];if(!r.t||runT<r.t)r.t=runT;saveRec();
+function charge(){cleared=true;clearT=runT;endT=0;const r=curRec();if(!r.t||runT<r.t)r.t=runT;if(daily)saveDaily();else saveRec();
   beep(660,.15,'triangle',.08);setTimeout(()=>beep(990,.3,'triangle',.08),150);toast(`Fully charged in ${fmt(runT)}! Keep climbing`)}
 
 // ---------- 차오르는 물 ----------
@@ -742,5 +765,7 @@ function loop(t){requestAnimationFrame(loop);const t0=performance.now();const re
   $('mfill').style.height=Math.min(100,P.y/MS*100)+'%';$('mw').style.height=wOn||wShow?Math.max(0,Math.min(100,wY/MS*100))+'%':'0%';
   if(canCp()){$('mcp').hidden=false;$('mcp').style.bottom=Math.min(100,plats[cpIdx].c.y/MS*100)+'%'}else $('mcp').hidden=true;
   renderer.render(scene,cam);perfTick(real,performance.now()-t0)}
+// 자동 테스트용 읽기 전용 상태
+window.__headsDown={plats:()=>plats.map(b=>({i:b.i,kind:b.kind,y:+b.c.y.toFixed(3),x:+b.c.x.toFixed(3)})),state:()=>({state,daily,dkey,diff,drec})};
 window.__ready=true;$('load').remove();
 requestAnimationFrame(loop);
