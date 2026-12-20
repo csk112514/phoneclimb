@@ -582,11 +582,14 @@ function commitBar(b, t){
 }
 function tick(){
   const ctx = S.ctx; if (!ctx || S.schedDone) return;
-  const ahead = document.hidden ? 1.5 : .12;
-  while (S.nextT < ctx.currentTime + ahead){
+  // look-ahead: notes are booked this far ahead, so a short hitch on the page (drawing, image decode, GC) can't starve the audio
+  const ahead = document.hidden ? 1.5 : .3, now = ctx.currentTime;
+  while (S.nextT < now + ahead){
     const b = S.nb, s = S.ns;
     if (s === 0) commitBar(b, S.nextT);
-    scheduleStep(S.E, S.song, b, s, S.nextT);
+    // after a long hitch, a step whose time has already passed is dropped: starting it late would jump its
+    // envelopes straight to full level (the crackle). The bar is still committed so the song stays in place.
+    if (S.nextT >= now + .005) scheduleStep(S.E, S.song, b, s, S.nextT); else S.dropped = (S.dropped || 0) + 1;
     if (b === END_BAR){ S.schedDone = true; break; }
     if (++S.ns === 16){ S.ns = 0; S.nb++; }
     S.nextT += STEP;
@@ -925,10 +928,21 @@ const SP = {};
 for (const [k, [n, cw, ch, sc]] of Object.entries(SHEETS)){
   const a = SP[k] = {img: new Image(), ok: false, N: n, cw, ch, sc}; a.img.onload = () => { a.ok = true; }; a.img.src = k + '.webp';
 }
+/* the sheets are up to 6480 px wide: decoding one the first time a move plays, or drawing from a texture wider than
+   the GPU allows, stalls the page mid-walk. So each sheet is cut once into small, already-decoded frames. */
+function sliceSheet(a){
+  if (!window.createImageBitmap) return;
+  Promise.all(Array.from({length: a.N}, (_, i) => createImageBitmap(a.img, i * a.cw, 0, a.cw, a.ch)))
+    .then(fr => { a.frames = fr; }).catch(() => {});
+}
+for (const a of Object.values(SP)){ if (a.img.complete && a.img.naturalWidth) sliceSheet(a); else a.img.addEventListener('load', () => sliceSheet(a)); }
+// backgrounds and props: decode up front too, so nothing decodes for the first time during the walk
+for (const b of [...Object.values(BG), ...Object.values(PROP)]) b.img.decode && b.img.decode().catch(() => {});
 function anim(k, i, dx){ const a = SP[k]; if (!a || !a.ok) return false; i = ((i % a.N) + a.N) % a.N;
   const w = a.cw * a.sc * CHAR_SC, h = a.ch * a.sc * CHAR_SC;
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  g.drawImage(a.img, i * a.cw, 0, a.cw, a.ch, -w / 2 + dx, -h, w, h);
+  if (a.frames) g.drawImage(a.frames[i], -w / 2 + dx, -h, w, h);
+  else g.drawImage(a.img, i * a.cw, 0, a.cw, a.ch, -w / 2 + dx, -h, w, h);
   g.imageSmoothingEnabled = false; return true; }
 function drawWalker(t, dist, beat){
   let x = CHAR_X, lift = 0, frame = 'side', flip = false;
