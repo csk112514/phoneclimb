@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Dribble Rush" description="A free 3D endless dribbling runner: fake out defenders, cut past their tackles and get faster with every breakthrough. Drag or use the keyboard. Play instantly on phone or desktop." play="dribble-rush/play/" image="dribble-rush/og.jpg">
+  <div class="dr2">
+    <section class="hero dr2-hero">
+      <img src={url('dribble-rush/cover.jpg')} alt="" />
+      <div class="wrap">
+        <h1>Dribble Rush</h1>
+        <p>Fake them out. Go faster.</p>
+        <a class="btn" href={url('dribble-rush/play/')}>Play Now</a>
+      </div>
+    </section>
+
+    <Ad name="gameTop" />
+
+    <section class="dr2-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Move</td><td>Drag · <kbd>A</kbd><kbd>D</kbd> · <kbd>←</kbd><kbd>→</kbd></td></tr>
+          <tr><td>Cut</td><td>Quick swipe · Tap a direction</td></tr>
+          <tr><td>Feint</td><td>Swipe left-right · Tap both ways</td></tr>
+          <tr><td>Long touch</td><td>Swipe up · <kbd>W</kbd> · <kbd>↑</kbd></td></tr>
+          <tr><td>Pause</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="dr2-block dr2-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('dribble-rush/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* 잔디 톤 페이지 (사이트 공통 헤더/푸터는 그대로) */
+  .dr2 { background: #0f2a17; color: #eef7ef; }
+  .dr2-hero { border-bottom: 0; }
+  .dr2-hero > img { opacity: 1; }
+  .dr2-hero::after { background: linear-gradient(180deg, #0f2a1755 0%, #0f2a1722 45%, #0f2a17 100%); }
+  .dr2-block { padding: 56px 0; }
+  .dr2-block h2 { color: #fff; text-align: center; margin-bottom: 28px; }
+  .dr2 :global(table.keys td) { border-color: #ffffff1a; }
+  .dr2 :global(table.keys td:first-child) { color: #a9d8b3; }
+  .dr2 :global(kbd) { background: #1d4a2a; color: #fff; border-color: #ffffff26; }
+  .dr2-end { text-align: center; padding-bottom: 72px; }
+  .dr2 .btn { background: #ffd24a; color: #2a1300; }
+</style>
