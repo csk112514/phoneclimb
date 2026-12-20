@@ -8,7 +8,7 @@ import Ad from '../../components/Ad.astro';
     <section class="hero dr-hero">
       <img src={url('dual-runner/cover.jpg')} alt="" />
       <div class="wrap">
-        <h1><span class="c-l">Dual</span> <span class="c-r">Runner</span></h1>
+        <h1>Dual Runner</h1>
         <p>Two runners. Two hands. Don't drop either.</p>
         <a class="btn" href={url('dual-runner/play/')}>Play Now</a>
       </div>
@@ -54,5 +54,6 @@ import Ad from '../../components/Ad.astro';
   .dr :global(table.keys td:first-child) { color: #9fb3c4; }
   .dr :global(kbd) { background: #2f2458; color: #fff; border-color: #ffffff26; }
   .dr-end { text-align: center; padding-bottom: 72px; }
-  .dr .btn { background: linear-gradient(90deg, #22d3c5, #ff8a2a); color: #0e1820; }
+  /* 다른 게임 소개 페이지처럼 흰 버튼 */
+  .dr .btn { background: #fff; color: #1a1236; }
 </style>
