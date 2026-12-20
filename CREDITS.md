@@ -67,3 +67,10 @@ From the [Stargate sample pack](https://github.com/stargatedaw/stargate-sample-p
 
 [lamejs](https://github.com/zhuker/lamejs) by zhuker, `lofi-walk/play/vendor/lame.min.js`.
 
+
+## Dribble Rush: grass and sky (CC0 1.0)
+
+| Used for | File | Source |
+|---|---|---|
+| Grass | `dribble-rush/play/textures/grass_color.jpg`, `grass_normal.jpg` | [Grass005](https://ambientcg.com/view?id=Grass005) by ambientCG (resized) |
+| Sky | `dribble-rush/play/textures/sky.jpg` | [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Poly Haven (tonemapped, resized) |
