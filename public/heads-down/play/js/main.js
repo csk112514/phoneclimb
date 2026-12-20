@@ -257,8 +257,10 @@ const DIFF=[{sp:98,gap:190,var:120,acc:.8,max:25,end:70,endRate:1.2,cap:210},{sp
 const phoneGap=sp=>sp*.8;
 
 // ---------- 오디오 ----------
+// 게임끼리 음량 맞춤: 다른 oddlemma 게임과 비슷한 크기(약 -20 LUFS)로 키우고, 튀는 효과음은 리미터로 누른다.
+const LOUDNESS_TRIM=9.8;
 let ac=null,mg=null;
-function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.connect(ac.destination)}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();loadSplash();applyVol()}
+function ensureAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();const trim=ac.createGain(),lim=ac.createDynamicsCompressor();trim.gain.value=LOUDNESS_TRIM;lim.threshold.value=-6;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.15;mg.connect(trim).connect(lim).connect(ac.destination)}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();loadSplash();applyVol()}
 // 오디오 준비(컨텍스트·배경음악 노이즈·물소리 버퍼)를 시작 버튼보다 먼저, 메뉴에서 첫 클릭·키 입력 때 해 둔다
 for(const ev of['pointerup','keydown'])addEventListener(ev,()=>{ensureAudio();if(ac){if(!bgmOut)bgmInit();initRumble()}},{once:true});
 function applyVol(){if(mg)mg.gain.value=SET.snd?SET.vol:0}

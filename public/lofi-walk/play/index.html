@@ -319,9 +319,13 @@ function makeMelody(song, b, ch){
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // bus levels, balanced by measured loudness (keys up front, bass under them, drums in between)
 const MIX = {keys:.72, bass:.34, drum:.85, bell:.06, pad:.85};
+const LOUDNESS_TRIM = .66;   // 출력 음량 보정 배율 (다른 게임과 맞춤)
 function makeEngine(ctx, seed){
   const r = rng(seed ^ 0x51f15e), E = {ctx};
-  E.mute = ctx.createGain(); E.mute.connect(ctx.destination);
+  E.mute = ctx.createGain();
+  // 게임끼리 음량 맞춤 (약 -20 LUFS). 실시간 재생에만 적용하고, 내려받는 MP3(오프라인 렌더)는 그대로 둔다.
+  if (typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext) E.mute.connect(ctx.destination);
+  else { const trim = ctx.createGain(); trim.gain.value = LOUDNESS_TRIM; E.mute.connect(trim); trim.connect(ctx.destination); }
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25; const makeup = ctx.createGain(); makeup.gain.value = 1.5; comp.connect(makeup); makeup.connect(E.mute);
   const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 7800; warm.connect(comp);
