@@ -30,5 +30,13 @@ import { url } from '../url';
 
     <h2>Get in touch</h2>
     <p>Found a bug or have an idea? Visit the <a href={url('contact/')}>contact page</a>.</p>
+    <p class="qed"><a href={url('math-sculpt/')} aria-label="Math Sculpt" title="∎">∎</a></p>
   </div>
 </Base>
+
+<style>
+  /* 숨은 버튼: 페이지 끝의 증명 끝 기호(∎). Math Sculpt(/math-sculpt/)로 연결. 게임 목록에는 넣지 않음 */
+  .qed { margin-top: 56px; text-align: right; }
+  .qed a { color: var(--line); text-decoration: none; font-size: 14px; transition: color .2s; }
+  .qed a:hover, .qed a:focus-visible { color: var(--dim); }
+</style>

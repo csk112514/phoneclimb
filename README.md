@@ -28,7 +28,8 @@
 | `/chessboxing/` Chess Boxing..? 소개 | `src/pages/chessboxing/index.astro` |
 | `/chessboxing/play/` 게임 (Godot 4.7 웹 빌드, 소스는 csk112514/chessboxing) | `public/chessboxing/play/` |
 | `/play/` 옛 주소, 새 주소로 넘겨줌 | `public/heads-down/play/index.html` |
-| `/about/` 소개 | `src/pages/about.astro` |
+| `/about/` 소개 (맨 아래 숨은 버튼 ∎ → Math Sculpt) | `src/pages/about.astro` |
+| `/math-sculpt/` Math Sculpt (게임 목록에 없음, 검색 제외 `noindex`, Vite 빌드 결과를 `BASE_PATH=/math-sculpt/`로 빌드) | `public/math-sculpt/` |
 | `/privacy/` 개인정보처리방침 | `src/pages/privacy.astro` |
 | `/contact/` 문의 | `src/pages/contact.astro` |
 
