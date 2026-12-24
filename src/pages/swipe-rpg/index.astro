@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Swipe RPG" description="A free roguelite browser game: swipe up to meet the next foe, fight or flee, pay the tolls and take your party of three to the boss. Play on phone or desktop. No download." play="swipe-rpg/play/" image="swipe-rpg/og.jpg">
+  <div class="sr">
+    <section class="hero sr-hero">
+      <img src={url('swipe-rpg/cover.jpg')} alt="" />
+      <div class="wrap">
+        <h1>Swipe RPG</h1>
+        <p>Swipe up. Fight or flee. Beat the boss.</p>
+        <a class="btn" href={url('swipe-rpg/play/')}>Play Now</a>
+      </div>
+    </section>
+
+    <Ad name="gameTop" />
+
+    <section class="sr-block">
+      <div class="wrap sr-shots">
+        <img src={url('swipe-rpg/shot-1.jpg')} alt="The town with the party of three" width="540" height="960" loading="lazy" />
+        <img src={url('swipe-rpg/shot-2.jpg')} alt="Fighting an Angry Dummy" width="540" height="960" loading="lazy" />
+        <img src={url('swipe-rpg/shot-3.jpg')} alt="Picking one of three charms" width="540" height="960" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="sr-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Next foe / Flee</td><td><kbd>Swipe up</kbd></td></tr>
+          <tr><td>Skills</td><td><kbd>Tap</kbd></td></tr>
+          <tr><td>Move around town</td><td><kbd>Swipe sideways</kbd></td></tr>
+          <tr><td>On desktop</td><td><kbd>Mouse drag</kbd><kbd>Click</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="sr-block sr-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('swipe-rpg/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* 게임 창과 같은 나무색 페이지, 금색 제목 (사이트 공통 헤더/푸터는 그대로) */
+  .sr { background: #4b3b30; color: #fff3d6; }
+  .sr-hero { border-bottom: 0; }
+  .sr-hero > img { opacity: 1; }
+  .sr-hero::after { background: linear-gradient(180deg, #2b201966 0%, #2b201955 50%, #4b3b30 100%); }
+  .sr-hero .wrap { justify-content: flex-start; padding-top: 9vh; }
+  .sr-hero h1 { color: #f6bf4b; }
+  .sr-block { padding: 56px 0; }
+  .sr-block h2 { color: #fff3d6; text-align: center; margin-bottom: 28px; }
+  .sr-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); justify-content: center; gap: clamp(10px, 3vw, 28px); }
+  .sr-shots img { display: block; width: 100%; height: auto; border-radius: 12px; outline: 2px solid #fff3d626; }
+  .sr :global(table.keys) { max-width: 520px; }
+  .sr :global(table.keys td) { border-color: #fff3d626; }
+  .sr :global(table.keys td:first-child) { color: #d3b486; }
+  .sr :global(kbd) { background: #33261d; color: #fff3d6; border-color: #fff3d633; }
+  .sr-end { text-align: center; padding-bottom: 72px; }
+  .sr .btn { background: #f6bf4b; color: #33261d; }
+</style>

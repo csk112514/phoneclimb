@@ -74,3 +74,11 @@ From the [Stargate sample pack](https://github.com/stargatedaw/stargate-sample-p
 |---|---|---|
 | Grass | `dribble-rush/play/textures/grass_color.jpg`, `grass_normal.jpg` | [Grass005](https://ambientcg.com/view?id=Grass005) by ambientCG (resized) |
 | Sky | `dribble-rush/play/textures/sky.jpg` | [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Poly Haven (tonemapped, resized) |
+
+---
+
+# Swipe RPG
+
+## Font: SIL Open Font License 1.1
+
+- Galmuri, Copyright (c) 2019-2025 Lee Minseo (license copy in `swipe-rpg/play/Galmuri-OFL.txt`)
