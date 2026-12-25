@@ -1,50 +1,80 @@
 ---
+// 방침 내용은 실제 빌드가 하는 일과 맞아야 한다. 게임이 새 외부 서버에 접속하거나 저장 항목이 바뀌면 여기도 고친다.
+// Chess Boxing..?: Firebase를 켜거나 Nostr 랜덤 매칭이 빠진 빌드로 바꾸면 2번을 함께 고쳐야 한다.
 import Base from '../layouts/Base.astro';
-const EFFECTIVE = 'December 12, 2026';
+const EFFECTIVE = 'December 25, 2026';
 const EMAIL = 'csk112514@gmail.com';
 ---
-<Base title="Privacy Policy" description="Privacy policy for the Odd Lemma website.">
+<Base title="Privacy Policy" description="Privacy policy for the Odd Lemma website and games.">
   <div class="wrap narrow page prose">
     <h1>Privacy Policy</h1>
     <p class="meta">Effective date: {EFFECTIVE}</p>
 
-    <p>This policy explains what information Odd Lemma (the "Site", including its games) handles and how.</p>
+    <p>This policy explains what information is handled when you use oddlemma.com and its games (the "Site"), and why. The Site is run by Odd Lemma ("we"), which is the controller of the personal data described here. Contact: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
 
-    <h2>1. Personal information we collect</h2>
-    <p>The Site has no accounts or sign-in. We do not collect your name, email address, phone number or any other information that identifies you, except when you email us (see section 7). The Site has no server or database run by us.</p>
-
-    <h2>2. Data stored in your browser (local storage)</h2>
-    <p>For convenience, the game saves the following only in your browser's local storage on your device. It is never sent to us or anyone else.</p>
+    <h2>1. The short version</h2>
     <ul>
-      <li>Best height and number of runs for each difficulty</li>
-      <li>Game settings such as sound and graphics quality</li>
-      <li>Whether you have finished the tutorial</li>
+      <li>There are no accounts. We do not ask for your name, email address or phone number.</li>
+      <li>We do not run a game server or a player database. Your records and settings stay in your browser.</li>
+      <li>Online matches in Chess Boxing..? connect you directly to your opponent, who can see your IP address and nickname.</li>
+      <li>The Site shows no ads, sets no cookies and does not sell personal information.</li>
     </ul>
-    <p>You can erase this data at any time with the Reset button on the in-game Records screen, or by clearing site data in your browser settings.</p>
 
-    <h2>3. Cookies and analytics</h2>
-    <p>The Site does not use cookies or advertising trackers.</p>
-    <p>We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a> to count visits. When you open a page, GoatCounter receives the page address, the referring site, your browser and operating system, screen size and approximate country. It does not use cookies, does not store your IP address, and does not track you across sites. We only see totals, such as the number of visits per day, and cannot identify individual visitors. See the <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter privacy policy</a> for details.</p>
+    <h2>2. Online matches in Chess Boxing..?</h2>
+    <p>This section applies only when you invite a friend, accept an invitation or use random match. Playing against the bot does not use any of it.</p>
+    <ul>
+      <li><strong>Your opponent.</strong> The two browsers connect directly to each other. Your opponent's browser receives your IP address, your nickname and your moves and actions in the match. Your nickname may be saved in your opponent's match records. Please do not use your real name as a nickname.</li>
+      <li><strong>Invite links and reply codes.</strong> These contain the connection details of your browser, including your IP address. Send them only to the person you want to play with.</li>
+      <li><strong>STUN servers.</strong> To find the address needed for a direct connection, your browser contacts servers run by Cloudflare and Google. They receive your IP address.</li>
+      <li><strong>Random match relays.</strong> To find an opponent, your browser connects to three public relay servers run by other people: nos.lol, relay.primal.net and offchain.pub. They receive your IP address, a random ID made for that search and the game version. The connection details passed on to your opponent are encrypted, so the relays cannot read them. We do not control how long a relay keeps what it receives.</li>
+    </ul>
+    <p>We do not receive or store any of this information ourselves.</p>
 
-    <h2>4. Advertising (planned)</h2>
-    <p>The Site currently shows no ads. We may introduce third-party advertising such as Google AdSense in the future. Ad providers may then use cookies to show ads based on your interests. Before any ads are introduced, we will update this policy to describe the services used, the information they collect, and how to opt out of personalized advertising.</p>
+    <h2>3. Data stored in your browser</h2>
+    <p>The games save the following in your browser's storage on your device. We cannot see it.</p>
+    <ul>
+      <li>Scores, records, progress and number of runs</li>
+      <li>Settings such as sound, graphics, controls and language</li>
+      <li>In Chess Boxing..?, your nickname, your win, loss and draw counts, and your 10 most recent games with your opponents' nicknames</li>
+    </ul>
+    <p>It stays there until you delete it. You can clear the Site's data in your browser settings at any time. Heads Down also has a Reset button on its Records screen.</p>
 
-    <h2>5. Hosting</h2>
-    <p>The Site is hosted on GitHub Pages (GitHub, Inc.). GitHub may process visitor IP addresses and access logs for security and to operate the service, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a>. We do not have access to these logs.</p>
+    <h2>4. Camera in Math Sculpt</h2>
+    <p>Math Sculpt can use your camera for hand and face tracking, only if you allow it. The video is processed on your device and is not recorded or sent to anyone. The tracking software, Google MediaPipe, may send usage and performance statistics to Google, which then also receives your IP address.</p>
 
-    <h2>6. Sharing results</h2>
-    <p>The in-game Share button uses your device's share feature or copies to your clipboard. You choose what to share and where, and the Site does not receive it.</p>
+    <h2>5. Visit statistics</h2>
+    <p>We use <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a> to count visits. It receives the page address, the referring site, your browser and operating system, language, screen size and approximate country. It uses your IP address to work out the country and to avoid counting the same visit twice, but does not store it. It does not use cookies or track you across sites. We only see totals and cannot identify individual visitors. See the <a href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener">GoatCounter privacy policy</a>.</p>
 
-    <h2>7. Email inquiries</h2>
-    <p>If you email us, we use your email address and message only to reply to you. We do not use them for any other purpose or share them with third parties.</p>
+    <h2>6. Hosting</h2>
+    <p>The Site is hosted on GitHub Pages (GitHub, Inc.). GitHub processes visitor IP addresses and access logs for security and to operate the service, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a>. We do not have access to these logs. If a file fails to load from the Site, a game may load a copy from a public file host (cdnjs, jsDelivr or Google Cloud Storage), which then receives your IP address.</p>
 
-    <h2>8. Children's privacy</h2>
-    <p>The Site does not collect personal information from users of any age.</p>
+    <h2>7. Email</h2>
+    <p>If you email us, we use your address and message only to reply to you and follow up on your question. Our email is provided by Google (Gmail). We keep messages for as long as that takes, and delete them earlier if you ask.</p>
 
-    <h2>9. Changes to this policy</h2>
+    <h2>8. Cookies, tracking and advertising</h2>
+    <p>The Site does not set cookies and has no advertising trackers. We do not follow your activity across other websites, so the Site works the same way whether or not your browser sends a "Do Not Track" signal. We do not sell personal information or share it for targeted advertising.</p>
+    <p>We may add advertising such as Google AdSense in the future. Before we do, we will update this policy to describe the services used, the information they collect and your choices, and ask for your consent where the law requires it.</p>
+
+    <h2>9. Why this is allowed (legal bases)</h2>
+    <p>Where the GDPR or UK GDPR applies, we rely on:</p>
+    <ul>
+      <li><strong>Providing what you ask for</strong> (Article 6(1)(b)): connecting you to an opponent when you start an online match.</li>
+      <li><strong>Legitimate interests</strong> (Article 6(1)(f)): delivering the Site securely, counting visits without identifying anyone, and answering email.</li>
+      <li><strong>Your consent</strong> (Article 6(1)(a)): using your camera in Math Sculpt. You can withdraw it at any time in your browser settings.</li>
+    </ul>
+    <p>You do not have to provide any information to use the Site, but online matches cannot work without the connection details in section 2.</p>
+
+    <h2>10. Where data is processed</h2>
+    <p>The companies and relay operators named in this policy may process data in countries other than yours, including the United States. Their own privacy policies describe the safeguards they use for these transfers.</p>
+
+    <h2>11. Your rights</h2>
+    <p>Depending on where you live, you may have the right to ask for access to your personal data, to have it corrected, deleted or moved to another service, and to object to or restrict its use. To use these rights, email us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Because we do not run a player database, email messages are usually the only personal data we hold.</p>
+    <p>If you are in the European Economic Area or the United Kingdom, you can also complain to your local data protection authority.</p>
+
+    <h2>12. Children</h2>
+    <p>The Site is made for a general audience and is not directed to children under 13. We do not knowingly collect personal information from children under 13. If you are a parent or guardian and believe your child has sent us personal information, email us and we will delete it.</p>
+
+    <h2>13. Changes to this policy</h2>
     <p>If this policy changes, we will post the updated version and its new effective date on this page.</p>
-
-    <h2>10. Contact</h2>
-    <p>For privacy questions, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
   </div>
 </Base>
