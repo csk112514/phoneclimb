@@ -3,13 +3,13 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../url';
 import Ad from '../../components/Ad.astro';
 ---
-<Base title="Man vs Mammoth" description="A free co-op browser game: throw spears, climb the mammoth and take down ten bosses. Play solo, with AI hunters or with up to three friends. No download." play="man-vs-mammoth/play/" image="man-vs-mammoth/og.jpg">
+<Base title="Man vs Mammoth" description="A free co-op browser game: throw spears, dodge the stomps and take down ten mammoths. Play solo, with AI hunters or with up to three friends. No download." play="man-vs-mammoth/play/" image="man-vs-mammoth/og.jpg">
   <div class="mm">
     <section class="hero mm-hero">
       <img src={url('man-vs-mammoth/cover.jpg')} alt="" />
       <div class="wrap">
         <h1>Man vs <span>Mammoth</span></h1>
-        <p>Throw spears. Climb it. Don't get stepped on.</p>
+        <p>Throw spears. Don't get stepped on.</p>
         <a class="btn" href={url('man-vs-mammoth/play/')}>Play Now</a>
       </div>
     </section>
@@ -18,9 +18,9 @@ import Ad from '../../components/Ad.astro';
 
     <section class="mm-block">
       <div class="wrap mm-shots">
-        <img src={url('man-vs-mammoth/shot-1.jpg')} alt="Jumping up the mammoth's side" width="960" height="540" loading="lazy" />
-        <img src={url('man-vs-mammoth/shot-2.jpg')} alt="Standing on DJ Mammoth's back" width="960" height="540" loading="lazy" />
-        <img src={url('man-vs-mammoth/shot-3.jpg')} alt="Fighting Ghost Mammoth at night" width="960" height="540" loading="lazy" />
+        <img src={url('man-vs-mammoth/shot-1.jpg')} alt="Hunting a mammoth in the snow" width="960" height="540" loading="lazy" />
+        <img src={url('man-vs-mammoth/shot-2.jpg')} alt="Fighting DJ Mammoth on the ice" width="960" height="540" loading="lazy" />
+        <img src={url('man-vs-mammoth/shot-3.jpg')} alt="Fighting Wizard Mammoth at night" width="960" height="540" loading="lazy" />
       </div>
     </section>
 
@@ -29,11 +29,10 @@ import Ad from '../../components/Ad.astro';
         <h2>Controls</h2>
         <table class="keys">
           <tr><td>Move / Look</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Mouse</kbd></td></tr>
-          <tr><td>Throw spear</td><td><kbd>Left click</kbd></td></tr>
+          <tr><td>Throw spear / Wake a friend</td><td><kbd>Left click</kbd></td></tr>
           <tr><td>Aim</td><td><kbd>Right click</kbd></td></tr>
-          <tr><td>Jump / Climb</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>Jump</td><td><kbd>Space</kbd></td></tr>
           <tr><td>Eat meat</td><td><kbd>R</kbd></td></tr>
-          <tr><td>Revive a friend</td><td><kbd>Hold F</kbd></td></tr>
           <tr><td>Menu</td><td><kbd>Esc</kbd></td></tr>
         </table>
       </div>
