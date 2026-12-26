@@ -82,3 +82,16 @@ From the [Stargate sample pack](https://github.com/stargatedaw/stargate-sample-p
 ## Font: SIL Open Font License 1.1
 
 - Galmuri, Copyright (c) 2019-2025 Lee Minseo (license copy in `swipe-rpg/play/Galmuri-OFL.txt`)
+
+---
+
+# Man vs Mammoth
+
+## Fonts: SIL Open Font License 1.1
+
+- Jua (license copy in `man-vs-mammoth/play/Jua-OFL.txt`)
+- Black Han Sans, Copyright 2015 The Black Han Sans Project Authors (license copy in `man-vs-mammoth/play/BlackHanSans-OFL.txt`)
+
+## Symbol font
+
+- Subset of DejaVu Sans, renamed (license copy in `man-vs-mammoth/play/Symbols-LICENSE.txt`)

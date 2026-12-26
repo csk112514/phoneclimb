@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Man vs Mammoth" description="A free co-op browser game: throw spears, climb the mammoth and take down ten bosses. Play solo, with AI hunters or with up to three friends. No download." play="man-vs-mammoth/play/" image="man-vs-mammoth/og.jpg">
+  <div class="mm">
+    <section class="hero mm-hero">
+      <img src={url('man-vs-mammoth/cover.jpg')} alt="" />
+      <div class="wrap">
+        <h1>Man vs <span>Mammoth</span></h1>
+        <p>Throw spears. Climb it. Don't get stepped on.</p>
+        <a class="btn" href={url('man-vs-mammoth/play/')}>Play Now</a>
+      </div>
+    </section>
+
+    <Ad name="gameTop" />
+
+    <section class="mm-block">
+      <div class="wrap mm-shots">
+        <img src={url('man-vs-mammoth/shot-1.jpg')} alt="Climbing on the mammoth's back" width="960" height="540" loading="lazy" />
+        <img src={url('man-vs-mammoth/shot-2.jpg')} alt="Fighting DJ Mammoth on the ice" width="960" height="540" loading="lazy" />
+        <img src={url('man-vs-mammoth/shot-3.jpg')} alt="Riding Wizard Mammoth at night" width="960" height="540" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="mm-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Move / Look</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Mouse</kbd></td></tr>
+          <tr><td>Throw spear</td><td><kbd>Left click</kbd></td></tr>
+          <tr><td>Aim</td><td><kbd>Right click</kbd></td></tr>
+          <tr><td>Climb</td><td><kbd>E</kbd></td></tr>
+          <tr><td>Jump / Roll</td><td><kbd>Space</kbd><kbd>Shift</kbd></td></tr>
+          <tr><td>Eat meat</td><td><kbd>R</kbd></td></tr>
+          <tr><td>Revive a friend</td><td><kbd>Hold F</kbd></td></tr>
+          <tr><td>Menu</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="mm-block mm-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('man-vs-mammoth/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* 게임의 설원에 맞춘 밤파랑 페이지, 귤색 제목 (사이트 공통 헤더/푸터는 그대로) */
+  .mm { background: #1f3a57; color: #fff3d6; }
+  .mm-hero { border-bottom: 0; }
+  .mm-hero > img { opacity: 1; }
+  .mm-hero::after { background: linear-gradient(180deg, #1f3a5733 0%, #1f3a5700 45%, #1f3a57 100%); }
+  .mm-hero .wrap { justify-content: flex-start; padding-top: 9vh; }
+  .mm-hero h1 span { color: #ffb52e; }
+  .mm-block { padding: 56px 0; }
+  .mm-block h2 { color: #fff3d6; text-align: center; margin-bottom: 28px; }
+  .mm-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(10px, 2vw, 20px); }
+  .mm-shots img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .mm :global(table.keys) { max-width: 520px; }
+  .mm :global(table.keys td) { border-color: #fff3d626; }
+  .mm :global(table.keys td:first-child) { color: #a9c4dc; }
+  .mm :global(kbd) { background: #142a41; color: #fff3d6; border-color: #fff3d633; }
+  .mm-end { text-align: center; padding-bottom: 72px; }
+  .mm .btn { background: #ffb52e; color: #2b1a10; }
+</style>
