@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="Tap or Boom" description="A free browser game: climb the tower while you stop the needle on the bomb on your back. Miss the green and it blows you away. No download." play="tap-or-boom/play/" image="tap-or-boom/og.jpg">
+  <div class="tb">
+    <section class="hero tb-hero">
+      <img src={url('tap-or-boom/cover.jpg')} alt="" />
+      <div class="wrap">
+        <h1>Tap or <span>Boom</span></h1>
+        <p>Keep climbing. Hit the green. Don't blow up.</p>
+        <a class="btn" href={url('tap-or-boom/play/')}>Play Now</a>
+      </div>
+    </section>
+
+    <Ad name="gameTop" />
+
+    <section class="tb-block">
+      <div class="wrap tb-shots">
+        <img src={url('tap-or-boom/shot-1.jpg')} alt="Climbing with a bomb on the back" width="960" height="540" loading="lazy" />
+        <img src={url('tap-or-boom/shot-2.jpg')} alt="The bomb about to explode after a miss" width="960" height="540" loading="lazy" />
+        <img src={url('tap-or-boom/shot-3.jpg')} alt="Flying through the air after the explosion" width="960" height="540" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="tb-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Move / Look</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Mouse</kbd></td></tr>
+          <tr><td>Jump</td><td><kbd>Space</kbd></td></tr>
+          <tr><td>Stop the needle</td><td><kbd>Right click</kbd></td></tr>
+          <tr><td>Menu</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="tb-block tb-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('tap-or-boom/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* 게임의 탑에 맞춘 남색 페이지, 캐릭터의 노란색 제목 (사이트 공통 헤더/푸터는 그대로) */
+  .tb { background: #262e45; color: #f3f6ff; }
+  .tb-hero { border-bottom: 0; }
+  .tb-hero > img { opacity: 1; }
+  .tb-hero::after { background: linear-gradient(180deg, #262e4533 0%, #262e4500 45%, #262e45 100%); }
+  .tb-hero .wrap { justify-content: flex-start; padding-top: 9vh; }
+  /* 글자는 캐릭터 얼굴을 피해서: 넓은 화면은 왼쪽, 좁은 화면은 아래쪽 */
+  @media (min-width: 900px) { .tb-hero .wrap { align-items: flex-start; text-align: left; padding-top: 18vh; } }
+  @media (max-width: 899px) { .tb-hero > img { object-position: 64% 50%; } .tb-hero .wrap { justify-content: flex-end; padding-bottom: 24px; } }
+  .tb-hero h1 span { color: #fbb204; }
+  .tb-block { padding: 56px 0; }
+  .tb-block h2 { color: #f3f6ff; text-align: center; margin-bottom: 28px; }
+  .tb-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(10px, 2vw, 20px); }
+  .tb-shots img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  .tb :global(table.keys) { max-width: 520px; }
+  .tb :global(table.keys td) { border-color: #f3f6ff26; }
+  .tb :global(table.keys td:first-child) { color: #a8e2ff; }
+  .tb :global(kbd) { background: #171c2c; color: #f3f6ff; border-color: #f3f6ff33; }
+  .tb-end { text-align: center; padding-bottom: 72px; }
+  .tb .btn { background: #fbb204; color: #1c120e; }
+</style>
