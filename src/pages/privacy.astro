@@ -2,7 +2,7 @@
 // 방침 내용은 실제 빌드가 하는 일과 맞아야 한다. 게임이 새 외부 서버에 접속하거나 저장 항목이 바뀌면 여기도 고친다.
 // Chess Boxing..?: Firebase를 켜거나 Nostr 랜덤 매칭이 빠진 빌드로 바꾸면 2번을 함께 고쳐야 한다.
 import Base from '../layouts/Base.astro';
-const EFFECTIVE = 'December 25, 2026';
+const EFFECTIVE = 'December 28, 2026';
 const EMAIL = 'csk112514@gmail.com';
 ---
 <Base title="Privacy Policy" description="Privacy policy for the Odd Lemma website and games.">
@@ -15,12 +15,14 @@ const EMAIL = 'csk112514@gmail.com';
     <h2>1. The short version</h2>
     <ul>
       <li>There are no accounts. We do not ask for your name, email address or phone number.</li>
-      <li>We do not run a game server or a player database. Your records and settings stay in your browser.</li>
+      <li>We do not run a player database. Your records and settings stay in your browser.</li>
       <li>Online matches in Chess Boxing..? connect you directly to your opponent, who can see your IP address and nickname.</li>
+      <li>Rooms in Man vs Mammoth and Tap or Boom connect you directly to your friends, who can see your IP address.</li>
       <li>The Site shows no ads, sets no cookies and does not sell personal information.</li>
     </ul>
 
-    <h2>2. Online matches in Chess Boxing..?</h2>
+    <h2>2. Playing online</h2>
+    <h3>Matches in Chess Boxing..?</h3>
     <p>This section applies only when you invite a friend, accept an invitation or use random match. Playing against the bot does not use any of it.</p>
     <ul>
       <li><strong>Your opponent.</strong> The two browsers connect directly to each other. Your opponent's browser receives your IP address, your nickname and your moves and actions in the match. Your nickname may be saved in your opponent's match records. Please do not use your real name as a nickname.</li>
@@ -28,7 +30,15 @@ const EMAIL = 'csk112514@gmail.com';
       <li><strong>STUN servers.</strong> To find the address needed for a direct connection, your browser contacts servers run by Cloudflare and Google. They receive your IP address.</li>
       <li><strong>Random match relays.</strong> To find an opponent, your browser connects to three public relay servers run by other people: nos.lol, relay.primal.net and offchain.pub. They receive your IP address, a random ID made for that search and the game version. The connection details passed on to your opponent are encrypted, so the relays cannot read them. We do not control how long a relay keeps what it receives.</li>
     </ul>
-    <p>We do not receive or store any of this information ourselves.</p>
+    <p>For Chess Boxing..? matches, we do not receive or store any of this information ourselves.</p>
+
+    <h3>Rooms in Man vs Mammoth and Tap or Boom</h3>
+    <p>This applies only when you create or join a room. Playing alone does not use any of it.</p>
+    <ul>
+      <li><strong>Your friends.</strong> The browsers connect directly to each other. Your friends' browsers receive your IP address and what you do in the game.</li>
+      <li><strong>Room server.</strong> Our room server, rooms.oddlemma.com, runs on Cloudflare. It passes the connection details, including your IP address, between the browsers in a room and limits how many rooms one address can open. It stores only a random key for each room, which is deleted when the room closes, or later if the connection was lost. The game itself does not pass through it.</li>
+      <li><strong>STUN servers.</strong> To find the address needed for a direct connection, your browser contacts servers run by Cloudflare and Google. They receive your IP address.</li>
+    </ul>
 
     <h2>3. Data stored in your browser</h2>
     <p>The games save the following in your browser's storage on your device. We cannot see it.</p>
@@ -58,11 +68,11 @@ const EMAIL = 'csk112514@gmail.com';
     <h2>9. Why this is allowed (legal bases)</h2>
     <p>Where the GDPR or UK GDPR applies, we rely on:</p>
     <ul>
-      <li><strong>Providing what you ask for</strong> (Article 6(1)(b)): connecting you to an opponent when you start an online match.</li>
+      <li><strong>Providing what you ask for</strong> (Article 6(1)(b)): connecting you to an opponent or a friend when you start an online match or a room.</li>
       <li><strong>Legitimate interests</strong> (Article 6(1)(f)): delivering the Site securely, counting visits without identifying anyone, and answering email.</li>
       <li><strong>Your consent</strong> (Article 6(1)(a)): using your camera in Math Sculpt. You can withdraw it at any time in your browser settings.</li>
     </ul>
-    <p>You do not have to provide any information to use the Site, but online matches cannot work without the connection details in section 2.</p>
+    <p>You do not have to provide any information to use the Site, but online matches and rooms cannot work without the connection details in section 2.</p>
 
     <h2>10. Where data is processed</h2>
     <p>The companies and relay operators named in this policy may process data in countries other than yours, including the United States. Their own privacy policies describe the safeguards they use for these transfers.</p>
