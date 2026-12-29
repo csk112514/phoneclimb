@@ -1,8 +1,8 @@
 ---
 // 방침 내용은 실제 빌드가 하는 일과 맞아야 한다. 게임이 새 외부 서버에 접속하거나 저장 항목이 바뀌면 여기도 고친다.
-// Chess Boxing..?: Firebase를 켜거나 Nostr 랜덤 매칭이 빠진 빌드로 바꾸면 2번을 함께 고쳐야 한다.
+// Chess Boxing..?: 랜덤 매칭이나 중계 서버(TURN)를 켜거나, 초대 링크의 Join 버튼이 빠지면 2번을 함께 고쳐야 한다.
 import Base from '../layouts/Base.astro';
-const EFFECTIVE = 'December 28, 2026';
+const EFFECTIVE = 'December 29, 2026';
 const EMAIL = 'csk112514@gmail.com';
 ---
 <Base title="Privacy Policy" description="Privacy policy for the Odd Lemma website and games.">
@@ -16,26 +16,27 @@ const EMAIL = 'csk112514@gmail.com';
     <ul>
       <li>There are no accounts. We do not ask for your name, email address or phone number.</li>
       <li>We do not run a player database. Your records and settings stay in your browser.</li>
-      <li>Online matches in Chess Boxing..? connect you directly to your opponent, who can see your IP address and nickname.</li>
-      <li>Rooms in Man vs Mammoth and Tap or Boom connect you directly to your friends, who can see your IP address.</li>
+      <li>Friend battles in Chess Boxing..? connect you directly to your opponent, who can see your IP address and nickname.</li>
+      <li>Rooms in Man vs Mammoth and Tap or Boom connect you directly to your friends, who can see your IP address. In Man vs Mammoth they also see your nickname.</li>
       <li>The Site shows no ads, sets no cookies and does not sell personal information.</li>
     </ul>
 
     <h2>2. Playing online</h2>
-    <h3>Matches in Chess Boxing..?</h3>
-    <p>This section applies only when you invite a friend, accept an invitation or use random match. Playing against the bot does not use any of it.</p>
+    <h3>Friend battles in Chess Boxing..?</h3>
+    <p>This applies only when you open the friend battle screen, create a room or join one. Playing against the bot and the practice range do not use any of it.</p>
     <ul>
-      <li><strong>Your opponent.</strong> The two browsers connect directly to each other. Your opponent's browser receives your IP address, your nickname and your moves and actions in the match. Your nickname may be saved in your opponent's match records. Please do not use your real name as a nickname.</li>
-      <li><strong>Invite links and reply codes.</strong> These contain the connection details of your browser, including your IP address. Send them only to the person you want to play with.</li>
-      <li><strong>STUN servers.</strong> To find the address needed for a direct connection, your browser contacts servers run by Cloudflare and Google. They receive your IP address.</li>
-      <li><strong>Random match relays.</strong> To find an opponent, your browser connects to three public relay servers run by other people: nos.lol, relay.primal.net and offchain.pub. They receive your IP address, a random ID made for that search and the game version. The connection details passed on to your opponent are encrypted, so the relays cannot read them. We do not control how long a relay keeps what it receives.</li>
+      <li><strong>Your opponent.</strong> The two browsers connect directly to each other. Your opponent's browser receives your IP address, your nickname, the look of your boxer and your moves and actions in the match. Your nickname may be saved in your opponent's match records. Please do not use your real name as a nickname.</li>
+      <li><strong>Invite links and room codes.</strong> Anyone who has your link or code can join your room and see your IP address. Send them only to the person you want to play with. When you open an invite link, nothing is sent to the other player until you press Join.</li>
+      <li><strong>Room server.</strong> Our room server for this game, chessboxing-rooms.chessboxing-game.workers.dev, runs on Cloudflare. It receives your IP address, your nickname, the room code, the game version and a random ID made each time the game loads, and it passes the connection details, including your IP address, between the two browsers. Nicknames and room codes are kept only while the room is open. The match itself does not pass through it.</li>
+      <li><strong>Reply codes.</strong> If the room server is busy, you can connect by exchanging an invite link and a reply code yourselves. These contain the connection details of your browser, including your IP address.</li>
+      <li><strong>STUN servers.</strong> To find the address needed for a direct connection, your browser contacts servers run by Cloudflare and Google. They receive your IP address. This starts when the friend battle screen opens.</li>
     </ul>
-    <p>For Chess Boxing..? matches, we do not receive or store any of this information ourselves.</p>
+    <p>If you do not want this, do not use friend battles. The rest of the game works without them.</p>
 
     <h3>Rooms in Man vs Mammoth and Tap or Boom</h3>
     <p>This applies only when you create or join a room. Playing alone does not use any of it.</p>
     <ul>
-      <li><strong>Your friends.</strong> The browsers connect directly to each other. Your friends' browsers receive your IP address and what you do in the game.</li>
+      <li><strong>Your friends.</strong> The browsers connect directly to each other. Your friends' browsers may receive your IP address, and they receive what you do in the game. In Man vs Mammoth, they also receive the nickname you enter, and the host's browser receives a random ID saved in your browser, which lets you rejoin after losing the connection. Please do not use your real name as a nickname.</li>
       <li><strong>Room server.</strong> Our room server, rooms.oddlemma.com, runs on Cloudflare. It passes the connection details, including your IP address, between the browsers in a room and limits how many rooms one address can open. It stores only a random key for each room, which is deleted when the room closes, or later if the connection was lost. The game itself does not pass through it.</li>
       <li><strong>STUN servers.</strong> To find the address needed for a direct connection, your browser contacts servers run by Cloudflare and Google. They receive your IP address.</li>
     </ul>
@@ -45,7 +46,8 @@ const EMAIL = 'csk112514@gmail.com';
     <ul>
       <li>Scores, records, progress and number of runs</li>
       <li>Settings such as sound, graphics, controls and language</li>
-      <li>In Chess Boxing..?, your nickname, your win, loss and draw counts, and your 10 most recent games with your opponents' nicknames</li>
+      <li>In Chess Boxing..?, your nickname, your win, loss and draw counts, and your 10 most recent games with your opponents' nicknames. During a friend battle, also the room code and a random key, so that you can return after reloading the page</li>
+      <li>In Man vs Mammoth, your nickname, a random ID used to rejoin a room, and a record of your most recent runs</li>
     </ul>
     <p>It stays there until you delete it. You can clear the Site's data in your browser settings at any time. Heads Down also has a Reset button on its Records screen.</p>
 
@@ -68,14 +70,14 @@ const EMAIL = 'csk112514@gmail.com';
     <h2>9. Why this is allowed (legal bases)</h2>
     <p>Where the GDPR or UK GDPR applies, we rely on:</p>
     <ul>
-      <li><strong>Providing what you ask for</strong> (Article 6(1)(b)): connecting you to an opponent or a friend when you start an online match or a room.</li>
+      <li><strong>Providing what you ask for</strong> (Article 6(1)(b)): connecting you to an opponent or a friend when you open the friend battle screen or start or join a room.</li>
       <li><strong>Legitimate interests</strong> (Article 6(1)(f)): delivering the Site securely, counting visits without identifying anyone, and answering email.</li>
       <li><strong>Your consent</strong> (Article 6(1)(a)): using your camera in Math Sculpt. You can withdraw it at any time in your browser settings.</li>
     </ul>
     <p>You do not have to provide any information to use the Site, but online matches and rooms cannot work without the connection details in section 2.</p>
 
     <h2>10. Where data is processed</h2>
-    <p>The companies and relay operators named in this policy may process data in countries other than yours, including the United States. Their own privacy policies describe the safeguards they use for these transfers.</p>
+    <p>The companies named in this policy may process data in countries other than yours, including the United States. Their own privacy policies describe the safeguards they use for these transfers.</p>
 
     <h2>11. Your rights</h2>
     <p>Depending on where you live, you may have the right to ask for access to your personal data, to have it corrected, deleted or moved to another service, and to object to or restrict its use. To use these rights, email us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Because we do not run a player database, email messages are usually the only personal data we hold.</p>
