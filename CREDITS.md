@@ -27,6 +27,12 @@ By [Quaternius](https://quaternius.com), licensed [Creative Commons Zero (CC0 1.
 
 Copyright © 2010-2023 three.js authors, see `vendor/three/LICENSE`.
 
+## Engine: Godot Engine 4.7.2 (MIT)
+
+Used by Chess Boxing..?, Swipe RPG, Man vs Mammoth and Tap or Boom.
+Copyright (c) 2014-present Godot Engine contributors. Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur. See <https://godotengine.org/license>.
+The engine's license text and those of the libraries and fonts inside it are in `public/licenses/GODOT_COPYRIGHT.txt`, copied from [godotengine/godot 4.7.2-stable](https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt). Replace it when the engine version changes.
+
 ## Fonts: SIL Open Font License 1.1
 
 - Black Han Sans, Copyright 2015 The Black Han Sans Project Authors (`fonts/OFL-BlackHanSans.txt`)
