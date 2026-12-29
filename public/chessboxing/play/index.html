@@ -1,220 +1,392 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Chess Boxing..?</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>Chess Boxing..?</title>
+<meta name="description" content="Losing at chess? Throw a glove at your opponent, buy a giant hammer and settle it in the ring.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chess Boxing..?">
+<meta property="og:description" content="Losing at chess? Throw a glove at your opponent, buy a giant hammer and settle it in the ring.">
+<meta property="og:url" content="https://oddlemma.com/chessboxing/">
+<meta property="og:image" content="https://oddlemma.com/chessboxing/play/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #f7f7f7; background: #1d1420; overflow: hidden; touch-action: none; font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+.codefield { position: fixed; box-sizing: border-box; margin: 0; padding: 0 8px; border: 0; opacity: 0; font-size: 24px; text-align: center; touch-action: manipulation; user-select: text; -webkit-user-select: text; }
+#status { position: absolute; inset: 0; visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(3vh, 24px); padding: 16px; box-sizing: border-box;
+	background: #1d1420 repeating-conic-gradient(#241827 0 25%, #1d1420 0 50%) 0 0 / 160px 160px; }
+#top { display: flex; align-items: center; justify-content: center; gap: min(2.5vw, 28px); width: min(1240px, 94vw); }
+#logo { height: min(38vh, 320px); max-width: 92vw; min-width: 0; object-fit: cover; aspect-ratio: 16 / 11; flex-shrink: 1; }
+/* the two pictures beside the logo: out of the game itself (tests/capture_loading.gd) */
+.mini { height: min(36vh, 300px); aspect-ratio: 5 / 4; min-width: 0; object-fit: cover; border: 2px solid #4a3a4f; border-radius: 14px; background: #0d0d14; }
+#cards { display: flex; gap: 20px; width: min(880px, 92vw); }
+.card { flex: 1; background: rgba(13, 13, 20, .88); border: 2px solid #4a3a4f; border-radius: 14px; padding: 16px 22px 18px; box-sizing: border-box; }
+.card h2 { margin: 0 0 10px; font-size: 20px; }
+.card.chess h2 { color: #ffd94d; }
+.card.fight h2 { color: #ff7a63; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; margin: 0; font-size: 15px; line-height: 1.35; }
+.card dt { font-weight: 700; white-space: nowrap; }
+.card dd { margin: 0; color: #d2d0d8; }
+.ways { display: flex; gap: 14px; justify-content: center; }
+.ways button { min-width: 180px; padding: 13px 22px; border: 2px solid #4a3a4f; border-radius: 10px; background: #2b2a37; color: #f7f7f7; font: 700 17px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.ways button:first-child { background: #ffc642; border-color: #ffc642; color: #17130a; }
+.ways button:hover { filter: brightness(1.12); }
+.ways button:focus-visible { outline: 3px solid #f7f7f7; outline-offset: 2px; }
+.ways.picked button { opacity: .4; }
+.ways.picked button[aria-pressed=true] { opacity: 1; outline: 3px solid #f7f7f7; outline-offset: 2px; }
+#invite { width: min(560px, 92vw); padding: 20px 26px 22px; box-sizing: border-box; background: rgba(13, 13, 20, .94); border: 2px solid #ffc642; border-radius: 14px; text-align: center; }
+#invite h1 { margin: 0 0 8px; font-size: 24px; }
+#invite p { margin: 0 0 16px; font-size: 16px; line-height: 1.45; color: #d2d0d8; }
+#invite a { color: inherit; }
+#invite button { flex: 1; min-width: 0; max-width: 200px; }
+#bar { width: min(880px, 92vw); height: 16px; border-radius: 8px; background: #0d0d14; border: 2px solid #4a3a4f; box-sizing: border-box; overflow: hidden; }
+#fill { height: 100%; width: 0; background: #e02b2f; border-radius: 6px; transition: width .15s; }
+#bar.busy #fill { animation: busy 1s infinite alternate; }
+@keyframes busy { from { opacity: 1; } to { opacity: .45; } }
+#amount { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+#notice { display: none; background: #5b3943; border: 1px solid #9b3943; border-radius: 8px; padding: 12px 16px; max-width: min(760px, 88vw); text-align: center; white-space: pre-line; }
+[lang=ko] .en, [lang=en] .ko { display: none; }
+@media (max-width: 1000px) { #top { flex-wrap: wrap; gap: 10px; } #logo { order: -1; height: 24vh; margin: 0 20vw; } .mini { height: auto; width: min(42vw, 250px); max-height: 24vh; } }
+@media (max-width: 640px) { #cards { gap: 10px; } .card { padding: 10px 12px; } .card dl { grid-template-columns: 1fr; gap: 1px; font-size: 13px; } .card dd { margin-bottom: 5px; } }
+@media (max-height: 640px) { .ways button { padding: 8px 16px; } #status:has(#invite:not([hidden])) .mini { display: none; } }
+@media (max-height: 560px) { #logo { height: 24vh; } .card dl { font-size: 13px; gap: 3px 10px; } }
+@media (prefers-reduced-motion: reduce) { #bar.busy #fill { animation: none; } }
+</style>
+<script>
+// the language picked in the game (scripts/core/settings.gd writes it down here), else the browser's
+const KOREAN = false;   // English only for now, as in scripts/core/settings.gd
+(() => { let l = null; try { l = localStorage.getItem("chessboxing.language"); } catch {}
+	document.documentElement.lang = KOREAN && (l || navigator.language || "en").startsWith("ko") ? "ko" : "en"; })();
+// this tab was in a match a moment ago (net/page.gd): tell the waiting opponent that it is coming back
+(() => { try { const r = JSON.parse(sessionStorage.getItem("chessboxing.rejoin"));
+	if (r && r.url && Date.now() - r.left < 60000) fetch(r.url, { method: "POST", mode: "no-cors", body: r.body }).catch(() => {}); } catch {} })();
+</script>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <script>/* The engine asks for unreliable channels with a misspelt option, which browsers ignore (they would resend everything). */(()=>{const P=window.RTCPeerConnection&&RTCPeerConnection.prototype;if(!P)return;const make=P.createDataChannel;P.createDataChannel=function(label,o){if(o&&o.maxPacketLifetime!==undefined){o={...o,maxRetransmits:0};delete o.maxPacketLifetime}return make.call(this,label,o)}})()</script><script>/* Building a material stops the page on Windows: up to 5 s each with what this game never uses. Leave out area lights, and everything optional in the general version (the only one without DISABLE_LIGHTMAP), which the engine builds but never draws here. Using lightmaps one day? Then remove this. */(()=>{const G=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;if(!G)return;const set=G.shaderSource,V='#version 300 es',N=String.fromCharCode(10),D='#define DISABLE_';G.shaderSource=function(shader,text){if(text.startsWith(V)&&text.includes('defined(DISABLE_LIGHT_AREA)')){const off=text.includes(D+'LIGHTMAP')?['LIGHT_AREA']:['LIGHT_AREA','LIGHTMAP','LIGHT_DIRECTIONAL','LIGHT_OMNI','LIGHT_SPOT','FOG'];text=V+off.filter(x=>!text.includes(D+x)).map(x=>N+D+x).join('')+text.slice(V.length)}return set.call(this,shader,text)}})()</script>
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
+</head>
+<body>
+<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+<noscript>Your browser does not support JavaScript.</noscript>
 
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+<div id="status">
+	<div id="top">
+		<img class="mini" src="loading_chess.jpg" alt="">
+		<img id="logo" src="index.png" alt="Chess Boxing..?">
+		<img class="mini" src="loading_fight.jpg" alt="">
+	</div>
+	<div id="cards">
+		<section class="card chess">
+			<h2><span class="en">Chess</span><span class="ko">체스</span></h2>
+			<dl class="ko">
+				<dt>클릭</dt><dd>말 집기·놓기</dd>
+				<dt>테이블 소품 클릭</dt><dd>회복·시계·평가 막대·최선수</dd>
+				<dt>글러브 클릭</dt><dd>전투 신청</dd>
+				<dt>1~4</dt><dd>표정</dd>
+			</dl>
+			<dl class="en">
+				<dt>Click</dt><dd>pick up and put down pieces</dd>
+				<dt>Click the props</dt><dd>heal, clock, evaluation bar, best move</dd>
+				<dt>Click the gloves</dt><dd>request a fight</dd>
+				<dt>1-4</dt><dd>faces</dd>
+			</dl>
+		</section>
+		<section class="card fight">
+			<h2><span class="en">Fight</span><span class="ko">전투</span></h2>
+			<!-- the same keys as the list in scripts/fight/fight_scene.gd -->
+			<dl class="ko">
+				<dt>WASD · Shift · Space</dt><dd>이동 · 달리기 · 점프</dd>
+				<dt>좌클릭 · 우클릭</dt><dd>공격 · 조준/가드</dd>
+				<dt>1~4 · R · Q</dt><dd>무기 · 장전 · 포션</dd>
+				<dt>G · F · T · V</dt><dd>수류탄 · 연막 · 덫 · 찌르기</dd>
+			</dl>
+			<dl class="en">
+				<dt>WASD · Shift · Space</dt><dd>move · run · jump</dd>
+				<dt>Left · Right click</dt><dd>attack · aim/guard</dd>
+				<dt>1-4 · R · Q</dt><dd>weapons · reload · potion</dd>
+				<dt>G · F · T · V</dt><dd>grenade · smoke · trap · lunge</dd>
+			</dl>
+		</section>
+	</div>
+	<section id="invite" hidden>
+		<h1>You're invited to a match</h1>
+		<p>Joining connects your browser directly to your friend's, so you can see each other's IP address. Only join people you trust. <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a></p>
+		<div class="ways">
+			<button type="button" id="join">Join</button>
+			<button type="button" id="menu">Main menu</button>
 		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8191240,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
+	</section>
+	<!-- what to do can be picked while it loads: scripts/ui/start_menu.gd goes there at once -->
+	<div id="ways" class="ways">
+		<button type="button" data-way="friend"><span class="en">Play a friend</span><span class="ko">친구 대전</span></button>
+		<button type="button" data-way="bot"><span class="en">Play vs bot</span><span class="ko">봇과 대전</span></button>
+		<button type="button" data-way="range"><span class="en">Practice range</span><span class="ko">연습장</span></button>
+	</div>
+	<script>{   // (here, not below: a click before the big scripts have run must count too)
+	const ways = document.getElementById("ways");
+	if (new URLSearchParams(location.search).get("room") || location.hash.startsWith("#join=")) {
+		// An invite link: the game joins by itself as soon as it runs, and joining shows the friend this browser's IP address.
+		// So it downloads now but starts only after Join (window.chessboxingMayStart, waited for at the end of this page).
+		ways.remove();
+		const invite = document.getElementById("invite"), join = document.getElementById("join"), menu = document.getElementById("menu");
+		invite.hidden = false;
+		document.getElementById("cards").remove();   // (so Join is on the screen of a phone too)
+		window.chessboxingMayStart = new Promise(go => {
+			const pick = (b, then) => b.onclick = () => {
+				join.disabled = menu.disabled = true;
+				b.setAttribute("aria-pressed", true);
+				b.parentNode.classList.add("picked");
+				then?.();
+				go();
+			};
+			pick(join);
+			pick(menu, () => history.replaceState(null, "", location.pathname));   // (without the invite the game opens its menu)
 		});
 	}
+	ways.onclick = e => {
+		const b = e.target.closest("button");
+		if (!b) return;
+		window.chessboxingWay = b.dataset.way;
+		ways.classList.add("picked");
+		for (const o of ways.children) o.setAttribute("aria-pressed", o === b);
+	};
+	}</script>
+	<div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+	<div id="amount"></div>
+	<div id="notice"></div>
+</div>
 
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+<script>
+/* Ctrl+V: the engine keeps the key from the browser and asks for the clipboard instead, so Chrome shows a question and
+   the first try pastes nothing. Here the browser pastes (no question), and then the engine gets its key, with that text. */
+(() => {
+	let pasted = "";
+	const mine = new WeakSet();
+	if (navigator.clipboard) navigator.clipboard.readText = async () => pasted;
+	const own = e => e.target.classList?.contains("codefield");   // (a field of the page, below: the browser does it all)
+	window.addEventListener("keydown", e => {
+		if (own(e)) return;
+		if (e.code === "KeyV" && (e.ctrlKey || e.metaKey) && !e.altKey && !mine.has(e)) e.stopImmediatePropagation();
+	}, true);
+	window.addEventListener("paste", e => {
+		if (own(e)) return;
+		pasted = e.clipboardData.getData("text");
+		e.preventDefault();
+		const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+		setTimeout(() => {   // (the engine has heard of the text by then)
+			for (const what of ["keydown", "keyup"]) {
+				const key = new KeyboardEvent(what, { code: "KeyV", key: "v", ctrlKey: !mac, metaKey: mac, bubbles: true, cancelable: true });
+				mine.add(key);
+				(document.activeElement || document.body).dispatchEvent(key);
 			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+		});
+	}, true);
+})();
+/* The room code's boxes (scripts/ui/code_boxes.gd) are drawn by the game; over them lies a field of the page that cannot be
+   seen. So the browser's own menu (right click, or a long press on a phone), its keyboard and Ctrl+C / Ctrl+V all work.
+   place: x, y, w, h as parts of the canvas, w = 0: away with it. flags: 1 = may be typed in, 2 = give it the focus, 4 = select it all.
+   tell("text" | "paste" | "enter" | "focus" | "blur" | "click", value) */
+(() => {
+	const fields = {}, canvas = document.getElementById("canvas");
+	window.chessboxingField = (id, x, y, w, h, text, flags, tell) => {
+		let el = fields[id];
+		if (!w) {
+			if (!el) return;
+			const had = document.activeElement === el;
+			delete fields[id];
+			el.remove();
+			if (had) canvas.focus();
+			return;
 		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+		const edit = !!(flags & 1);
+		if (!el) {
+			el = fields[id] = document.createElement("input");
+			el.className = "codefield";
+			el.type = "text"; el.readOnly = !edit; el.autocomplete = "off"; el.spellcheck = false;
+			el.setAttribute("autocapitalize", "characters"); el.setAttribute("autocorrect", "off"); el.setAttribute("aria-label", "Room code");
+			let composing = false;
+			el.addEventListener("compositionstart", () => composing = true);
+			el.addEventListener("compositionend", () => { composing = false; tell("text", el.value); setTimeout(() => { if (!composing && el.told != null) el.value = el.told; }); });
+			el.addEventListener("input", () => { tell("text", el.value); if (!composing && el.told != null) el.value = el.told; });
+			el.addEventListener("paste", e => { e.preventDefault(); tell("paste", e.clipboardData.getData("text")); el.value = el.told; });
+			el.addEventListener("mousedown", () => setTimeout(() => el.focus({ preventScroll: true })));   // (leaving a field of the engine, it hands the focus to the canvas)
+			el.addEventListener("focus", () => tell("focus", ""));
+			el.addEventListener("blur", () => { if (fields[id] === el) tell("blur", ""); });
+			el.addEventListener("click", () => { if (!edit || el.value.length === 4) el.select(); tell("click", ""); });
+			el.addEventListener("keydown", e => {
+				if (e.isComposing) return;
+				if (edit && e.key === "Enter") tell("enter", el.value);
+				else if (e.key === "Tab" || e.key === "Escape") { e.preventDefault(); canvas.focus(); }
+				else if (!edit && !e.ctrlKey && !e.metaKey && !e.altKey && !["Control", "Meta", "Shift", "Alt"].includes(e.key)) {   // the small game goes on
+					e.preventDefault(); canvas.focus();
+					canvas.dispatchEvent(new KeyboardEvent("keydown", { code: e.code, key: e.key, bubbles: true, cancelable: true }));
 				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+			});
+			el.composing = () => composing;
+			document.body.append(el);
+		}
+		for (const [k, v] of Object.entries({ left: x, top: y, width: w, height: h })) el.style[k] = v * 100 + "%";
+		el.told = text;
+		if (!el.composing() && el.value !== text) el.value = text;
+		if (flags & 2 && document.activeElement !== el) el.focus({ preventScroll: true });
+		if (flags & 4) el.select();
+	};
+})();
+</script>
+<script>/* Building a graphics program holds the page up on Windows (about 0.1 s each, 160 of them), if the engine asks for it. So the
+   page has them built ahead, many at once and without waiting, on the engine's own canvas: those of the menu while the
+   game downloads (shaders.json, written by tools/record_shaders.mjs with every build), the others once the menu is there. The
+   browser only gets on with them while it is asked how far they are, all of them, so not while the engine starts. When the
+   engine comes with the same text it is handed the finished program. A text that is not in the list is built as ever.
+   chessboxingShaders: total, done, hits, misses, more(fast) = the rest too, ready() = nothing left to wait for. */
+(() => {
+	const st = window.chessboxingShaders = { total: 0, done: 0, hits: 0, misses: 0, known: false, more(fast) { st.wanted = true; st.fast ||= fast; st.menu ??= record?.length; }, ready: () => false };
+	const canvas = document.getElementById("canvas"), record = window.chessboxingRecord;   // (record: the list is being written)
+	const list = record ? null : fetch("shaders.json").then(r => r.ok ? r.json() : null);
+	let g;
+	try { g = canvas.getContext("webgl2", { alpha: false, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "default", failIfMajorPerformanceCaveat: false }); } catch {}
+	if (!g) return;
+	const own = {};
+	for (const k of ["shaderSource", "compileShader", "getShaderParameter", "attachShader", "detachShader", "bindAttribLocation", "transformFeedbackVaryings", "linkProgram", "getProgramParameter", "deleteShader"]) own[k] = g[k].bind(g);
+	// The engine asks before it shows every picture whether cutting (scissor) is on, and the answer has to come all the way
+	// from the graphics card: half the time of a busy frame. It is remembered here instead.
+	const on = g.enable.bind(g), off = g.disable.bind(g), ask = g.getParameter.bind(g);
+	let cutting = false;
+	g.enable = what => { if (what === g.SCISSOR_TEST) cutting = true; on(what); };
+	g.disable = what => { if (what === g.SCISSOR_TEST) cutting = false; off(what); };
+	g.getParameter = what => what === g.SCISSOR_TEST ? cutting : ask(what);
+	const parallel = g.getExtension("KHR_parallel_shader_compile");
+	if (record) { st.known = true; st.hits = 1e9; }   // (nothing to wait for: draw it all)
+	const index = new Map(), pool = new Map(), queue = [];
+	const built = {};
+	const shader = (type, i, text) => built[type + "_" + i] ??= (() => { const h = g.createShader(type); own.shaderSource(h, text); own.compileShader(h); return h; })();
+	const key = (v, f, names, feedback) => JSON.stringify([v, f, names, feedback]);
+
+	// ---- ahead of time
+	const build = ({ v, f, names, feedback, texts }) => {
+		const p = g.createProgram();
+		own.attachShader(p, shader(g.VERTEX_SHADER, v, texts[v]));
+		own.attachShader(p, shader(g.FRAGMENT_SHADER, f, texts[f]));
+		for (const [i, n] of names) own.bindAttribLocation(p, i, n);
+		if (feedback) own.transformFeedbackVaryings(p, ...feedback);
+		own.linkProgram(p);
+		return p;
+	};
+	let waiting = [], left = [], chess = 0;
+	const start = one => {
+		if (one.taken) return;   // (the engine was faster)
+		one.program = build(one);
+		waiting.push(one);
+	};
+	const look = () => {
+		const still = waiting.filter(one => !one.taken && !own.getProgramParameter(one.program, parallel.COMPLETION_STATUS_KHR));
+		st.done += waiting.length - still.length;
+		if (waiting.length && !still.length && !st.menuAt) st.menuAt = performance.now();
+		waiting = still;
+		if (chess && !st.wanted && window.chessboxingWay === "bot") left.splice(0, chess).forEach(start), chess = 0;   // (picked while it loads: straight there)
+		if (left.length && st.wanted) for (const one of left.splice(0, st.fast ? 200 : Math.max(0, 3 - waiting.length)))   // (few at a time: the menu goes on)
+			 one.taken ? st.done++ : start(one);
+		if (waiting.length || left.length) setTimeout(look, 40);
+	};
+	st.ready = () => !!record || st.known && st.wanted && !left.length && !waiting.length;
+	if (list && parallel) list.then(d => {
+		if (!d) return;
+		const texts = d.texts.map(runs => { const out = []; for (let i = 0; i < runs.length; i += 2) for (let j = 0; j < runs[i + 1]; j++) out.push(d.lines[runs[i] + j]); return out.join("\n"); });
+		texts.forEach((t, i) => index.set(t, i));
+		const all = d.programs.map(([v, f, names, feedback]) => ({ v, f, names, feedback, texts }));
+		for (const one of all) { const k = key(one.v, one.f, one.names, one.feedback); pool.has(k) ? pool.get(k).push(one) : pool.set(k, [one]); }
+		st.total = all.length;
+		left = all.slice(d.menu);
+		chess = d.chess;
+		all.slice(0, d.menu).forEach(start);
+		g.flush();
+		st.known = true;
+		look();
+	}).catch(() => {});
+
+	// ---- the engine's calls
+	const info = h => h.chessboxing ??= { type: own.getShaderParameter(h, g.SHADER_TYPE) };
+	const real = h => { const s = info(h); if (s.lazy) { s.lazy = false; own.shaderSource(h, s.text); own.compileShader(h); } };
+	const of = p => p.chessboxing ??= { shaders: [], names: [], feedback: null };
+	g.shaderSource = (h, text) => { const s = info(h); s.text = text; s.lazy = index.has(text); if (!s.lazy) own.shaderSource(h, text); };
+	g.compileShader = h => { if (!info(h).lazy) own.compileShader(h); };
+	g.getShaderParameter = (h, what) => info(h).lazy && what === g.COMPILE_STATUS ? true : own.getShaderParameter(h, what);
+	g.attachShader = (p, h) => { of(p).shaders.push(h); own.attachShader(p, h); };
+	g.detachShader = (p, h) => { own.detachShader(p, h); };
+	g.bindAttribLocation = (p, i, n) => { of(p).names.push([i, n]); own.bindAttribLocation(p, i, n); };
+	g.transformFeedbackVaryings = (p, names, mode) => { of(p).feedback = [names, mode]; own.transformFeedbackVaryings(p, names, mode); };
+	g.linkProgram = p => {
+		const o = of(p), v = o.shaders.find(h => info(h).type === g.VERTEX_SHADER), f = o.shaders.find(h => info(h).type === g.FRAGMENT_SHADER);
+		if (record && v && f) record.push([info(v).text, info(f).text, o.names, o.feedback]);
+		const vi = v && index.get(info(v).text), fi = f && index.get(info(f).text);
+		const one = vi !== undefined && fi !== undefined ? pool.get(key(vi, fi, o.names, o.feedback))?.shift() : undefined;
+		if (one) {
+			one.taken = true;
+			st.hits++;
+			p.chessboxingBuilt = one.program ?? build(one);
+			return;
+		}
+		st.misses++;
+		o.shaders.forEach(real);
+		own.linkProgram(p);
+	};
+	// whatever else takes a program first gets the finished one
+	for (const k of ["useProgram", "getProgramParameter", "getProgramInfoLog", "validateProgram", "getAttribLocation", "getFragDataLocation", "getUniformLocation", "getUniform", "getActiveUniform", "getActiveAttrib",
+			"getUniformIndices", "getActiveUniforms", "getUniformBlockIndex", "getActiveUniformBlockParameter", "getActiveUniformBlockName", "uniformBlockBinding", "getTransformFeedbackVarying"]) {
+		const f = g[k].bind(g);
+		g[k] = (p, ...a) => f(p?.chessboxingBuilt ?? p, ...a);
 	}
-}());
-		</script>
-	</body>
+	const away = g.deleteProgram.bind(g);
+	g.deleteProgram = p => { if (p?.chessboxingBuilt) away(p.chessboxingBuilt); away(p); };
+})();
+</script>
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6294216,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+(() => {
+	const $ = id => document.getElementById(id), status = $("status"), bar = $("bar"), amount = $("amount");
+	const ko = document.documentElement.lang === "ko";
+	const fail = err => {
+		console.error(err);
+		$("notice").textContent = err instanceof Error ? err.message : typeof err === "string" ? err : "An unknown error occurred.";
+		$("notice").style.display = "block";
+		bar.style.display = amount.style.display = "none";
+	};
+	// one bar for all of it: the download, then what the game gets ready before its first screen (net/page.gd: loading)
+	const DOWNLOAD = .85;
+	const show = part => { $("fill").style.width = part * 100 + "%"; bar.setAttribute("aria-valuenow", Math.round(part * 100)); };
+	window.chessboxingLoading = part => {
+		if (!status.isConnected) return;
+		if (part < 1) return show(DOWNLOAD + (1 - DOWNLOAD) * part);
+		status.remove(); $("canvas").focus();
+	};
+	const mb = n => (n / 1048576).toFixed(1);
+	status.style.visibility = "visible";
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length) return fail((ko ? "이 브라우저에서는 게임을 열 수 없어요. 빠진 기능:\n" : "This browser cannot run the game. Missing:\n") + missing.join("\n"));
+	const engine = new Engine(GODOT_CONFIG);
+	if (window.chessboxingMayStart) {   // (an invite link: everything is downloaded, then it waits for Join)
+		const start = engine.start;
+		engine.start = async function (...a) { await window.chessboxingMayStart; return start.apply(this, a); };
+	}
+	engine.startGame({
+		onProgress(current, total) {
+			if (!(current > 0 && total > 0)) return;
+			const part = Math.min(1, current / total);
+			show(part * DOWNLOAD);
+			amount.textContent = `${mb(current)} / ${mb(total)} MB`;
+			if (part >= 1) Promise.resolve(window.chessboxingMayStart).then(() => { bar.classList.add("busy"); amount.textContent = `${mb(total)} / ${mb(total)} MB` + (ko ? " · 게임을 여는 중" : " · starting the game"); });
+		},
+	}).then(() => { setTimeout(() => window.chessboxingLoading(1), 90000); }, fail);   // (should the game never say so)
+})();
+</script>
+</body>
 </html>
 
