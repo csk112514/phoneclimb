@@ -37,7 +37,7 @@ const EMAIL = 'csk112514@gmail.com';
     <p>This applies only when you create or join a room. Playing alone does not use any of it.</p>
     <ul>
       <li><strong>Your friends.</strong> The browsers connect directly to each other. Your friends' browsers may receive your IP address, and they receive what you do in the game. In Man vs Mammoth, they also receive the nickname you enter, and the host's browser receives a random ID saved in your browser, which lets you rejoin after losing the connection. Please do not use your real name as a nickname.</li>
-      <li><strong>Room server.</strong> Our room server, rooms.oddlemma.com, runs on Cloudflare. It passes the connection details, including your IP address, between the browsers in a room and limits how many rooms one address can open. It stores only a random key for each room, which is deleted when the room closes, or later if the connection was lost. The game itself does not pass through it.</li>
+      <li><strong>Room server.</strong> Our room server, rooms.oddlemma.com, runs on Cloudflare. When you ask to join a room, it passes a random ID to the host and, in Man vs Mammoth, the nickname you enter. After the host accepts, it passes the connection details, including your IP address, between the browsers. It also limits how many rooms one address can open. It stores only a random key for each room, which is deleted when the room closes, or later if the connection was lost. The game itself does not pass through it.</li>
       <li><strong>STUN servers.</strong> To find the address needed for a direct connection, your browser contacts servers run by Cloudflare and Google. They receive your IP address.</li>
     </ul>
 
