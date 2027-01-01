@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../url';
+import Ad from '../../components/Ad.astro';
+---
+<Base title="The Forest of Crespo" description="A free first-person deep-sea horror game after Jules Verne. Leave the Nautilus in a diving suit and walk the kelp forest. No download." play="crespo/play/" image="crespo/og.jpg">
+  <div class="cr">
+    <section class="hero cr-hero">
+      <img src={url('crespo/cover.jpg')} alt="" />
+      <div class="wrap">
+        <h1>The Forest of Crespo</h1>
+        <p>Walk the sea floor. Something is watching.</p>
+        <a class="btn" href={url('crespo/play/')}>Play Now</a>
+      </div>
+    </section>
+
+    <Ad name="gameTop" />
+
+    <section class="cr-block">
+      <div class="wrap">
+        <h2>Controls</h2>
+        <table class="keys">
+          <tr><td>Look</td><td><kbd>Mouse</kbd></td></tr>
+          <tr><td>Walk</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr>
+          <tr><td>Run / Jump</td><td><kbd>Shift</kbd><kbd>Space</kbd></td></tr>
+          <tr><td>Fire / Aim</td><td><kbd>Left click</kbd><kbd>Right click</kbd></td></tr>
+          <tr><td>Lamp</td><td><kbd>F</kbd></td></tr>
+          <tr><td>Look out of the side ports</td><td><kbd>Q</kbd></td></tr>
+          <tr><td>Use</td><td><kbd>E</kbd></td></tr>
+          <tr><td>Free the mouse</td><td><kbd>Esc</kbd></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <Ad name="gameBottom" />
+
+    <section class="cr-block cr-end">
+      <div class="wrap">
+        <h2>Free. No download.</h2>
+        <a class="btn" href={url('crespo/play/')}>Play Now</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* 게임 톤에 맞춘 어두운 바다색 페이지 (사이트 공통 헤더/푸터는 그대로) */
+  .cr { background: #060a0b; color: #c4ceca; }
+  .cr-hero { border-bottom: 0; }
+  .cr-hero > img { opacity: 1; }
+  .cr-hero::after { background: linear-gradient(180deg, #060a0b55 0%, #060a0b22 45%, #060a0b 100%); }
+  .cr-hero h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: .01em; }
+  .cr-block { padding: 56px 0; }
+  .cr-block h2 { color: #dfe6e0; text-align: center; margin-bottom: 28px; }
+  .cr :global(table.keys) { max-width: 480px; }
+  .cr :global(table.keys td) { border-color: #ffffff1a; }
+  .cr :global(table.keys td:first-child) { color: #93a19c; }
+  .cr :global(kbd) { background: #10191b; color: #fff; border-color: #ffffff26; }
+  .cr-end { text-align: center; padding-bottom: 72px; }
+  .cr .btn { background: #ffe9bd; color: #14110a; }
+</style>
