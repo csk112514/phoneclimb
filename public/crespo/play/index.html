@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>The Forest of Crespo</title>
+<meta name="description" content="Walk the sea floor. Something is watching.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Forest of Crespo">
+<meta property="og:description" content="Walk the sea floor. Something is watching.">
+<meta property="og:url" content="https://oddlemma.com/crespo/">
+<meta property="og:image" content="https://oddlemma.com/crespo/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #060a0b; color: #c4ceca; overflow: hidden; touch-action: none; font: 18px/1.5 Georgia, "Times New Roman", serif; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #060a0b; transition: opacity 1.2s; padding: 20px; text-align: center; pointer-events: none; }
+#cover.gone { opacity: 0; }
+h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 6.5vw, 84px); line-height: 1.05; letter-spacing: .04em; color: #dfe6e0; }
+#say { min-height: 1.5em; letter-spacing: .06em; }
+#say.call { color: #ffe9bd; font-size: 22px; animation: call 2.4s ease-in-out infinite alternate; }
+@keyframes call { from { opacity: 1; } to { opacity: .45; } }
+progress { width: min(320px, 70vw); height: 4px; appearance: none; border: 0; background: #1a2424; }
+progress::-webkit-progress-bar { background: #1a2424; }
+progress::-webkit-progress-value { background: #8fa39c; }
+progress::-moz-progress-bar { background: #8fa39c; }
+progress.off { visibility: hidden; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="cover">
+	<h1>The Forest of Crespo</h1>
+	<div id="say">Loading</div>
+	<progress id="bar" max="1" value="0"></progress>
+</div>
+<script>
+/* For every material the engine first builds four general programs that can do everything. They take longest and are never drawn with: what is
+   drawn has its own version, with DISABLE_ lines for what is not needed. So the general ones (the only ones without DISABLE_LIGHTMAP) become
+   empty shells, and area lights, which the game has not, are left out of the others. Using lightmaps one day? Then remove this. */
+(() => { const G = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype; if (!G) return; const set = G.shaderSource, V = '#version 300 es', D = '#define DISABLE_';
+	window.crespoGeneral = t => t.startsWith(V) && t.includes('defined(DISABLE_LIGHT_AREA)') && !t.includes(D + 'LIGHTMAP');
+	G.shaderSource = function (s, t) {
+		if (crespoGeneral(t)) t = this.getShaderParameter(s, this.SHADER_TYPE) === this.VERTEX_SHADER ? V + '\nvoid main() { gl_Position = vec4(0.0); }' : V + '\nprecision mediump float; out vec4 c; void main() { c = vec4(1.0, 0.0, 1.0, 1.0); }';
+		else if (t.startsWith(V) && t.includes('defined(DISABLE_LIGHT_AREA)') && !t.includes(D + 'LIGHT_AREA')) t = V + '\n' + D + 'LIGHT_AREA' + t.slice(V.length);
+		return set.call(this, s, t); } })();
+</script>
+<script>/* Building a graphics program holds the page up on Windows, and the game asks for about 200, one after another. So the page has
+   them all built at once beforehand, from the list tools/record_shaders.mjs wrote, and hands the engine the finished ones. */
+(() => {
+	const record = window.crespoRecord, st = window.crespoShaders = { total: 0, hits: 0, misses: 0 };
+	window.crespoBuild = () => {};
+	let g;
+	try { g = document.getElementById('canvas').getContext('webgl2', { alpha: false, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false }); } catch {}
+	if (!g) return;
+	const own = {};
+	for (const k of ['shaderSource', 'compileShader', 'getShaderParameter', 'attachShader', 'detachShader', 'bindAttribLocation', 'transformFeedbackVaryings', 'linkProgram', 'getProgramParameter']) own[k] = g[k].bind(g);
+	/* Before every picture the engine asks whether cutting (scissor) is on, and the answer has to come all the way from the graphics card. Remembered here instead. */
+	const on = g.enable.bind(g), off = g.disable.bind(g), ask = g.getParameter.bind(g); let cutting = false;
+	g.enable = what => { if (what === g.SCISSOR_TEST) cutting = true; on(what); };
+	g.disable = what => { if (what === g.SCISSOR_TEST) cutting = false; off(what); };
+	g.getParameter = what => what === g.SCISSOR_TEST ? cutting : ask(what);
+	const parallel = g.getExtension('KHR_parallel_shader_compile');
+	const index = new Map(), pool = new Map(), built = {};
+	const key = (v, f, names, feedback) => JSON.stringify([v, f, names, feedback]);
+	const shader = (type, i, text) => built[type + '_' + i] ??= (() => { const h = g.createShader(type); own.shaderSource(h, text); own.compileShader(h); return h; })();
+	window.crespoBuild = d => {
+		if (!parallel || record) return;
+		const texts = d.texts.map(runs => { const out = []; for (let i = 0; i < runs.length; i += 2) for (let j = 0; j < runs[i + 1]; j++) out.push(d.lines[runs[i] + j]); return out.join('\n'); });
+		texts.forEach((t, i) => index.set(t, i));
+		const all = d.programs.map(([v, f, names, feedback], i) => ({ i, v, f, names, feedback, texts }));
+		for (const one of all) { const k = key(one.v, one.f, one.names, one.feedback); pool.has(k) ? pool.get(k).push(one) : pool.set(k, [one]); }
+		st.total = all.length; window.crespoAll = () => !!st.allAt;
+		const busy = one => !one.taken && !own.getProgramParameter(one.program, parallel.COMPLETION_STATUS_KHR);
+		// Those of the cabin while the page loads (the engine takes them as it comes to them); the others, a few at a time, as soon as the game runs.
+		let waiting = all.slice(0, d.first), left = all.slice(d.first);
+		for (const one of waiting) one.program = build(one);
+		g.flush();
+		window.crespoRest = () => {
+			window.crespoRest = null;
+			const look = () => {
+				waiting = waiting.filter(busy);
+				while (left.length && waiting.length < (window.crespoHurry ? 400 : 5)) { const one = left.shift(); if (!one.taken) { one.program = build(one); waiting.push(one); } }
+				if (waiting.length || left.length) setTimeout(look, 60); else st.allAt = Math.round(performance.now());
+			};
+			look();
+		};
+	};
+	const build = ({ v, f, names, feedback, texts }) => {
+		const p = g.createProgram();
+		own.attachShader(p, shader(g.VERTEX_SHADER, v, texts[v])); own.attachShader(p, shader(g.FRAGMENT_SHADER, f, texts[f]));
+		for (const [i, n] of names) own.bindAttribLocation(p, i, n);
+		if (feedback) own.transformFeedbackVaryings(p, ...feedback);
+		own.linkProgram(p);
+		return p;
+	};
+	const info = h => h.crespo ??= { type: own.getShaderParameter(h, g.SHADER_TYPE) };
+	const real = h => { const s = info(h); if (s.lazy) { s.lazy = false; own.shaderSource(h, s.text); own.compileShader(h); } };
+	const of = p => p.crespo ??= { shaders: [], names: [], feedback: null };
+	g.shaderSource = (h, text) => { const s = info(h); s.text = text; s.lazy = index.has(text); if (!s.lazy) own.shaderSource(h, text); };
+	g.compileShader = h => { if (!info(h).lazy) own.compileShader(h); };
+	g.getShaderParameter = (h, what) => info(h).lazy && what === g.COMPILE_STATUS ? true : own.getShaderParameter(h, what);
+	g.attachShader = (p, h) => { of(p).shaders.push(h); own.attachShader(p, h); };
+	g.bindAttribLocation = (p, i, n) => { of(p).names.push([i, n]); own.bindAttribLocation(p, i, n); };
+	g.transformFeedbackVaryings = (p, names, mode) => { of(p).feedback = [names, mode]; own.transformFeedbackVaryings(p, names, mode); };
+	g.linkProgram = p => {
+		const o = of(p), v = o.shaders.find(h => info(h).type === g.VERTEX_SHADER), f = o.shaders.find(h => info(h).type === g.FRAGMENT_SHADER);
+		if (record && v && f) record.push([info(v).text, info(f).text, o.names, o.feedback]);
+		const vi = v && index.get(info(v).text), fi = f && index.get(info(f).text);
+		const one = vi !== undefined && fi !== undefined ? pool.get(key(vi, fi, o.names, o.feedback))?.shift() : undefined;
+		if (one) { one.taken = true; st.hits++; if (window.crespoArgs) (st.order ??= []).push(one.i); if (!one.program) st.late = (st.late || 0) + 1; p.crespoBuilt = one.program ?? build(one); return; }
+		if (v && f && window.crespoGeneral && crespoGeneral(info(f).text)) { st.general = (st.general || 0) + 1; p.crespoShell = true; } else { st.misses++; if (window.crespoArgs && v && f) (window.crespoMissed ??= []).push([info(v).text, info(f).text, o.names, o.feedback]); }
+		o.shaders.forEach(real);
+		own.linkProgram(p);
+	};
+	for (const k of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'validateProgram', 'getAttribLocation', 'getFragDataLocation', 'getUniformLocation', 'getUniform', 'getActiveUniform', 'getActiveAttrib',
+			'getUniformIndices', 'getActiveUniforms', 'getUniformBlockIndex', 'getActiveUniformBlockParameter', 'getActiveUniformBlockName', 'uniformBlockBinding', 'getTransformFeedbackVarying']) {
+		const f = g[k].bind(g);
+		g[k] = (p, ...a) => f(p?.crespoBuilt ?? p, ...a);
+	}
+	if (window.crespoArgs) { // a test: is one of the empty shells ever drawn with?
+		const use = g.useProgram; let shell = false; g.useProgram = p => { shell = !!p?.crespoShell; use(p); };
+		for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const f = g[k].bind(g); g[k] = (...a) => { if (shell) st.shellDrawn = (st.shellDrawn || 0) + 1; f(...a); }; }
+	}
+	// A coarser picture: the engine also stretches its depth to the full size, which browsers do by way of the processor (20 ms a
+	// picture, more than a finer picture costs), and nothing here reads it. And it enlarges the picture dot by dot; smoothly looks far better.
+	const blit = g.blitFramebuffer.bind(g);
+	g.blitFramebuffer = (a, b, c, d, e, f, h, i, mask, how) => { if ((mask & (g.DEPTH_BUFFER_BIT | g.STENCIL_BUFFER_BIT)) && (c - a !== h - e || d - b !== i - f)) { st.spared = (st.spared || 0) + 1; return; } blit(a, b, c, d, e, f, h, i, mask, how); };
+	const drawnTo = new WeakSet(), attach = g.framebufferTexture2D.bind(g), set = g.texParameteri.bind(g);
+	g.framebufferTexture2D = (target, at, kind, tex, level) => {
+		if (tex && at === g.COLOR_ATTACHMENT0 && kind === g.TEXTURE_2D && !drawnTo.has(tex)) { drawnTo.add(tex); const was = g.getParameter(g.TEXTURE_BINDING_2D); g.bindTexture(kind, tex); set(kind, g.TEXTURE_MAG_FILTER, g.LINEAR); g.bindTexture(kind, was); }
+		attach(target, at, kind, tex, level);
+	};
+	g.texParameteri = (target, what, v) => { if (target === g.TEXTURE_2D && what === g.TEXTURE_MAG_FILTER && v === g.NEAREST) { st.asked = (st.asked || 0) + 1; if (drawnTo.has(g.getParameter(g.TEXTURE_BINDING_2D))) v = g.LINEAR; } set(target, what, v); };
+	const away = g.deleteProgram.bind(g);
+	g.deleteProgram = p => { if (p?.crespoBuilt) away(p.crespoBuilt); away(p); };
+})();
+</script>
+<script>/* Sound in the browser. The engine hands every sound to the browser as it is and writes its loudness and speed anew each frame, for all six
+   channels, changed or not; each write waits for the thread that makes the sound, and a few dozen of them take longer than the picture.
+   So only what has changed audibly is passed on (0.1 dB, 1 % of speed). */
+(() => {
+	const P = window.AudioParam && AudioParam.prototype, d = P && Object.getOwnPropertyDescriptor(P, 'value'); if (!d) return;
+	const last = new WeakMap();
+	Object.defineProperty(P, 'value', { configurable: true, enumerable: true, get() { return last.has(this) ? last.get(this) : d.get.call(this); },
+		set(v) { const o = last.get(this); if (o !== undefined && (v === o || Math.abs(v - o) <= 0.011 * Math.abs(o) && v !== 0 || v < 1e-4 && o < 1e-4 && v >= 0 && o >= 0)) return; last.set(this, v); d.set.call(this, v); } });
+	/* Nor does the engine apply its bus effects here. The same with the browser's own means; the buses in the order in which scripts/sea_sound.gd makes them. */
+	const filter = (c, type, frequency, Q, gain = 0) => new BiquadFilterNode(c, { type, frequency, Q, gain });
+	window.crespoBus = (c, from, to, index) => {
+		const line = (...n) => { [from, ...n, to].reduce((a, b) => (a.connect(b), b)); };
+		if (index === 0) line(new DynamicsCompressorNode(c, { threshold: -7, knee: 3, ratio: 20, attack: .003, release: .18 }), new GainNode(c, { gain: .68 }));
+		else if (index === 1) line(filter(c, 'lowshelf', 50, 1, -5), filter(c, 'peaking', 500, .5, 1.5), filter(c, 'highshelf', 3000, 1, -6), filter(c, 'lowpass', 7000, 0));
+		else if (index === 2) {
+			const dark = filter(c, 'lowpass', 1000, -3), long = 2.4, n = Math.round(c.sampleRate * long), room = c.createBuffer(2, n, c.sampleRate);
+			for (let k = 0; k < 2; k++) { const a = room.getChannelData(k); let low = 0; for (let i = 0; i < n; i++) { const t = i / n; low += (Math.random() * 2 - 1 - low) * (.45 - .38 * t); a[i] = low * Math.exp(-5.5 * t) * Math.min(1, i / 900); } }
+			const far = new ConvolverNode(c, { buffer: room }), wet = new GainNode(c, { gain: .3 }), dry = new GainNode(c, { gain: .95 });
+			from.connect(dark); dark.connect(dry).connect(to); dark.connect(far).connect(wet).connect(to);
+		} else if (index === 3) line(filter(c, 'lowpass', 3600, -3));
+		else if (index === 6) { const brass = filter(c, 'lowpass', 20000, 0); line(brass); window.crespoBrass = hz => { brass.frequency.value = Math.min(hz, c.sampleRate / 2); }; }
+		else from.connect(to);
+	};
+})();
+</script>
+<script src="index.js"></script>
+<script>
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17269416,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const $ = id => document.getElementById(id), t0 = performance.now(), cover = $('cover'), say = $('say'), bar = $('bar');
+window.crespoTimes = {};
+window.crespoStep = (name, part) => { crespoTimes[name] = Math.round(performance.now() - t0); if (part >= 0) bar.value = Math.max(bar.value, part); };
+const call = text => { say.textContent = text; say.className = 'call'; bar.className = 'off'; cover.classList.remove('gone'); };
+window.crespoReady = () => { crespoStep('ready', 1); call('Click to play'); window.crespoRest?.(); };
+window.crespoGone = () => cover.classList.add('gone');
+let dive; /* the first time out everything is drawn once in the black: if that takes long, say so */
+window.crespoDive = () => { window.crespoHurry = true; crespoStep('dive', -1); dive = setTimeout(() => { say.textContent = 'Loading'; say.className = ''; cover.classList.remove('gone'); }, 1200); };
+window.crespoDown = () => { clearTimeout(dive); crespoStep('down', -1); cover.classList.add('gone'); };
+window.crespoEnd = () => call('Play again');
+const fail = text => { say.textContent = text; say.className = ''; bar.className = 'off'; cover.classList.remove('gone'); };
+addEventListener('contextmenu', e => e.preventDefault());
+
+const fetch_ = window.fetch.bind(window);
+/* The files lie here packed (.gz); what comes through is counted as it is on the way, so that the bar tells the truth. */
+const got = {}, need = CONFIG.fileSizes;
+const unpack = async body => { // unless the server has already done so
+	const r = body.getReader(), { value: head } = await r.read();
+	const all = new ReadableStream({ start: c => c.enqueue(head), async pull(c) { const { done, value } = await r.read(); done ? c.close() : c.enqueue(value); } });
+	return head[0] === 0x1f && head[1] === 0x8b ? all.pipeThrough(new DecompressionStream('gzip')) : all;
+};
+let land; const landed = new Promise(r => { land = r; }); // the first pack is all here
+const load = async name => { // hands it on while it is still coming, so that the engine is made ready meanwhile
+	const r = await fetch_(name + '.gz'); if (!r.ok) throw new Error(name + ' ' + r.status);
+	got[name] = 0;
+	const count = new TransformStream({ transform(part, c) { got[name] += part.length; if (name !== 'sea.pck') bar.value = Math.max(bar.value, 0.7 * ((got['index.wasm'] || 0) + (got['index.pck'] || 0)) / (need['index.wasm'] + need['index.pck'])); c.enqueue(part); }, flush() { crespoStep(name.slice(-4), -1); if (name === 'index.pck') land(); } });
+	return new Response((await unpack(r.body)).pipeThrough(count), { headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
+};
+(async () => {
+	if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) return fail('Play on a computer');
+	if (Engine.getMissingFeatures({ threads: false }).length) return fail('This browser cannot run the game');
+	$('canvas').addEventListener('webglcontextlost', () => fail('The graphics have stopped. Reload the page.'));
+	const files = { 'index.wasm': load('index.wasm'), 'index.pck': load('index.pck') }; for (const f of Object.values(files)) f.catch(() => {});
+	const list = window.crespoRecord ? null : await fetch_('shaders.json.gz').then(async r => r.ok ? new Response(await unpack(r.body)).json() : null).catch(() => null);
+	if (list) crespoBuild(list);
+	crespoStep('programs', -1);
+	window.fetch = (what, o) => { const u = String(what.url || what), n = Object.keys(files).find(k => u.includes(k)); return n ? files[n] : fetch_(what, o); };
+	const engine = new Engine(CONFIG), sea = files['index.pck'].then(() => landed).then(() => load('sea.pck')); sea.catch(() => {});
+	await engine.startGame({ args: window.crespoArgs || [] });
+	crespoStep('started', -1);
+	engine.copyToFS('/sea.pck', await (await sea).arrayBuffer()); window.crespoSea = true; crespoStep('sea', -1);
+})().catch(e => { console.error(e); fail('Could not load. Reload the page.'); });
+</script>
+</body>
+</html>
+
